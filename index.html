@@ -1450,8 +1450,6 @@ body.is-empty .nv-row { display: none; }
 .tabbar .nb-pages .tab[aria-pressed="true"] { color: var(--muted); font-weight: 500; }
 .tabbar .nb-pages .tab[aria-pressed="true"] svg { background: none; padding: 0; margin: 0; }
 /* the page you leave fades first, so the chosen one glides into an empty slot with nothing underneath it */
-/* draw the resting icon and the sliding copy the same way, so the swap at the end cannot shift by a pixel on the phone */
-.nb-nav svg, .nb-pages > .tab svg { will-change: transform; }
 .nb-pages-closing .nb-pages > .tab:nth-child(1):not(.nb-chosen) { opacity: 0; transition: opacity .22s ease; }
 .nb-pages-open .nb-pages { visibility: visible; pointer-events: auto; transition: none; }
 .nb-pages-open .nb-pages > .tab { opacity: 1; transform: none; transition: transform .4s cubic-bezier(.3, .7, .2, 1), opacity .25s ease; }
@@ -1611,7 +1609,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
-    <p class="buildline" id="buildLine">Version 2026-11-29 00:15</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 00:30</p>
       </div>
 </div>
 
