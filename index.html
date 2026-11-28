@@ -1600,7 +1600,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
-    <p class="buildline" id="buildLine">Version 2026-11-28 18:25</p>
+    <p class="buildline" id="buildLine">Version 2026-11-28 18:45</p>
       </div>
 </div>
 
@@ -2116,25 +2116,6 @@ var WORLD_WATER = [
     };
     pins.forEach(function (id) { box.append(mk(id)); });
   }
-  // A light tap under your finger for Pages, Search, the page icons and the search ×. Web pages cannot officially do this on the iPhone;
-  // this uses the little hidden switch that newer iOS (17.4 and later) ticks for. If the phone does not allow it, nothing happens.
-  var hapticLabel = null;
-  function haptic() {
-    try {
-      if (navigator.vibrate) { navigator.vibrate(8); return; }
-      if (!hapticLabel) {
-        var sw = document.createElement('input');
-        sw.type = 'checkbox'; sw.id = 'hapticSw'; sw.setAttribute('switch', ''); sw.setAttribute('aria-hidden', 'true'); sw.tabIndex = -1;
-        hapticLabel = document.createElement('label');
-        hapticLabel.setAttribute('for', 'hapticSw'); hapticLabel.setAttribute('aria-hidden', 'true');
-        hapticLabel.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
-        sw.style.cssText = 'position:absolute;left:0;top:0;opacity:0;pointer-events:none';
-        hapticLabel.append(sw);
-        document.body.append(hapticLabel);
-      }
-      hapticLabel.click();
-    } catch (e) { /* no haptics on this phone: fine */ }
-  }
   // Closing the list: the page you pressed (or, if you just tapped away, the page you are on) slides into the first slot and becomes the Pages icon.
   var navClosingT = null;
   function setNav(open, chosen) {
@@ -2154,11 +2135,11 @@ var WORLD_WATER = [
     bar.classList.toggle('nb-pages-open', open);
     $('navBtn').setAttribute('aria-expanded', String(open));
   }
-  $('navBtn').addEventListener('click', function () { haptic(); closePops(); setNav(true); });
+  $('navBtn').addEventListener('click', function () { closePops(); setNav(true); });
   // Tapping anywhere else closes the list too.
   // That tap only closes the list; it does not also press whatever was underneath.
   document.addEventListener('click', function (e) {
-    if ($('tabbar').classList.contains('nb-pages-open') && !e.target.closest('#navPages')) { e.preventDefault(); e.stopPropagation(); setNav(false); }
+    if (e.isTrusted && $('tabbar').classList.contains('nb-pages-open') && !e.target.closest('#navPages')) { e.preventDefault(); e.stopPropagation(); setNav(false); }
   }, true);
   try { var cv = parseInt(localStorage.getItem('gallery-ledger-cols'), 10); if (cv >= 1 && cv <= 8) ui.cols = cv; } catch (e) { /* remembered setting unavailable */ }
   ui.msel = {};
@@ -2476,11 +2457,10 @@ var WORLD_WATER = [
     ui.sopen = true;
     renderFilters();
   }
-  $('searchBtn').addEventListener('click', function () { haptic(); openSearch(); });
+  $('searchBtn').addEventListener('click', function () { openSearch(); });
   // The x at the end of the field: the first tap clears what you typed; with nothing typed it closes the search and clears the filters.
   $('searchClose').addEventListener('pointerdown', function (e) { e.preventDefault(); });
   $('searchClose').addEventListener('click', function () {
-    haptic();
     if (ui.q) { ui.q = ''; $('q').value = ''; render(); return; }
     var closeSearch = function () {
       ui.sopen = false; ui.fopen = false;
@@ -6520,7 +6500,6 @@ var WORLD_WATER = [
   }
   document.querySelectorAll('[data-view]:not(.tab)').forEach(function (b) { b.addEventListener('click', function () { goView(b); }); });
   $('tabbar').addEventListener('click', function (e) { var b = e.target.closest('.tab[data-view]'); if (b) {
-      haptic();
       // The Pages icon becomes the chosen page right away, so it never shows the old page while the new one is still loading.
       var sec = b.dataset.view === 'list' ? 'gallery' : b.dataset.view === 'map' ? 'museums' : b.dataset.view;
       if (SECTION_ICONS[sec]) $('navBtn').innerHTML = SECTION_ICONS[sec];
