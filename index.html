@@ -1437,7 +1437,7 @@ body.is-empty .nv-row { display: none; }
 .nb-search-open .nb-nav, .nb-search-open .tabquick, .nb-search-open .nb-view { transform: translateX(-300%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s .4s; }
 /* Pages: the pages come out of the Pages icon (far left) and slide to their places; closing sends them back into it. */
 .nb-pages { position: absolute; inset: 0; display: flex; align-items: center; visibility: hidden; pointer-events: none; transition: visibility 0s .32s; }
-.nb-pages > .tab { flex: 1 1 0; opacity: 0; transform: translateX(calc(var(--i, 0) * -100%)); transition: transform .3s cubic-bezier(.4, 0, .2, 1), opacity .2s ease; }
+.nb-pages > .tab { flex: 1 1 0; opacity: 0; transform: translateX(var(--dx, calc(var(--i, 0) * -100%))); transition: transform .3s cubic-bezier(.4, 0, .2, 1), opacity .2s ease; }
 .nb-pages > .tab:nth-child(1) { --i: 0; }
 .nb-pages > .tab:nth-child(2) { --i: 1; }
 .nb-pages > .tab:nth-child(3) { --i: 2; }
@@ -1600,7 +1600,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
-    <p class="buildline" id="buildLine">Version 2026-11-28 19:40</p>
+    <p class="buildline" id="buildLine">Version 2026-11-28 20:00</p>
       </div>
 </div>
 
@@ -2124,14 +2124,24 @@ var WORLD_WATER = [
       var here = ui.view === 'list' ? 'gallery' : ui.view === 'map' ? 'museums' : ui.view;
       var pick = chosen || $('navPages').querySelector('.tab[data-view="' + here + '"]');
       $('navPages').querySelectorAll('.tab').forEach(function (t) { t.classList.remove('nb-chosen'); });
-      if (pick) pick.classList.add('nb-chosen');
+      if (pick) {
+        pick.classList.add('nb-chosen');
+        // Land the icon exactly on the Pages icon. The percentage slide can stop a pixel or two short on the phone, which showed as a small jump at the end.
+        try {
+          var tx = 0, m = /matrix\(([^)]*)\)/.exec(getComputedStyle(pick).transform || '');
+          if (m) tx = parseFloat(m[1].split(',')[4]) || 0;
+          var ps = pick.querySelector('svg').getBoundingClientRect(), ns = $('navBtn').querySelector('svg').getBoundingClientRect();
+          pick.style.setProperty('--dx', (ns.left - (ps.left - tx)).toFixed(2) + 'px');
+        } catch (e) { /* keep the percentage slide */ }
+      }
       bar.classList.add('nb-pages-closing');
       clearTimeout(navClosingT);
       navClosingT = setTimeout(function () {
         bar.classList.remove('nb-pages-closing');
-        $('navPages').querySelectorAll('.tab').forEach(function (t) { t.classList.remove('nb-chosen'); });
+        $('navPages').querySelectorAll('.tab').forEach(function (t) { t.classList.remove('nb-chosen'); t.style.removeProperty('--dx'); });
       }, 480);
     }
+    if (open) $('navPages').querySelectorAll('.tab').forEach(function (t) { t.style.removeProperty('--dx'); });
     bar.classList.toggle('nb-pages-open', open);
     $('navBtn').setAttribute('aria-expanded', String(open));
   }
