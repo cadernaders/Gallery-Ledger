@@ -1466,8 +1466,8 @@ body.is-empty .nv-row { display: none; }
 .searchwrap.nb-sw { position: absolute; top: 50%; margin-top: -22px; height: 44px; box-sizing: border-box; left: calc(87.5% - 22px); right: calc(12.5% - 22px); border: 1px solid transparent; border-radius: 22px; background: transparent; transition: left .4s cubic-bezier(.4, 0, .2, 1), right .4s cubic-bezier(.4, 0, .2, 1), border-color .2s ease .22s, background-color .2s ease .22s, box-shadow .15s ease; }
 .nb-search-open .searchwrap.nb-sw { left: calc(12.5% - 22px); right: calc(12.5% - 22px); pointer-events: auto; border-color: var(--line); background: var(--surface); transition: left .4s cubic-bezier(.4, 0, .2, 1), right .4s cubic-bezier(.4, 0, .2, 1), border-color .12s ease, background-color .2s ease, box-shadow .12s ease; }
 .nb-search-open .searchwrap.nb-sw:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
-.nb-sw svg { left: 4px; width: 34px; height: 34px; z-index: 1; transition: left .4s cubic-bezier(.4, 0, .2, 1), width .4s cubic-bezier(.4, 0, .2, 1), height .4s cubic-bezier(.4, 0, .2, 1); }
-.nb-search-open .nb-sw svg { left: 13px; width: 18px; height: 18px; }
+.nb-sw svg { left: 4px; top: calc(50% + var(--nb-drop, 0px)); width: 34px; height: 34px; z-index: 1; transition: top .4s cubic-bezier(.4, 0, .2, 1), left .4s cubic-bezier(.4, 0, .2, 1), width .4s cubic-bezier(.4, 0, .2, 1), height .4s cubic-bezier(.4, 0, .2, 1); }
+.nb-search-open .nb-sw svg { left: 13px; top: 50%; width: 18px; height: 18px; }
 .searchwrap.nb-sw input.search { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 22px; background: none; box-shadow: none; opacity: 0; transition: opacity .12s ease; }
 .searchwrap.nb-sw input.search:focus { border: 0; box-shadow: none; outline: none; }
 .nb-search-open .searchwrap.nb-sw input.search { opacity: 1; transition: opacity .15s ease; }
@@ -1482,7 +1482,8 @@ body.is-empty .nv-row { display: none; }
 .tabbar .tabquick > svg { width: 40px; height: 31.4px; margin: -2.7px 0; }
 .qbadge { pointer-events: none; position: absolute; top: 4px; left: calc(50% + 13px); min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; border: 2px solid var(--surface); z-index: 3; }
 .qbadge[hidden] { display: none; }
-.tabbar .nb-main, .tabbar .nb-pages > .tab { padding: 11px 0; }
+.tabbar { --nb-drop: 3px; } /* how far the icons sit below the middle of the bar; the closed search magnifier uses it too */
+.tabbar .nb-main, .tabbar .nb-pages > .tab { padding: calc(11px + var(--nb-drop)) 0 calc(11px - var(--nb-drop)); }
 body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
 .tabbar.kb-up { padding-bottom: 0; }
 /* No iPhone tap flash around the bar (the bar handles taps for all its buttons, so iOS highlights all of it); each icon dims softly while pressed instead. */
@@ -1608,7 +1609,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
-    <p class="buildline" id="buildLine">Version 2026-11-28 22:50</p>
+    <p class="buildline" id="buildLine">Version 2026-11-28 23:10</p>
       </div>
 </div>
 
