@@ -1623,7 +1623,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 02:10</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 02:25</p>
       </div>
 </div>
 
@@ -2187,6 +2187,15 @@ var WORLD_WATER = [
   document.addEventListener('click', function (e) {
     if (e.isTrusted && $('tabbar').classList.contains('nb-pages-open') && !e.target.closest('#navPages')) { e.preventDefault(); e.stopPropagation(); setNav(false); }
   }, true);
+  // Scrolling the page also closes the list (a few pixels of drift do not count).
+  (function () {
+    var y0 = 0;
+    $('navBtn').addEventListener('click', function () { y0 = window.scrollY; });
+    window.addEventListener('scroll', function () {
+      if (!$('tabbar').classList.contains('nb-pages-open')) return;
+      if (Math.abs(window.scrollY - y0) > 8) setNav(false);
+    }, { passive: true });
+  })();
   try { var cv = parseInt(localStorage.getItem('gallery-ledger-cols'), 10); if (cv >= 1 && cv <= 8) ui.cols = cv; } catch (e) { /* remembered setting unavailable */ }
   ui.msel = {};
   try { (JSON.parse(localStorage.getItem('gallery-ledger-msel') || '[]') || []).forEach(function (n) { ui.msel[n] = true; }); } catch (e) { /* remembered setting unavailable */ }
