@@ -1423,9 +1423,6 @@ body.plan-open .addpop { z-index: 26; bottom: calc(env(safe-area-inset-bottom, 0
 @keyframes popout { to { opacity: 0; transform: translateY(8px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { #main, #main.swap-in { animation: none; transition: none; } }
 
-/* ct-: the small page title that fades in at the top once the big one has scrolled away */
-.ct-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 11; height: calc(env(safe-area-inset-top, 0px) + 40px); padding-top: env(safe-area-inset-top, 0px); display: flex; align-items: center; justify-content: center; background: var(--bg); border-bottom: 1px solid var(--line); opacity: 0; pointer-events: none; transition: opacity .2s ease; font-family: var(--font-display); font-size: 19px; font-weight: 500; color: var(--ink, inherit); }
-body.ct-on .ct-bar { opacity: 1; }
 /* nv-band: a strip behind the clock on every page except the gallery, where the paintings run clear to the top */
 body.in-gallery .nv-band { display: none; }
 .nv-band { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 11; }
@@ -1512,7 +1509,6 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
 </style>
 
 <div class="nv-band" id="topBand" aria-hidden="true"></div>
-<div class="ct-bar" id="ctBar" aria-hidden="true"><span id="ctTitle"></span></div>
 
 <div class="wrap">
   <header class="top">
@@ -1627,7 +1623,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 01:55</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 02:10</p>
       </div>
 </div>
 
@@ -2568,7 +2564,6 @@ var WORLD_WATER = [
     $('navBtn').setAttribute('aria-label', 'Pages. You are in ' + hereName);
     $('pageTitle').textContent = items.length ? hereName : 'Gallery Ledger';
     $('pageSub').textContent = pageSubtitle(here);
-    $('ctTitle').textContent = $('pageTitle').textContent;
     renderFilters();
     var noSort = ui.view === 'timeline' || ui.view === 'map';
     setSortOptions(ui.view === 'artists' ? 'artists' : ui.view === 'museums' ? 'museums' : 'works');
@@ -2969,18 +2964,6 @@ var WORLD_WATER = [
     c.classList.toggle('away', hide);
     updateStick();
   }
-  // The small title fades in once the big one has scrolled out of sight, and back out near the top.
-  (function () {
-    var on = false;
-    function check() {
-      var t = $('topText'), r = t.getBoundingClientRect();
-      var want = on ? r.bottom < 70 : r.bottom < 36;
-      if (want !== on) { on = want; document.body.classList.toggle('ct-on', on); }
-    }
-    window.addEventListener('scroll', check, { passive: true });
-    window.addEventListener('resize', check);
-    window.ctCheck = check;
-  })();
   window.addEventListener('scroll', function () {
     var y = Math.max(0, window.scrollY), dy = y - lastScrollY;
     lastScrollY = y;
