@@ -1075,6 +1075,7 @@ body .viewopts { display: none !important; }
 .viewopts .sortcap:active { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .viewopts .sortcap:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .vp-sortlabel { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.vp-sortlabel:first-child { margin-top: 0; padding-top: 0; border-top: 0; } /* nothing above it (the List page): no divider */
 .vp-sort { gap: 8px; }
 
 .controls { transition: transform .22s ease; }
@@ -1423,6 +1424,19 @@ body.plan-open .addpop { z-index: 26; bottom: calc(env(safe-area-inset-bottom, 0
 @keyframes popout { to { opacity: 0; transform: translateY(8px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { #main, #main.swap-in { animation: none; transition: none; } }
 
+/* pf-: the Profile sheet */
+.pf-body { display: grid; gap: 22px; padding-top: 6px; }
+.pf-top { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.pf-top b { display: block; font-family: var(--font-display); font-size: 34px; font-weight: 500; line-height: 1.1; }
+.pf-top span { font-size: 13px; color: var(--muted); }
+.pf-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.pf-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.pf-sec h3 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 6px; }
+.pf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.pf-row:last-child { border-bottom: 0; }
+.pf-row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-row em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pf-empty { color: var(--muted); text-align: center; padding: 18px 0; }
 /* nv-band: a strip behind the clock on every page except the gallery, where the paintings run clear to the top */
 body.in-gallery .nv-band { display: none; }
 .nv-band { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 11; }
@@ -1439,13 +1453,13 @@ body.is-empty .nv-row { display: none; }
 /* nb-: the bottom bar. Four buttons: Pages (far left), Add, View options, Search (far right).
    Pages opens to the right and Search opens to the left, each covering the bar. */
 .tabbar .tabs { position: relative; }
-.nb-nav svg, .nb-find svg, .nb-view svg { width: 34px; height: 34px; }
+.nb-nav svg, .nb-find svg, .nb-view svg, .nb-prof svg { width: 34px; height: 34px; }
 /* The other buttons are pushed off the side together (Pages open: to the right; Search open: to the left) and come back on the same clock. */
 .nb-main { transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease; }
-.nb-pages-open .tabquick, .nb-pages-open .nb-view, .nb-pages-open .nb-find { transform: translateX(300%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s .4s; }
+.nb-pages-open .tabquick, .nb-pages-open .nb-view, .nb-pages-open .nb-prof, .nb-pages-open .nb-find { transform: translateX(300%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s .4s; }
 .nb-pages-open .nb-nav { opacity: 0; visibility: hidden; transition: none; }
 .nb-pages-closing .nb-nav { transition: opacity 0s .32s; }
-.nb-search-open .nb-nav, .nb-search-open .tabquick, .nb-search-open .nb-view { transform: translateX(-300%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s .4s; }
+.nb-search-open .nb-nav, .nb-search-open .tabquick, .nb-search-open .nb-view, .nb-search-open .nb-prof { transform: translateX(-300%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s .4s; }
 /* Pages: the pages come out of the Pages icon (far left) and slide to their places; closing sends them back into it. */
 .nb-pages { position: absolute; inset: 0; display: flex; align-items: center; visibility: hidden; pointer-events: none; transition: visibility 0s .32s; }
 .nb-pages > .tab { flex: 1 1 0; opacity: 0; transform: translateX(var(--dx, calc(var(--i, 0) * -100%))); transition: transform .3s cubic-bezier(.4, 0, .2, 1), opacity .2s ease; }
@@ -1453,6 +1467,7 @@ body.is-empty .nv-row { display: none; }
 .nb-pages > .tab:nth-child(2) { --i: 1; }
 .nb-pages > .tab:nth-child(3) { --i: 2; }
 .nb-pages > .tab:nth-child(4) { --i: 3; }
+.nb-pages > .tab:nth-child(5) { --i: 4; }
 .nb-pages > .tab:nth-child(1), .nb-pages > .tab.nb-chosen { opacity: 1; }
 .nb-pages > .tab.nb-chosen { z-index: 2; }
 /* No red select anywhere in the bar: the Pages icon already shows which page you are on. */
@@ -1465,13 +1480,14 @@ body.is-empty .nv-row { display: none; }
 .nb-pages-open .nb-pages > .tab:nth-child(2) { transition-delay: .03s; }
 .nb-pages-open .nb-pages > .tab:nth-child(3) { transition-delay: .06s; }
 .nb-pages-open .nb-pages > .tab:nth-child(4) { transition-delay: .09s; }
+.nb-pages-open .nb-pages > .tab:nth-child(5) { transition-delay: .12s; }
 /* Search: no panel. The field is the magnifier button itself: it grows a rim and stretches to the left, the other buttons fade. */
 .nb-search-open .nb-find { opacity: 0; transition: none; }
 .nb-search-closing .nb-find { transition: opacity 0s .42s; }
 .nb-search { position: absolute; inset: 0; overflow: hidden; visibility: hidden; pointer-events: none; transition: visibility 0s .42s; }
 .nb-search-open .nb-search { visibility: visible; pointer-events: none; transition: none; }
-.searchwrap.nb-sw { position: absolute; top: 50%; margin-top: calc(-22px + var(--nb-drop, 0px)); height: 44px; box-sizing: border-box; left: calc(87.5% - 22px); right: calc(12.5% - 22px); border: 1px solid transparent; border-radius: 22px; background: transparent; transition: left .4s cubic-bezier(.4, 0, .2, 1), right .4s cubic-bezier(.4, 0, .2, 1), border-color .2s ease .22s, background-color .2s ease .22s, box-shadow .15s ease; }
-.nb-search-open .searchwrap.nb-sw { left: calc(12.5% - 22px); right: calc(12.5% - 22px); pointer-events: auto; border-color: var(--line); background: var(--surface); transition: left .4s cubic-bezier(.4, 0, .2, 1), right .4s cubic-bezier(.4, 0, .2, 1), border-color .12s ease, background-color .2s ease, box-shadow .12s ease; }
+.searchwrap.nb-sw { position: absolute; top: 50%; margin-top: calc(-22px + var(--nb-drop, 0px)); height: 44px; box-sizing: border-box; left: calc(90% - 22px); right: calc(10% - 22px); border: 1px solid transparent; border-radius: 22px; background: transparent; transition: left .4s cubic-bezier(.4, 0, .2, 1), right .4s cubic-bezier(.4, 0, .2, 1), border-color .2s ease .22s, background-color .2s ease .22s, box-shadow .15s ease; }
+.nb-search-open .searchwrap.nb-sw { left: calc(10% - 22px); right: calc(10% - 22px); pointer-events: auto; border-color: var(--line); background: var(--surface); transition: left .4s cubic-bezier(.4, 0, .2, 1), right .4s cubic-bezier(.4, 0, .2, 1), border-color .12s ease, background-color .2s ease, box-shadow .12s ease; }
 .nb-search-open .searchwrap.nb-sw:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 .nb-sw svg { left: 4px; width: 34px; height: 34px; z-index: 1; transition: left .4s cubic-bezier(.4, 0, .2, 1), width .4s cubic-bezier(.4, 0, .2, 1), height .4s cubic-bezier(.4, 0, .2, 1); }
 .nb-search-open .nb-sw svg { left: 13px; width: 18px; height: 18px; }
@@ -1488,7 +1504,7 @@ body.is-empty .nv-row { display: none; }
 /* No tinted circle behind the funnel when filters are open: only the funnel's colour changes. */
 .searchwrap.nb-sw > .filterbtn, .searchwrap.nb-sw > .filterbtn[aria-pressed="true"], .searchwrap.nb-sw > .filterbtn[aria-expanded="true"] { background: none; }
 .viewpanel { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); left: max(16px, env(safe-area-inset-left, 0px)); right: auto; }
-.addpop { left: auto; right: max(16px, env(safe-area-inset-right, 0px)); margin-left: 0; width: 290px; }
+.addpop { left: 50%; right: auto; margin-left: -145px; width: 290px; } /* Add is the middle of the five buttons */
 /* Drafts: a small number on the Add button replaces the floating circle. */
 .fab-drafts { display: none !important; }
 .tabbar .tabquick { color: var(--muted); font-weight: 500; }
@@ -1497,7 +1513,7 @@ body.is-empty .nv-row { display: none; }
 .qbadge[hidden] { display: none; }
 .tabbar { --nb-drop: 3px; padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px); } /* phones without a home indicator still get a little room under the field */ /* how far the icons sit below the middle of the bar; the closed search magnifier uses it too */
 .tabbar .nb-main, .tabbar .nb-pages > .tab { padding: calc(11px + var(--nb-drop)) 0 calc(11px - var(--nb-drop)); }
-body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
+body.is-empty .nb-view, body.is-empty .nb-prof, body.is-empty .nb-find { display: none; }
 .tabbar.kb-up { padding-bottom: 0; --nb-drop: 0px; } /* with the keyboard up the bar sits right on it: no drop, so the field keeps its gap */
 /* No iPhone tap flash around the bar (the bar handles taps for all its buttons, so iOS highlights all of it); each icon dims softly while pressed instead. */
 .tabbar, .tabbar * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -1587,6 +1603,16 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
   <button type="button" role="menuitem" id="amDrafts"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="13" height="13" rx="2"/><path d="M4 7.5v11a2 2 0 0 0 2 2h11"/></svg><span><b>Drafts</b><i id="amDraftsSub">Photos waiting for their details</i></span></button>
 </div>
 
+<div class="overlay" id="profileOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="sheet-head more-head">
+      <button type="button" class="wp-back" id="profileDone" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg><span>Back</span></button>
+      <h2 id="profileTitle">Profile</h2>
+    </div>
+    <div class="pf-body" id="profileBody"></div>
+  </div>
+</div>
+
 <div class="overlay" id="moreOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
     <div class="sheet-head more-head">
@@ -1623,11 +1649,11 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 02:25</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 11:20</p>
       </div>
 </div>
 
-<nav class="tabbar" id="tabbar" aria-label="Main"><div class="tabs"><button type="button" class="tab nb-main nb-nav" id="navBtn" aria-pressed="false" aria-expanded="false" aria-controls="navPages" aria-label="Pages"></button><button type="button" class="tab nb-main nb-view" id="viewFab" aria-label="View options" aria-expanded="false" aria-controls="viewPanel"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button type="button" class="tab tabquick nb-main" id="quickBtn" aria-label="Add" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 56 44" width="40" height="31.4" fill="none" stroke="currentColor" stroke-width="3.57" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 22C2.2 19.8 5 19 5 15.5C5 12 3.4 11 3.4 8C3.4 5.2 5.2 3.8 8 3.8C11 3.8 12.5 6 15.5 6C19 6 20.5 4.8 22.5 3.8C24.5 2.8 25.5 2.2 28 2.2C30.5 2.2 31.5 2.8 33.5 3.8C35.5 4.8 37 6 40.5 6C43.5 6 45 3.8 48 3.8C50.8 3.8 52.6 5.2 52.6 8C52.6 11 51 12 51 15.5C51 19 53.8 19.8 53.8 22C53.8 24.2 51 25 51 28.5C51 32 52.6 33 52.6 36C52.6 38.8 50.8 40.2 48 40.2C45 40.2 43.5 38 40.5 38C37 38 35.5 39.2 33.5 40.2C31.5 41.2 30.5 41.8 28 41.8C25.5 41.8 24.5 41.2 22.5 40.2C20.5 39.2 19 38 15.5 38C12.5 38 11 40.2 8 40.2C5.2 40.2 3.4 38.8 3.4 36C3.4 33 5 32 5 28.5C5 25 2.2 24.2 2.2 22Z"/><rect x="12" y="12" width="32" height="20" rx="1"/><path d="M28 17v10M23 22h10" stroke-linecap="round"/></svg><span class="qbadge" id="qBadge" aria-hidden="true" hidden></span></button><button type="button" class="tab nb-main nb-find" id="searchBtn" aria-expanded="false" aria-controls="nbSearch" aria-label="Search and filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="nb-pages" id="navPages"></div><div class="nb-search" id="nbSearch"><div class="searchwrap nb-sw" id="nvSw">
+<nav class="tabbar" id="tabbar" aria-label="Main"><div class="tabs"><button type="button" class="tab nb-main nb-nav" id="navBtn" aria-pressed="false" aria-expanded="false" aria-controls="navPages" aria-label="Pages"></button><button type="button" class="tab nb-main nb-view" id="viewFab" aria-label="View options" aria-expanded="false" aria-controls="viewPanel"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button type="button" class="tab tabquick nb-main" id="quickBtn" aria-label="Add" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 56 44" width="40" height="31.4" fill="none" stroke="currentColor" stroke-width="3.57" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 22C2.2 19.8 5 19 5 15.5C5 12 3.4 11 3.4 8C3.4 5.2 5.2 3.8 8 3.8C11 3.8 12.5 6 15.5 6C19 6 20.5 4.8 22.5 3.8C24.5 2.8 25.5 2.2 28 2.2C30.5 2.2 31.5 2.8 33.5 3.8C35.5 4.8 37 6 40.5 6C43.5 6 45 3.8 48 3.8C50.8 3.8 52.6 5.2 52.6 8C52.6 11 51 12 51 15.5C51 19 53.8 19.8 53.8 22C53.8 24.2 51 25 51 28.5C51 32 52.6 33 52.6 36C52.6 38.8 50.8 40.2 48 40.2C45 40.2 43.5 38 40.5 38C37 38 35.5 39.2 33.5 40.2C31.5 41.2 30.5 41.8 28 41.8C25.5 41.8 24.5 41.2 22.5 40.2C20.5 39.2 19 38 15.5 38C12.5 38 11 40.2 8 40.2C5.2 40.2 3.4 38.8 3.4 36C3.4 33 5 32 5 28.5C5 25 2.2 24.2 2.2 22Z"/><rect x="12" y="12" width="32" height="20" rx="1"/><path d="M28 17v10M23 22h10" stroke-linecap="round"/></svg><span class="qbadge" id="qBadge" aria-hidden="true" hidden></span></button><button type="button" class="tab nb-main nb-prof" id="profileBtn" aria-label="Profile and statistics" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20.5c.8-3.9 3.8-6.2 7.5-6.2s6.7 2.3 7.5 6.2"/></svg></button><button type="button" class="tab nb-main nb-find" id="searchBtn" aria-expanded="false" aria-controls="nbSearch" aria-label="Search and filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="nb-pages" id="navPages"></div><div class="nb-search" id="nbSearch"><div class="searchwrap nb-sw" id="nvSw">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <input type="search" id="q" class="field-input search" enterkeyhint="search" placeholder="Search your collection" aria-label="Search works">
       <button type="button" class="clearbtn nb-x" id="searchClose" aria-label="Clear the search, or close it"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -2053,7 +2079,7 @@ var WORLD_WATER = [
      whenever the code shows or hides it, so no call site needs its own animation. A NEW overlay, sheet or viewer must be added
      to SOFT_LAYERS (and get its fade from the .overlay / .viewer rules in the CSS). Reading .hidden answers at once; only the
      real hiding waits for the fade (150 ms; keep it equal to the closing time in the CSS motion standard). */
-  var SOFT_LAYERS = ['moreOverlay', 'planOverlay', 'brOverlay', 'overlay', 'tlSheet', 'medSheet', 'subSheet', 'draftsSheet', 'mvSheet', 'moreMenu', 'photosSheet', 'needSheet', 'delSheet', 'viewer', 'cropper'];
+  var SOFT_LAYERS = ['profileOverlay', 'moreOverlay', 'planOverlay', 'brOverlay', 'overlay', 'tlSheet', 'medSheet', 'subSheet', 'draftsSheet', 'mvSheet', 'moreMenu', 'photosSheet', 'needSheet', 'delSheet', 'viewer', 'cropper'];
   (function () {
     var real = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
     SOFT_LAYERS.forEach(function (id) {
@@ -2138,8 +2164,8 @@ var WORLD_WATER = [
   /* ---------- sections: every place in the app, four of which sit in the bottom bar ---------- */
   var SECTION_ICONS = {"gallery": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"1.5\"/><path d=\"M3.5 16l5-5 4 4 3-3 5 5\"/><circle cx=\"15.5\" cy=\"9\" r=\"1.2\"/></svg>", "artists": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5c-5 0-8.5 3.5-8.5 8 0 4.2 3.2 7.5 7.2 7.5 1.6 0 2.2-.9 2.2-1.8 0-1.4-1-1.7-1-2.9 0-1 .8-1.6 1.9-1.6H17c2.1 0 3.5-1.3 3.5-3.4C20 6.2 16.5 3.5 12 3.5z\"/><circle cx=\"7.8\" cy=\"11\" r=\".9\"/><circle cx=\"10.5\" cy=\"7.6\" r=\".9\"/><circle cx=\"15\" cy=\"7.8\" r=\".9\"/></svg>", "museums": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path transform=\"translate(0 -.5)\" d=\"M3 9.5 12 4l9 5.5M4.5 9.5h15M6 12v6M10 12v6M14 12v6M18 12v6M3.5 20.5h17\"/></svg>", "map": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/></svg>", "list": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 7h14M5 12h14M5 17h14\"/></svg>", "timeline": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 3.5v17\"/><circle cx=\"6\" cy=\"6.5\" r=\"1.7\"/><circle cx=\"6\" cy=\"12\" r=\"1.7\"/><circle cx=\"6\" cy=\"17.5\" r=\"1.7\"/><path d=\"M10.5 6.5H20M10.5 12H17M10.5 17.5H19\"/></svg>"};
   var SECTIONS = [{"id": "gallery", "name": "Gallery"}, {"id": "list", "name": "List"}, {"id": "timeline", "name": "Timeline"}, {"id": "artists", "name": "Artists"}, {"id": "museums", "name": "Museums"}, {"id": "map", "name": "Map"}];
-  // The bar is fixed: four places, with the Add button between them. List sits inside Gallery, and Map inside Museums.
-  var pins = ['gallery', 'timeline', 'artists', 'museums'];
+  // The Pages list holds five places. Map sits inside Museums.
+  var pins = ['gallery', 'list', 'timeline', 'artists', 'museums'];
   // The pinned sections fill the bar either side of the Add button.
   function buildTabs() {
     var box = $('navPages');
@@ -2157,7 +2183,7 @@ var WORLD_WATER = [
   function setNav(open, chosen) {
     var bar = $('tabbar');
     if (!open && bar.classList.contains('nb-pages-open')) {
-      var here = ui.view === 'list' ? 'gallery' : ui.view === 'map' ? 'museums' : ui.view;
+      var here = ui.view === 'map' ? 'museums' : ui.view;
       var pick = chosen || $('navPages').querySelector('.tab[data-view="' + here + '"]');
       $('navPages').querySelectorAll('.tab').forEach(function (t) { t.classList.remove('nb-chosen'); });
       if (pick) {
@@ -2565,9 +2591,9 @@ var WORLD_WATER = [
       b.setAttribute('aria-pressed', String(b.dataset.filter === ui.filter));
     });
     document.querySelectorAll('[data-view]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.dataset.view === ui.view || (b.classList.contains('tab') && ((b.dataset.view === 'gallery' && ui.view === 'list') || (b.dataset.view === 'museums' && ui.view === 'map')))));
+      b.setAttribute('aria-pressed', String(b.dataset.view === ui.view || (b.classList.contains('tab') && (b.dataset.view === 'museums' && ui.view === 'map'))));
     });
-    var here = ui.view === 'list' ? 'gallery' : ui.view === 'map' ? 'museums' : ui.view;
+    var here = ui.view === 'map' ? 'museums' : ui.view;
     var hereName = (SECTIONS.filter(function (x) { return x.id === here; })[0] || { name: '' }).name;
     if ($('navBtn').innerHTML !== (SECTION_ICONS[here] || '')) $('navBtn').innerHTML = SECTION_ICONS[here] || '';
     $('navBtn').setAttribute('aria-label', 'Pages. You are in ' + hereName);
@@ -4287,6 +4313,7 @@ var WORLD_WATER = [
   var tourStep = 0, tourChecked = false, tourDir = '';
   function openTour() {
     if (!$('moreOverlay').hidden) closeMore();
+    if (!$('profileOverlay').hidden) closeProfile();
     tourStep = 0; tourDir = '';
     $('tourPage').hidden = false;
     document.body.style.overflow = 'hidden';
@@ -5187,7 +5214,7 @@ var WORLD_WATER = [
     panel.replaceChildren();
     var v = ui.view, kids = [];
     var after = function () { setTimeout(buildViewPanel, 0); };
-    var segOpts = (v === 'gallery' || v === 'list') ? [['gallery', 'Gallery'], ['list', 'List']] : null;
+    var segOpts = null; // Gallery and List are separate pages now, so there is no Layout choice here
     if (segOpts) {
       var seg = el('div', { class: 'vp-seg', role: 'group', 'aria-label': 'Layout' });
       segOpts.forEach(function (o) {
@@ -6498,6 +6525,47 @@ var WORLD_WATER = [
     $('moreOverlay').hidden = true;
     if ($('overlay').hidden && $('planOverlay').hidden && $('tourPage').hidden) document.body.style.overflow = '';
   }
+  // Profile: the totals and favourites of the whole ledger, in the same sheet look as More.
+  function renderProfile() {
+    var box = $('profileBody');
+    box.replaceChildren();
+    if (!items.length) { box.append(el('p', { class: 'pf-empty', text: 'Add a work and your statistics appear here.' })); return; }
+    var seen = items.filter(function (i) { return i.status === 'seen'; }).length, total = items.length;
+    box.append(
+      el('div', { class: 'pf-top' }, el('div', {}, el('b', { text: String(total) }), el('span', { text: total === 1 ? 'Work' : 'Works' })),
+        el('div', {}, el('b', { text: String(seen) }), el('span', { text: 'Seen' })),
+        el('div', {}, el('b', { text: String(total - seen) }), el('span', { text: 'To see' }))),
+      el('div', { class: 'pf-bar', role: 'img', 'aria-label': seen + ' of ' + total + ' seen' }, el('i', { style: 'width:' + Math.round(seen / total * 100) + '%' })));
+    var top = function (field, title) {
+      var m = {}, shown = {};
+      items.forEach(function (i) { var raw = norm(i[field]), k = raw.toLowerCase(); if (!k) return; m[k] = (m[k] || 0) + 1; if (!shown[k]) shown[k] = raw; });
+      var list = Object.keys(m).sort(function (a, b) { return m[b] - m[a] || (shown[a] < shown[b] ? -1 : 1); }).slice(0, 5);
+      if (!list.length) return;
+      var sec = el('section', { class: 'pf-sec' }, el('h3', { text: title }));
+      list.forEach(function (k) { sec.append(el('div', { class: 'pf-row' }, el('span', { text: shown[k] }), el('em', { text: String(m[k]) }))); });
+      box.append(sec);
+    };
+    top('artist', 'Most collected artists');
+    top('museum', 'Museums');
+    top('movement', 'Movements');
+    var cent = {};
+    items.forEach(function (i) { var y = yearNum(i.year); if (y != null && y > 0) { var c = Math.ceil(y / 100); cent[c] = (cent[c] || 0) + 1; } });
+    var ck = Object.keys(cent).map(Number).sort(function (a, b) { return a - b; });
+    if (ck.length) {
+      var sec = el('section', { class: 'pf-sec' }, el('h3', { text: 'By century' }));
+      ck.forEach(function (c) { sec.append(el('div', { class: 'pf-row' }, el('span', { text: ordinal(c) + ' century' }), el('em', { text: String(cent[c]) }))); });
+      box.append(sec);
+    }
+  }
+  function openProfile() { closePops(); renderProfile(); $('profileOverlay').hidden = false; document.body.style.overflow = 'hidden'; }
+  function closeProfile() {
+    $('profileOverlay').hidden = true;
+    if ($('overlay').hidden && $('planOverlay').hidden && $('tourPage').hidden) document.body.style.overflow = '';
+  }
+  $('profileBtn').addEventListener('click', openProfile);
+  $('profileDone').addEventListener('click', closeProfile);
+  $('profileOverlay').addEventListener('click', function (e) { if (e.target === $('profileOverlay')) closeProfile(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('profileOverlay').hidden) closeProfile(); });
   $('moreBtn').addEventListener('click', openMore);
   $('moreDone').addEventListener('click', closeMore);
   $('moreOverlay').addEventListener('click', function (e) { if (e.target === $('moreOverlay')) closeMore(); });
@@ -6555,10 +6623,9 @@ var WORLD_WATER = [
       if (ui.view === 'gallery' || ui.view === 'list') ui.lastWorks = ui.view;
       if (ui.view === 'museums' || ui.view === 'map') ui.lastPlaces = ui.view;
       if (b.classList.contains('tab')) {
-        // Gallery and Museums each hold two ways of looking; a tab returns you to the one you used last.
-        var same = (to === 'gallery' && (ui.view === 'gallery' || ui.view === 'list')) || (to === 'museums' && (ui.view === 'museums' || ui.view === 'map'));
+        // Museums holds two ways of looking (list and map); the tab returns you to the one you used last.
+        var same = to === 'museums' && (ui.view === 'museums' || ui.view === 'map');
         if (same) { scrollToTopFast(); return; }
-        if (to === 'gallery' && ui.lastWorks === 'list') to = 'list';
       }
       if (ui.view === to) { if (b.classList.contains('tab')) scrollToTopFast(); return; }
       softPage(function () { ui.open = {}; ui.view = to; render(); });
@@ -6585,7 +6652,7 @@ var WORLD_WATER = [
   document.querySelectorAll('[data-view]:not(.tab)').forEach(function (b) { b.addEventListener('click', function () { goView(b); }); });
   $('tabbar').addEventListener('click', function (e) { var b = e.target.closest('.tab[data-view]'); if (b) {
       // The Pages icon becomes the chosen page right away, so it never shows the old page while the new one is still loading.
-      var sec = b.dataset.view === 'list' ? 'gallery' : b.dataset.view === 'map' ? 'museums' : b.dataset.view;
+      var sec = b.dataset.view === 'map' ? 'museums' : b.dataset.view;
       if (SECTION_ICONS[sec]) $('navBtn').innerHTML = SECTION_ICONS[sec];
       goView(b); setNav(false, b);
     } });
