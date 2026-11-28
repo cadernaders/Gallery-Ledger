@@ -1407,6 +1407,14 @@ body.plan-open .addpop { z-index: 26; bottom: calc(env(safe-area-inset-bottom, 0
 .mrow .ph.incomplete { outline: none !important; }
 #main { transition: opacity .15s ease; }
 #main.swap-out { opacity: 0; }
+/* Each page has its own title and a quiet line under it; they fade with the page. */
+.top-text { min-width: 0; transition: opacity .15s ease; }
+.top-text.swap-out { opacity: 0; }
+.top-text.swap-in { animation: swapin .28s cubic-bezier(.2, .7, .3, 1) both; }
+.top h1 { white-space: nowrap; }
+.pagesub { margin-top: 3px; font-size: 13px; line-height: 1.2; color: var(--muted); letter-spacing: .01em; }
+.pagesub:empty { display: none; }
+.buildname { margin-bottom: 0; }
 #main.swap-in { animation: swapin .28s cubic-bezier(.2, .7, .3, 1) both; }
 @keyframes swapin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .popmenu.leaving { animation: popout .15s ease forwards; }
@@ -1503,7 +1511,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
 
 <div class="wrap">
   <header class="top">
-    <h1>Gallery Ledger</h1>
+    <div class="top-text" id="topText"><h1 id="pageTitle">Gallery Ledger</h1><p class="pagesub" id="pageSub"></p></div>
     <button type="button" class="morebtn" id="moreBtn" aria-label="More" title="More"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
   </header>
 
@@ -1613,7 +1621,8 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
-    <p class="buildline" id="buildLine">Version 2026-11-29 01:00</p>
+    <p class="buildline buildname">Gallery Ledger</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 01:20</p>
       </div>
 </div>
 
@@ -2526,6 +2535,21 @@ var WORLD_WATER = [
   $('favFilter').addEventListener('click', function () { ui.fav = !ui.fav; render(); });
   $('needFilter').addEventListener('click', function () { ui.fneed = !ui.fneed; render(); });
 
+  // The quiet line under each page's title.
+  function pageSubtitle(sec) {
+    if (!items.length) return '';
+    var cnt = function (f) { var m = {}; items.forEach(function (i) { var v = norm(i[f]).toLowerCase(); if (v) m[v] = 1; }); return Object.keys(m).length; };
+    var parts = function (list) { return list.filter(function (x) { return x[0] > 0; }).map(function (x) { return x[0] + ' ' + (x[0] === 1 ? x[1] : x[2]); }).join(' · '); };
+    if (sec === 'timeline') {
+      var ys = items.map(function (i) { return yearNum(i.year); }).filter(function (y) { return y != null && y > 0; });
+      if (!ys.length) return 'Works with a year appear here';
+      var a = Math.ceil(Math.min.apply(null, ys) / 100), b = Math.ceil(Math.max.apply(null, ys) / 100);
+      return a === b ? ordinal(a) + ' century' : ordinal(a) + ' to ' + ordinal(b) + ' century';
+    }
+    if (sec === 'artists') return parts([[cnt('artist'), 'artist', 'artists'], [cnt('movement'), 'movement', 'movements']]);
+    if (sec === 'museums') return parts([[cnt('museum'), 'museum', 'museums'], [cnt('country'), 'country', 'countries']]);
+    return parts([[cnt('artist'), 'artist', 'artists'], [cnt('museum'), 'museum', 'museums']]);
+  }
   function renderControls() {
     document.querySelectorAll('[data-filter]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.filter === ui.filter));
@@ -2537,6 +2561,8 @@ var WORLD_WATER = [
     var hereName = (SECTIONS.filter(function (x) { return x.id === here; })[0] || { name: '' }).name;
     if ($('navBtn').innerHTML !== (SECTION_ICONS[here] || '')) $('navBtn').innerHTML = SECTION_ICONS[here] || '';
     $('navBtn').setAttribute('aria-label', 'Pages. You are in ' + hereName);
+    $('pageTitle').textContent = items.length ? hereName : 'Gallery Ledger';
+    $('pageSub').textContent = pageSubtitle(here);
     renderFilters();
     var noSort = ui.view === 'timeline' || ui.view === 'map';
     setSortOptions(ui.view === 'artists' ? 'artists' : ui.view === 'museums' ? 'museums' : 'works');
@@ -6534,13 +6560,15 @@ var WORLD_WATER = [
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || pageBusy) { change(); return; }
     pageBusy = true;
-    $('main').classList.add('swap-out');
+    var fading = [$('main'), $('topText')];
+    fading.forEach(function (m) { m.classList.add('swap-out'); });
     setTimeout(function () {
       change();
-      var m = $('main');
-      m.classList.remove('swap-out');
-      m.classList.add('swap-in');
-      setTimeout(function () { m.classList.remove('swap-in'); }, 320);
+      fading.forEach(function (m) {
+        m.classList.remove('swap-out');
+        m.classList.add('swap-in');
+        setTimeout(function () { m.classList.remove('swap-in'); }, 320);
+      });
       pageBusy = false;
     }, 150);
   }
