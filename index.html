@@ -1473,8 +1473,9 @@ body.is-empty .nv-row { display: none; }
 .nb-search-open .searchwrap.nb-sw input.search { opacity: 1; transition: opacity .15s ease; }
 .nb-sw .filterbtn, .nb-sw .clearbtn { opacity: 0; transition: opacity .12s ease; }
 .nb-search-open .nb-sw .filterbtn, .nb-search-open .nb-sw .clearbtn { opacity: 1; transition: opacity .2s ease .24s; }
-.searchwrap.nb-sw input.search, .searchwrap.nb-sw input.search:not(:placeholder-shown) { padding-right: 104px; }
-.searchwrap.nb-sw .clearbtn { right: 58px; } /* keep the × well clear of the filter button */
+.searchwrap.nb-sw input.search, .searchwrap.nb-sw input.search:not(:placeholder-shown) { padding-right: 98px; }
+.searchwrap.nb-sw .clearbtn { right: 47px; width: 44px; height: 44px; } /* both buttons are 44px (Apple's minimum tap size) and side by side without overlapping */
+.searchwrap.nb-sw > .filterbtn { right: 3px; width: 44px; height: 44px; border-radius: 50%; }
 .viewpanel { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); left: max(16px, env(safe-area-inset-left, 0px)); right: auto; }
 .addpop { left: auto; right: max(16px, env(safe-area-inset-right, 0px)); margin-left: 0; width: 290px; }
 /* Drafts: a small number on the Add button replaces the floating circle. */
@@ -1610,7 +1611,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
-    <p class="buildline" id="buildLine">Version 2026-11-29 00:00</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 00:15</p>
       </div>
 </div>
 
