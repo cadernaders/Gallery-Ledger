@@ -839,7 +839,7 @@ button.stat[aria-pressed="true"] .l { color: var(--accent); font-weight: 600; }
 .tab { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 15px 0 9px; font: inherit; font-size: 11px; font-weight: 500; color: var(--muted); background: none; border: 0; cursor: pointer; }
 .tab[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
 .tab svg { display: block; }
-.toast { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+.toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 #layoutSeg button { padding: 0 11px; }
 #layoutSeg svg { display: block; }
 .morerow { display: block; width: 100%; padding: 14px 0; margin: 0 0 6px; text-align: left; font: inherit; font-size: 16px; font-weight: 500; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
@@ -1092,11 +1092,11 @@ body .viewopts { display: none !important; }
 .tabquick .qcircle { position: relative; width: 50px; height: 38px; margin: -6px 0; border-radius: 6px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 8px rgba(80, 30, 20, .3), inset 0 0 0 1px rgba(0, 0, 0, .18); }
 .tabquick .qcircle::before { content: ""; position: absolute; inset: 4px; border: 1.5px solid color-mix(in srgb, var(--accent-ink) 70%, transparent); border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12) inset; }
 .tabquick .qcircle svg { position: relative; width: 20px; height: 20px; padding: 0; margin: 0; background: none; }
-.fab { bottom: calc(env(safe-area-inset-bottom, 0px) + 68px); }
-.addpop { bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); }
-.viewpanel, .draftbar { bottom: calc(env(safe-area-inset-bottom, 0px) + 134px); }
+.fab { bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); }
+.addpop { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
+.viewpanel, .draftbar { bottom: calc(env(safe-area-inset-bottom, 0px) + 140px); }
 .toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
-.wrap { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+.wrap { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
 
 .tabquick .qcircle { width: 56px; height: 44px; margin: -9px 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 2px 4px rgba(80, 30, 20, .3)); }
 .tabquick .qcircle::before { content: none; }
@@ -1472,7 +1472,8 @@ body.is-empty .nv-row { display: none; }
 .nb-sw .filterbtn, .nb-sw .clearbtn { opacity: 0; transition: opacity .12s ease; }
 .nb-search-open .nb-sw .filterbtn, .nb-search-open .nb-sw .clearbtn { opacity: 1; transition: opacity .2s ease .24s; }
 .searchwrap.nb-sw input.search, .searchwrap.nb-sw input.search:not(:placeholder-shown) { padding-right: 88px; }
-.viewpanel { bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); }
+.viewpanel { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
+.tabbar .nb-main, .tabbar .nb-pages > .tab { padding: 18px 0 12px; }
 body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
 .tabbar.kb-up { padding-bottom: 0; }
 /* No iPhone tap flash around the bar (the bar handles taps for all its buttons, so iOS highlights all of it); each icon dims softly while pressed instead. */
@@ -1600,7 +1601,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
-    <p class="buildline" id="buildLine">Version 2026-11-28 20:00</p>
+    <p class="buildline" id="buildLine">Version 2026-11-28 20:15</p>
       </div>
 </div>
 
