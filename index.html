@@ -1496,8 +1496,12 @@ body.is-empty .nv-row { display: none; }
 /* No tinted circle behind the funnel when filters are open: only the funnel's colour changes. */
 .searchwrap.nb-sw > .filterbtn, .searchwrap.nb-sw > .filterbtn[aria-pressed="true"], .searchwrap.nb-sw > .filterbtn[aria-expanded="true"] { background: none; }
 .viewpanel { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); left: max(16px, env(safe-area-inset-left, 0px)); right: auto; }
-/* Drafts: the round button sits at the bottom left, just above the bar, and only shows when drafts are waiting. */
-.fab-drafts { left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(max(env(safe-area-inset-bottom, 0px), 6px) + 56px + 14px); }
+/* Drafts: a small tab sitting on the top edge of the bar, centred over Add. It only shows when drafts are waiting. */
+.fab-drafts { left: 50%; bottom: calc(max(env(safe-area-inset-bottom, 0px), 6px) + 56px); width: auto; height: 34px; padding: 0 16px; gap: 8px; border-radius: 14px 14px 0 0; border-width: 1px 1px 0; transform: translateX(-50%); box-shadow: 0 -4px 14px rgba(40, 30, 20, .08); z-index: 14; transition: opacity .25s ease; }
+.fab-drafts:active { transform: translateX(-50%); }
+.fab-drafts svg { width: 20px; height: 20px; color: var(--accent); }
+.fab-drafts .fabbadge { position: static; min-width: 0; height: auto; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-size: 14px; font-weight: 600; display: block; }
+body:has(.nb-pages-open, .nb-search-open) .fab-drafts { opacity: 0; pointer-events: none; }
 .tabbar .tabquick { color: var(--accent); font-weight: 500; } /* the one red icon: Add is the middle and most important button */
 .tabbar .tabquick > svg { width: 40px; height: 31.4px; margin: -2.7px 0; }
 .tabbar { --nb-drop: 3px; padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px); } /* phones without a home indicator still get a little room under the field */ /* how far the icons sit below the middle of the bar; the closed search magnifier uses it too */
@@ -1633,7 +1637,7 @@ body.is-empty .nb-view, body.is-empty .nb-prof, body.is-empty .nb-find { display
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 12:40</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 13:05</p>
       </div>
 </div>
 
@@ -4601,7 +4605,7 @@ var WORLD_WATER = [
     var total = drafts.length + pend.length;
     bar.hidden = !total;
     $('draftFab').hidden = !total;
-    $('draftBadge').textContent = total > 99 ? '99+' : String(total);
+    $('draftBadge').textContent = (total > 99 ? '99+' : String(total)) + (total === 1 ? ' draft' : ' drafts');
     $('quickBtn').setAttribute('aria-label', total ? 'Add. ' + total + ' drafts to finish' : 'Add');
     $('draftFab').setAttribute('aria-label', 'Drafts: ' + total + ' to finish');
     $('draftFab').classList.toggle('has-pending', pend.length > 0);
@@ -6239,7 +6243,7 @@ var WORLD_WATER = [
   });
 
 
-  /* A little frame swoops from the Add button into the round Drafts button when photos are saved. */
+  /* A little frame swoops from the Add button up into the Drafts tab when photos are saved. */
   function flyToDrafts(n) {
     var from = $('quickBtn'), to = $('draftFab');
     var icon = from && from.querySelector('svg');
@@ -6259,7 +6263,7 @@ var WORLD_WATER = [
         c.style.cssText = 'width:100%;height:100%;display:block';
         f.append(c);
         document.body.append(f);
-        var lift = -Math.max(70, Math.abs(dy) * 0.9);
+        var lift = -Math.max(34, Math.abs(dy) * 0.9);
         var anim = f.animate([
           { transform: 'translate(0,0) scale(.6) rotate(0deg)', opacity: 0 },
           { transform: 'translate(' + dx * 0.12 + 'px,' + (lift * 0.55) + 'px) scale(1.15) rotate(-6deg)', opacity: 1, offset: 0.25 },
