@@ -1482,10 +1482,10 @@ body.is-empty .nv-row { display: none; }
 .tabbar .tabquick > svg { width: 40px; height: 31.4px; margin: -2.7px 0; }
 .qbadge { pointer-events: none; position: absolute; top: 4px; left: calc(50% + 13px); min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; border: 2px solid var(--surface); z-index: 3; }
 .qbadge[hidden] { display: none; }
-.tabbar { --nb-drop: 3px; } /* how far the icons sit below the middle of the bar; the closed search magnifier uses it too */
+.tabbar { --nb-drop: 3px; padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px); } /* phones without a home indicator still get a little room under the field */ /* how far the icons sit below the middle of the bar; the closed search magnifier uses it too */
 .tabbar .nb-main, .tabbar .nb-pages > .tab { padding: calc(11px + var(--nb-drop)) 0 calc(11px - var(--nb-drop)); }
 body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
-.tabbar.kb-up { padding-bottom: 0; }
+.tabbar.kb-up { padding-bottom: 0; --nb-drop: 0px; } /* with the keyboard up the bar sits right on it: no drop, so the field keeps its gap */
 /* No iPhone tap flash around the bar (the bar handles taps for all its buttons, so iOS highlights all of it); each icon dims softly while pressed instead. */
 .tabbar, .tabbar * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .tabbar .tab svg { transition: opacity .12s ease; }
@@ -1609,7 +1609,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
-    <p class="buildline" id="buildLine">Version 2026-11-28 23:25</p>
+    <p class="buildline" id="buildLine">Version 2026-11-28 23:40</p>
       </div>
 </div>
 
