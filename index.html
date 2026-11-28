@@ -1089,7 +1089,7 @@ body .viewopts { display: none !important; }
 
 /* Bottom bar: icons only, sized to fill the bar. The Add button is a plus inside a small picture frame. */
 .tab { padding: 14px 0; justify-content: center; gap: 0; }
-.tab svg { width: 26px; height: 26px; }
+.tab svg { width: 34px; height: 34px; }
 .tab[aria-pressed="true"] svg { padding: 6px 18px; margin: -6px -18px; }
 .tabquick .qcircle { position: relative; width: 50px; height: 38px; margin: -6px 0; border-radius: 6px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 8px rgba(80, 30, 20, .3), inset 0 0 0 1px rgba(0, 0, 0, .18); }
 .tabquick .qcircle::before { content: ""; position: absolute; inset: 4px; border: 1.5px solid color-mix(in srgb, var(--accent-ink) 70%, transparent); border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12) inset; }
@@ -1430,7 +1430,7 @@ body.is-empty .nv-row { display: none; }
 /* nb-: the bottom bar. Four buttons: Pages (far left), Add, View options, Search (far right).
    Pages opens to the right and Search opens to the left, each covering the bar. */
 .tabbar .tabs { position: relative; }
-.nb-nav svg, .nb-find svg, .nb-view svg { width: 26px; height: 26px; }
+.nb-nav svg, .nb-find svg, .nb-view svg { width: 34px; height: 34px; }
 /* The other buttons are pushed off the side together (Pages open: to the right; Search open: to the left) and come back on the same clock. */
 .nb-main { transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease; }
 .nb-pages-open .tabquick, .nb-pages-open .nb-view, .nb-pages-open .nb-find { transform: translateX(300%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s .4s; }
@@ -1466,7 +1466,7 @@ body.is-empty .nv-row { display: none; }
 .searchwrap.nb-sw { position: absolute; top: 50%; margin-top: -22px; height: 44px; box-sizing: border-box; left: calc(87.5% - 22px); right: calc(12.5% - 22px); border: 1px solid transparent; border-radius: 22px; background: transparent; transition: left .4s cubic-bezier(.4, 0, .2, 1), right .4s cubic-bezier(.4, 0, .2, 1), border-color .2s ease .22s, background-color .2s ease .22s, box-shadow .15s ease; }
 .nb-search-open .searchwrap.nb-sw { left: calc(12.5% - 22px); right: calc(12.5% - 22px); pointer-events: auto; border-color: var(--line); background: var(--surface); transition: left .4s cubic-bezier(.4, 0, .2, 1), right .4s cubic-bezier(.4, 0, .2, 1), border-color .12s ease, background-color .2s ease, box-shadow .12s ease; }
 .nb-search-open .searchwrap.nb-sw:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
-.nb-sw svg { left: 8px; width: 26px; height: 26px; z-index: 1; transition: left .4s cubic-bezier(.4, 0, .2, 1), width .4s cubic-bezier(.4, 0, .2, 1), height .4s cubic-bezier(.4, 0, .2, 1); }
+.nb-sw svg { left: 4px; width: 34px; height: 34px; z-index: 1; transition: left .4s cubic-bezier(.4, 0, .2, 1), width .4s cubic-bezier(.4, 0, .2, 1), height .4s cubic-bezier(.4, 0, .2, 1); }
 .nb-search-open .nb-sw svg { left: 13px; width: 18px; height: 18px; }
 .searchwrap.nb-sw input.search { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 22px; background: none; box-shadow: none; opacity: 0; transition: opacity .12s ease; }
 .searchwrap.nb-sw input.search:focus { border: 0; box-shadow: none; outline: none; }
@@ -1482,7 +1482,7 @@ body.is-empty .nv-row { display: none; }
 .tabbar .tabquick > svg { width: 40px; height: 31.4px; margin: -2.7px 0; }
 .qbadge { pointer-events: none; position: absolute; top: 4px; left: calc(50% + 13px); min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; border: 2px solid var(--surface); z-index: 3; }
 .qbadge[hidden] { display: none; }
-.tabbar .nb-main, .tabbar .nb-pages > .tab { padding: 15px 0; }
+.tabbar .nb-main, .tabbar .nb-pages > .tab { padding: 11px 0; }
 body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
 .tabbar.kb-up { padding-bottom: 0; }
 /* No iPhone tap flash around the bar (the bar handles taps for all its buttons, so iOS highlights all of it); each icon dims softly while pressed instead. */
@@ -1608,11 +1608,11 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
-    <p class="buildline" id="buildLine">Version 2026-11-28 22:35</p>
+    <p class="buildline" id="buildLine">Version 2026-11-28 22:50</p>
       </div>
 </div>
 
-<nav class="tabbar" id="tabbar" aria-label="Main"><div class="tabs"><button type="button" class="tab nb-main nb-nav" id="navBtn" aria-pressed="false" aria-expanded="false" aria-controls="navPages" aria-label="Pages"></button><button type="button" class="tab nb-main nb-view" id="viewFab" aria-label="View options" aria-expanded="false" aria-controls="viewPanel"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button type="button" class="tab tabquick nb-main" id="quickBtn" aria-label="Add" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 56 44" width="40" height="31.4" fill="none" stroke="currentColor" stroke-width="2.73" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 22C2.2 19.8 5 19 5 15.5C5 12 3.4 11 3.4 8C3.4 5.2 5.2 3.8 8 3.8C11 3.8 12.5 6 15.5 6C19 6 20.5 4.8 22.5 3.8C24.5 2.8 25.5 2.2 28 2.2C30.5 2.2 31.5 2.8 33.5 3.8C35.5 4.8 37 6 40.5 6C43.5 6 45 3.8 48 3.8C50.8 3.8 52.6 5.2 52.6 8C52.6 11 51 12 51 15.5C51 19 53.8 19.8 53.8 22C53.8 24.2 51 25 51 28.5C51 32 52.6 33 52.6 36C52.6 38.8 50.8 40.2 48 40.2C45 40.2 43.5 38 40.5 38C37 38 35.5 39.2 33.5 40.2C31.5 41.2 30.5 41.8 28 41.8C25.5 41.8 24.5 41.2 22.5 40.2C20.5 39.2 19 38 15.5 38C12.5 38 11 40.2 8 40.2C5.2 40.2 3.4 38.8 3.4 36C3.4 33 5 32 5 28.5C5 25 2.2 24.2 2.2 22Z"/><rect x="12" y="12" width="32" height="20" rx="1"/><path d="M28 17v10M23 22h10" stroke-linecap="round"/></svg><span class="qbadge" id="qBadge" aria-hidden="true" hidden></span></button><button type="button" class="tab nb-main nb-find" id="searchBtn" aria-expanded="false" aria-controls="nbSearch" aria-label="Search and filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="nb-pages" id="navPages"></div><div class="nb-search" id="nbSearch"><div class="searchwrap nb-sw" id="nvSw">
+<nav class="tabbar" id="tabbar" aria-label="Main"><div class="tabs"><button type="button" class="tab nb-main nb-nav" id="navBtn" aria-pressed="false" aria-expanded="false" aria-controls="navPages" aria-label="Pages"></button><button type="button" class="tab nb-main nb-view" id="viewFab" aria-label="View options" aria-expanded="false" aria-controls="viewPanel"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button type="button" class="tab tabquick nb-main" id="quickBtn" aria-label="Add" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 56 44" width="40" height="31.4" fill="none" stroke="currentColor" stroke-width="3.57" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 22C2.2 19.8 5 19 5 15.5C5 12 3.4 11 3.4 8C3.4 5.2 5.2 3.8 8 3.8C11 3.8 12.5 6 15.5 6C19 6 20.5 4.8 22.5 3.8C24.5 2.8 25.5 2.2 28 2.2C30.5 2.2 31.5 2.8 33.5 3.8C35.5 4.8 37 6 40.5 6C43.5 6 45 3.8 48 3.8C50.8 3.8 52.6 5.2 52.6 8C52.6 11 51 12 51 15.5C51 19 53.8 19.8 53.8 22C53.8 24.2 51 25 51 28.5C51 32 52.6 33 52.6 36C52.6 38.8 50.8 40.2 48 40.2C45 40.2 43.5 38 40.5 38C37 38 35.5 39.2 33.5 40.2C31.5 41.2 30.5 41.8 28 41.8C25.5 41.8 24.5 41.2 22.5 40.2C20.5 39.2 19 38 15.5 38C12.5 38 11 40.2 8 40.2C5.2 40.2 3.4 38.8 3.4 36C3.4 33 5 32 5 28.5C5 25 2.2 24.2 2.2 22Z"/><rect x="12" y="12" width="32" height="20" rx="1"/><path d="M28 17v10M23 22h10" stroke-linecap="round"/></svg><span class="qbadge" id="qBadge" aria-hidden="true" hidden></span></button><button type="button" class="tab nb-main nb-find" id="searchBtn" aria-expanded="false" aria-controls="nbSearch" aria-label="Search and filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="nb-pages" id="navPages"></div><div class="nb-search" id="nbSearch"><div class="searchwrap nb-sw" id="nvSw">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <input type="search" id="q" class="field-input search" enterkeyhint="search" placeholder="Search your collection" aria-label="Search works">
       <button type="button" class="clearbtn nb-x" id="searchClose" aria-label="Clear the search, or close it"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
