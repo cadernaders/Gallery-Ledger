@@ -1474,6 +1474,8 @@ body.is-empty .nv-row { display: none; }
 .searchwrap.nb-sw input.search, .searchwrap.nb-sw input.search:not(:placeholder-shown) { padding-right: 98px; }
 .searchwrap.nb-sw .clearbtn { right: 47px; width: 44px; height: 44px; } /* both buttons are 44px (Apple's minimum tap size) and side by side without overlapping */
 .searchwrap.nb-sw > .filterbtn { right: 3px; width: 44px; height: 44px; border-radius: 50%; }
+/* A thin line sets the filter apart from the x, so they do not read as a pair of twins. */
+.searchwrap.nb-sw > .filterbtn::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1px; background: var(--line); }
 /* No tinted circle behind the funnel when filters are open: only the funnel's colour changes. */
 .searchwrap.nb-sw > .filterbtn, .searchwrap.nb-sw > .filterbtn[aria-pressed="true"], .searchwrap.nb-sw > .filterbtn[aria-expanded="true"] { background: none; }
 .viewpanel { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); left: max(16px, env(safe-area-inset-left, 0px)); right: auto; }
@@ -1611,7 +1613,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
-    <p class="buildline" id="buildLine">Version 2026-11-29 00:45</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 01:00</p>
       </div>
 </div>
 
