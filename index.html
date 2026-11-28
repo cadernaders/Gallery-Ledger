@@ -1038,8 +1038,10 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, #main::-webkit-scrollbar { dis
 /* The old buttons stay in the page (the panel presses them) but are no longer shown in the row. */
 .viewopts > #detailsSeg, .viewopts > #colsBtn, .viewopts > #listBtn, .viewopts > #tlBtn { display: none !important; }
 /* Drafts: a small number on the Add button opens a card above the bar, not a banner at the top. */
-.draftbar { position: fixed; z-index: 16; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 148px); width: min(340px, calc(100vw - 32px)); margin: 0; box-shadow: 0 14px 40px rgba(30, 20, 15, .26); border-radius: 18px; padding: 16px; max-height: 50vh; overflow: auto; animation: popin .16s ease; }
-.draftbar:not(.open) { display: none; }
+/* The Drafts list is a pull-up sheet like Movement. */
+.draftsheet .draftbar { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; border-radius: 0; }
+.draftsheet .draftbar-text strong { display: none; }
+.draftsheet .mvs-head h3 { display: flex; align-items: center; gap: 10px; }
 
 /* Search: taller, softer, one clear focal point. */
 .searchwrap .search { height: 50px; border-radius: 14px; font-size: 16px; border: 1px solid color-mix(in srgb, var(--ink) 16%, var(--line)); background-color: var(--surface); box-shadow: 0 1px 2px rgba(40, 30, 20, .06), 0 4px 14px rgba(40, 30, 20, .06); padding-left: 46px; }
@@ -1094,7 +1096,7 @@ body .viewopts { display: none !important; }
 .tabquick .qcircle svg { position: relative; width: 20px; height: 20px; padding: 0; margin: 0; background: none; }
 .fab { bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); }
 .addpop { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
-.viewpanel, .draftbar { bottom: calc(env(safe-area-inset-bottom, 0px) + 140px); }
+.viewpanel { bottom: calc(env(safe-area-inset-bottom, 0px) + 140px); }
 .toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
 .wrap { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
 
@@ -1261,7 +1263,7 @@ body.is-empty #stats { display: none; }
 .mvs { display: flex; flex-direction: column; gap: 12px; max-width: 560px; height: min(82vh, 680px); padding: 8px 18px 0; overflow: hidden; touch-action: pan-y; transition: transform .2s ease; }
 @supports (height: 1dvh) { .mvs { height: min(82dvh, 680px); } }
 .mvs > * { flex: none; }
-#mvSheet, #medSheet, #subSheet, #tlSheet { z-index: 30; }
+#mvSheet, #medSheet, #subSheet, #tlSheet, #draftsSheet { z-index: 30; }
 .tlsheet .mvs-body { display: block; padding: 4px 0 24px; }
 .tlsheet .mvs-body > * + * { margin-top: 12px; }
 .tlsheet .mv-card.panelonly { overflow: visible; border: 0; box-shadow: none; padding: 0; background: none; margin: 0; }
@@ -1355,8 +1357,8 @@ body.plan-open .addpop { z-index: 26; bottom: calc(env(safe-area-inset-bottom, 0
 #moreMenu:not([hidden]) { animation-duration: .15s; }
 .overlay.leaving, .viewer.leaving, .cropper.leaving { opacity: 0; pointer-events: none; transition: opacity .15s ease-in; }
 @keyframes sheetup { from { transform: translateY(36px); } to { transform: none; } }
-#tlSheet:not([hidden]) > .sheet, #medSheet:not([hidden]) > .sheet, #subSheet:not([hidden]) > .sheet, #mvSheet:not([hidden]) > .sheet, #photosSheet:not([hidden]) > .sheet, #needSheet:not([hidden]) > .sheet, #delSheet:not([hidden]) > .sheet { animation: sheetup .26s cubic-bezier(.2, .7, .3, 1); }
-#tlSheet.leaving > .sheet, #medSheet.leaving > .sheet, #subSheet.leaving > .sheet, #mvSheet.leaving > .sheet, #photosSheet.leaving > .sheet, #needSheet.leaving > .sheet, #delSheet.leaving > .sheet { transform: translateY(28px); transition: transform .15s ease-in; }
+#tlSheet:not([hidden]) > .sheet, #medSheet:not([hidden]) > .sheet, #subSheet:not([hidden]) > .sheet, #draftsSheet:not([hidden]) > .sheet, #mvSheet:not([hidden]) > .sheet, #photosSheet:not([hidden]) > .sheet, #needSheet:not([hidden]) > .sheet, #delSheet:not([hidden]) > .sheet { animation: sheetup .26s cubic-bezier(.2, .7, .3, 1); }
+#tlSheet.leaving > .sheet, #medSheet.leaving > .sheet, #subSheet.leaving > .sheet, #draftsSheet.leaving > .sheet, #mvSheet.leaving > .sheet, #photosSheet.leaving > .sheet, #needSheet.leaving > .sheet, #delSheet.leaving > .sheet { transform: translateY(28px); transition: transform .15s ease-in; }
 #photosSheet { z-index: 30; }
 #f-del { display: none !important; }
 #photoStrip { display: none !important; }
@@ -1474,7 +1476,6 @@ body.is-empty .nv-row { display: none; }
 .searchwrap.nb-sw input.search, .searchwrap.nb-sw input.search:not(:placeholder-shown) { padding-right: 88px; }
 .viewpanel { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); left: max(16px, env(safe-area-inset-left, 0px)); right: auto; }
 .addpop { left: auto; right: max(16px, env(safe-area-inset-right, 0px)); margin-left: 0; width: 290px; }
-.draftbar { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); left: auto; right: max(16px, env(safe-area-inset-right, 0px)); }
 /* Drafts: a small number on the Add button replaces the floating circle. */
 .fab-drafts { display: none !important; }
 .tabbar .tabquick { color: var(--muted); font-weight: 500; }
@@ -1505,7 +1506,6 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
     <div class="stats" id="stats" aria-label="Totals"></div>
   </div>
 
-  <div class="draftbar" id="draftBar" hidden></div>
 
   <div class="controls collapsed">
     
@@ -1607,11 +1607,11 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
-    <p class="buildline" id="buildLine">Version 2026-11-28 21:40</p>
+    <p class="buildline" id="buildLine">Version 2026-11-28 22:00</p>
       </div>
 </div>
 
-<nav class="tabbar" id="tabbar" aria-label="Main"><div class="tabs"><button type="button" class="tab nb-main nb-nav" id="navBtn" aria-pressed="false" aria-expanded="false" aria-controls="navPages" aria-label="Pages"></button><button type="button" class="tab nb-main nb-view" id="viewFab" aria-label="View options" aria-expanded="false" aria-controls="viewPanel"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button type="button" class="tab tabquick nb-main" id="quickBtn" aria-label="Add" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/></svg><span class="qbadge" id="qBadge" aria-hidden="true" hidden></span></button><button type="button" class="tab nb-main nb-find" id="searchBtn" aria-expanded="false" aria-controls="nbSearch" aria-label="Search and filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="nb-pages" id="navPages"></div><div class="nb-search" id="nbSearch"><div class="searchwrap nb-sw" id="nvSw">
+<nav class="tabbar" id="tabbar" aria-label="Main"><div class="tabs"><button type="button" class="tab nb-main nb-nav" id="navBtn" aria-pressed="false" aria-expanded="false" aria-controls="navPages" aria-label="Pages"></button><button type="button" class="tab nb-main nb-view" id="viewFab" aria-label="View options" aria-expanded="false" aria-controls="viewPanel"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button type="button" class="tab tabquick nb-main" id="quickBtn" aria-label="Add" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="1.5"/><rect x="6.5" y="7.5" width="11" height="9" rx=".5" stroke-width="1.3"/><path d="M12 9.8v4.4M9.8 12h4.4" stroke-width="1.5"/></svg><span class="qbadge" id="qBadge" aria-hidden="true" hidden></span></button><button type="button" class="tab nb-main nb-find" id="searchBtn" aria-expanded="false" aria-controls="nbSearch" aria-label="Search and filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="nb-pages" id="navPages"></div><div class="nb-search" id="nbSearch"><div class="searchwrap nb-sw" id="nvSw">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <input type="search" id="q" class="field-input search" enterkeyhint="search" placeholder="Search your collection" aria-label="Search works">
       <button type="button" class="clearbtn nb-x" id="searchClose" aria-label="Clear the search, or close it"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1784,6 +1784,19 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; }
       <div class="pickrow" id="subRow" role="group" aria-label="Subject"></div>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="subsDone">Done</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="draftsSheet" hidden>
+  <div class="sheet mvs medsheet draftsheet" role="dialog" aria-modal="true" aria-labelledby="drsTitle">
+    <div class="mvs-head">
+      <span class="mvs-grab" aria-hidden="true"></span>
+      <h3 id="drsTitle">Drafts <span class="draftbar-count" id="drsCount"></span></h3>
+    </div>
+    <div class="mvs-body">
+      <div class="draftbar" id="draftBar" hidden></div>
+    </div>
+    <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="drsDone">Done</button></div>
   </div>
 </div>
 
@@ -2024,7 +2037,7 @@ var WORLD_WATER = [
      whenever the code shows or hides it, so no call site needs its own animation. A NEW overlay, sheet or viewer must be added
      to SOFT_LAYERS (and get its fade from the .overlay / .viewer rules in the CSS). Reading .hidden answers at once; only the
      real hiding waits for the fade (150 ms; keep it equal to the closing time in the CSS motion standard). */
-  var SOFT_LAYERS = ['moreOverlay', 'planOverlay', 'brOverlay', 'overlay', 'tlSheet', 'medSheet', 'subSheet', 'mvSheet', 'moreMenu', 'photosSheet', 'needSheet', 'delSheet', 'viewer', 'cropper'];
+  var SOFT_LAYERS = ['moreOverlay', 'planOverlay', 'brOverlay', 'overlay', 'tlSheet', 'medSheet', 'subSheet', 'draftsSheet', 'mvSheet', 'moreMenu', 'photosSheet', 'needSheet', 'delSheet', 'viewer', 'cropper'];
   (function () {
     var real = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
     SOFT_LAYERS.forEach(function (id) {
@@ -4542,7 +4555,8 @@ var WORLD_WATER = [
     $('amDraftsSub').textContent = total === 1 ? '1 photo waiting for its details' : total + ' photos waiting for their details';
     $('draftFab').setAttribute('aria-label', 'Drafts: ' + total + ' to finish');
     $('draftFab').classList.toggle('has-pending', pend.length > 0);
-    if (!total) { $('draftBar').classList.remove('open'); return; }
+    $('drsCount').textContent = String(total);
+    if (!total) { closeDraftsSheet(); return; }
     var offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
     var failedN = pend.filter(function (p) { return p.state === 'failed'; }).length;
     var pendNote = !pend.length ? '' : failedN ? failedN + ' could not be read' : offlineNow ? pend.length + ' waiting for signal' : 'Uploading ' + pend.length + '\u2026';
@@ -5065,21 +5079,26 @@ var WORLD_WATER = [
       e.classList.add('leaving');
       setTimeout(function () { if (e.classList.contains('leaving')) { e.hidden = true; e.classList.remove('leaving'); } }, 150);
     });
-    $('draftBar').classList.remove('open');
     ['quickBtn', 'viewFab', 'draftFab', 'planQuick'].forEach(function (id) { $(id).setAttribute('aria-expanded', 'false'); });
   }
   function popOpen(id, btnId) {
-    var wasOpen = id === 'draftBar' ? $(id).classList.contains('open') : (!$(id).hidden && !$(id).classList.contains('leaving'));
+    var wasOpen = !$(id).hidden && !$(id).classList.contains('leaving');
     closePops(true);
     if (wasOpen) return false;
-    if (id === 'draftBar') $(id).classList.add('open'); else $(id).hidden = false;
+    $(id).hidden = false;
     $('fabScrim').hidden = false;
     $(btnId).setAttribute('aria-expanded', 'true');
     return true;
   }
   $('fabScrim').addEventListener('click', function () { closePops(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('fabScrim').hidden) closePops(); });
-  $('draftBar').addEventListener('click', function (e) { if (e.target.closest('button:not(.keep)')) setTimeout(closePops, 0); });
+  // The Drafts list: a pull-up sheet. Opening a draft (or Quick Finish) closes it first.
+  function openDraftsSheet() { if ($('qBadge').hidden) return; closePops(true); $('draftsSheet').hidden = false; }
+  function closeDraftsSheet() { $('draftsSheet').hidden = true; }
+  $('draftBar').addEventListener('click', function (e) { if (e.target.closest('button:not(.keep)')) closeDraftsSheet(); });
+  $('drsDone').addEventListener('click', closeDraftsSheet);
+  $('draftsSheet').addEventListener('mousedown', function (e) { if (e.target === $('draftsSheet')) closeDraftsSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('draftsSheet').hidden) { e.stopPropagation(); closeDraftsSheet(); } }, true);
 
   $('quickBtn').addEventListener('click', function (e) {
     // With drafts waiting, Add opens a small menu (Add photos, Drafts). With none, it goes straight to the iPhone's own menu.
@@ -5088,9 +5107,9 @@ var WORLD_WATER = [
     $('qLib').click(); /* the iPhone's own menu (Photo Library, Take Photo, Choose Files) is the only menu */
   });
   $('amLibrary').addEventListener('click', function () { closePops(); $('qLib').click(); });
-  $('amDrafts').addEventListener('click', function () { popOpen('draftBar', 'draftFab'); });
+  $('amDrafts').addEventListener('click', openDraftsSheet);
   $('noPhotoBtn').addEventListener('click', function () { closeMore(); setTimeout(function () { openSheet(null); }, 180); });
-  $('draftFab').addEventListener('click', function () { popOpen('draftBar', 'draftFab'); });
+  $('draftFab').addEventListener('click', openDraftsSheet);
 
   var VP_ICONS = {
     gallery: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="10" rx="1"/><rect x="13.5" y="3.5" width="7" height="6" rx="1"/><rect x="3.5" y="16.5" width="7" height="4" rx="1"/><rect x="13.5" y="12.5" width="7" height="8" rx="1"/></svg>',
@@ -5197,7 +5216,7 @@ var WORLD_WATER = [
   $('sortCap').addEventListener('click', function () { $('viewFab').click(); });
   // While a bottom sheet is open the page behind stays put, so a swipe can only move the sheet.
   (function () {
-    var ids = ['tlSheet', 'mvSheet', 'medSheet', 'subSheet', 'photosSheet', 'needSheet', 'moreMenu', 'delSheet'], locked = false, lockY = 0;
+    var ids = ['tlSheet', 'mvSheet', 'medSheet', 'subSheet', 'draftsSheet', 'photosSheet', 'needSheet', 'moreMenu', 'delSheet'], locked = false, lockY = 0;
     function sync() {
       var any = ids.some(function (id) { return !$(id).hidden; });
       var b = document.body;
@@ -5680,7 +5699,7 @@ var WORLD_WATER = [
     if (!(finQueue.length && openNextDraft())) {
       closeSheet(true);
       // Other drafts waiting: land back on the Drafts list so you can carry on.
-      setTimeout(function () { if (drafts.length && $('draftFab') && !$('draftFab').hidden && !$('draftBar').classList.contains('open')) popOpen('draftBar', 'draftFab'); }, 220);
+      setTimeout(function () { if (drafts.length && $('draftFab') && !$('draftFab').hidden && $('draftsSheet').hidden) openDraftsSheet(); }, 220);
     }
     toastUndo('Draft deleted.', async function () {
       try { await saveItem(rec); } catch (e) { toast('Could not undo.'); }
@@ -5861,7 +5880,7 @@ var WORLD_WATER = [
     wrapUpToast();
     closeSheet(true);
     // Came from the Drafts list and others are waiting: land back on it.
-    if (wasDraft) setTimeout(function () { if (drafts.length && $('draftFab') && !$('draftFab').hidden && !$('draftBar').classList.contains('open')) popOpen('draftBar', 'draftFab'); }, 220);
+    if (wasDraft) setTimeout(function () { if (drafts.length && $('draftFab') && !$('draftFab').hidden && $('draftsSheet').hidden) openDraftsSheet(); }, 220);
   });
 
   $('statusBtn').addEventListener('click', function () {
@@ -6458,7 +6477,7 @@ var WORLD_WATER = [
       }
       return;
     }
-    if (e.key === 'Escape' && !$('overlay').hidden && $('mvSheet').hidden && $('subSheet').hidden && $('delSheet').hidden && $('photosSheet').hidden && $('cropper').hidden && $('needSheet').hidden && $('moreMenu').hidden && $('medSheet').hidden) leaveSheet();
+    if (e.key === 'Escape' && !$('overlay').hidden && $('mvSheet').hidden && $('subSheet').hidden && $('delSheet').hidden && $('photosSheet').hidden && $('cropper').hidden && $('needSheet').hidden && $('moreMenu').hidden && $('medSheet').hidden && $('draftsSheet').hidden) leaveSheet();
     else if (e.key === 'Escape' && !$('planOverlay').hidden) closePlan();
   });
 
