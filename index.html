@@ -1256,7 +1256,7 @@ body.is-empty #stats { display: none; }
 .mvs { display: flex; flex-direction: column; gap: 12px; max-width: 560px; height: min(82vh, 680px); padding: 8px 18px 0; overflow: hidden; touch-action: pan-y; transition: transform .2s ease; }
 @supports (height: 1dvh) { .mvs { height: min(82dvh, 680px); } }
 .mvs > * { flex: none; }
-#mvSheet, #medSheet, #subSheet, #tlSheet, #draftsSheet { z-index: 30; }
+#mvSheet, #medSheet, #subSheet, #tlSheet, #draftsSheet, #settingsSheet { z-index: 30; }
 .tlsheet .mvs-body { display: block; padding: 4px 0 24px; }
 .tlsheet .mvs-body > * + * { margin-top: 12px; }
 .tlsheet .mv-card.panelonly { overflow: visible; border: 0; box-shadow: none; padding: 0; background: none; margin: 0; }
@@ -1350,8 +1350,8 @@ body.plan-open .addpop { z-index: 26; bottom: calc(env(safe-area-inset-bottom, 0
 #moreMenu:not([hidden]) { animation-duration: .15s; }
 .overlay.leaving, .viewer.leaving, .cropper.leaving { opacity: 0; pointer-events: none; transition: opacity .15s ease-in; }
 @keyframes sheetup { from { transform: translateY(36px); } to { transform: none; } }
-#tlSheet:not([hidden]) > .sheet, #medSheet:not([hidden]) > .sheet, #subSheet:not([hidden]) > .sheet, #draftsSheet:not([hidden]) > .sheet, #mvSheet:not([hidden]) > .sheet, #photosSheet:not([hidden]) > .sheet, #needSheet:not([hidden]) > .sheet, #delSheet:not([hidden]) > .sheet { animation: sheetup .26s cubic-bezier(.2, .7, .3, 1); }
-#tlSheet.leaving > .sheet, #medSheet.leaving > .sheet, #subSheet.leaving > .sheet, #draftsSheet.leaving > .sheet, #mvSheet.leaving > .sheet, #photosSheet.leaving > .sheet, #needSheet.leaving > .sheet, #delSheet.leaving > .sheet { transform: translateY(28px); transition: transform .15s ease-in; }
+#tlSheet:not([hidden]) > .sheet, #medSheet:not([hidden]) > .sheet, #subSheet:not([hidden]) > .sheet, #draftsSheet:not([hidden]) > .sheet, #settingsSheet:not([hidden]) > .sheet, #mvSheet:not([hidden]) > .sheet, #photosSheet:not([hidden]) > .sheet, #needSheet:not([hidden]) > .sheet, #delSheet:not([hidden]) > .sheet { animation: sheetup .26s cubic-bezier(.2, .7, .3, 1); }
+#tlSheet.leaving > .sheet, #medSheet.leaving > .sheet, #subSheet.leaving > .sheet, #draftsSheet.leaving > .sheet, #settingsSheet.leaving > .sheet, #mvSheet.leaving > .sheet, #photosSheet.leaving > .sheet, #needSheet.leaving > .sheet, #delSheet.leaving > .sheet { transform: translateY(28px); transition: transform .15s ease-in; }
 #photosSheet { z-index: 30; }
 #f-del { display: none !important; }
 #photoStrip { display: none !important; }
@@ -1416,9 +1416,12 @@ body.plan-open .addpop { z-index: 26; bottom: calc(env(safe-area-inset-bottom, 0
 @keyframes popout { to { opacity: 0; transform: translateY(8px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { #main, #main.swap-in { animation: none; transition: none; } }
 
+/* The gear on the Profile page opens the Settings sheet. */
+.more-head .pf-gear { grid-column: 3; justify-self: end; position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.more-head .pf-gear:active { color: var(--ink); }
+.pf-gear.due::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-sizing: content-box; }
 /* pf-: the Profile sheet (stats, then settings and backup). A small dot on the bar's Profile icon means a backup is due. */
 .nb-prof.due::after { content: ''; position: absolute; top: 9px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-sizing: content-box; pointer-events: none; }
-.pf-setting { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 26px 0 4px; }
 .pf-body { display: grid; gap: 22px; padding-top: 6px; }
 .pf-top { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
 .pf-top b { display: block; font-family: var(--font-display); font-size: 34px; font-weight: 500; line-height: 1.1; }
@@ -1603,40 +1606,9 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; } /* Profile sta
     <div class="sheet-head more-head">
       <button type="button" class="wp-back" id="moreDone" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg>Back</button>
       <h2 id="moreTitle">Profile</h2>
+      <button type="button" class="pf-gear" id="settingsBtn" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.9a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5h0a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
     </div>
     <div class="pf-body" id="profileBody"></div>
-    <h3 class="pf-setting">Settings</h3>
-    <label class="morerow switchrow" id="placardOfferRow" hidden><span>Offer to scan the museum label after a photo</span><input type="checkbox" id="placardOffer"></label>
-    <label class="morerow switchrow" id="draftsRow"><span>Save new photos to Drafts<small>Turn off to add photos straight to your gallery.</small></span><input type="checkbox" id="draftsOnBox"></label>
-    <button type="button" class="morerow" id="noPhotoBtn">Add a work without a photo</button>
-    <button type="button" class="morerow" id="tourBtn">How it works</button>
-    <button type="button" class="morerow" id="recogRemoveBtn" hidden>Remove the recognition download</button>
-    <section class="backup" aria-labelledby="backupTitle">
-      <h2 id="backupTitle">Backup</h2>
-      <p>Save a copy of your works and photos to keep somewhere safe, or restore one you saved before.</p>
-      <p class="backup-last" id="backupLast"></p>
-      <div class="backup-row">
-        <button type="button" class="btn" id="exportBtn">Export backup</button>
-        <button type="button" class="btn" id="importBtn">Import backup</button>
-        <input type="file" id="importFile" accept=".json,application/json" hidden>
-        <button type="button" class="btn" id="saveBackupBtn" hidden>Save backup file</button>
-        <button type="button" class="btn danger" id="emptyBtn" hidden>Empty ledger</button>
-      </div>
-      <div class="emptybox" id="emptyBox" hidden>
-        <p id="emptyMsg"></p>
-        <div class="backup-row">
-          <button type="button" class="btn danger" id="emptyYes">Yes, delete everything</button>
-          <button type="button" class="btn" id="emptyNo">Keep my ledger</button>
-        </div>
-      </div>
-      <p class="backup-note" id="backupNote" role="status"></p>
-      <div id="backupFallback" hidden>
-        <textarea id="backupText" rows="6" readonly aria-label="Backup text to copy"></textarea>
-        <button type="button" class="btn" id="copyBackup">Copy</button>
-      </div>
-    </section>
-    <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 09:40</p>
       </div>
 </div>
 
@@ -1813,6 +1785,49 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; } /* Profile sta
       <div class="pickrow" id="subRow" role="group" aria-label="Subject"></div>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="subsDone">Done</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="settingsSheet" hidden>
+  <div class="sheet mvs medsheet settingssheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="mvs-head">
+      <span class="mvs-grab" aria-hidden="true"></span>
+      <h3 id="setTitle">Settings</h3>
+    </div>
+    <div class="mvs-body">
+    <label class="morerow switchrow" id="placardOfferRow" hidden><span>Offer to scan the museum label after a photo</span><input type="checkbox" id="placardOffer"></label>
+    <label class="morerow switchrow" id="draftsRow"><span>Save new photos to Drafts<small>Turn off to add photos straight to your gallery.</small></span><input type="checkbox" id="draftsOnBox"></label>
+    <button type="button" class="morerow" id="noPhotoBtn">Add a work without a photo</button>
+    <button type="button" class="morerow" id="tourBtn">How it works</button>
+    <button type="button" class="morerow" id="recogRemoveBtn" hidden>Remove the recognition download</button>
+    <section class="backup" aria-labelledby="backupTitle">
+      <h2 id="backupTitle">Backup</h2>
+      <p>Save a copy of your works and photos to keep somewhere safe, or restore one you saved before.</p>
+      <p class="backup-last" id="backupLast"></p>
+      <div class="backup-row">
+        <button type="button" class="btn" id="exportBtn">Export backup</button>
+        <button type="button" class="btn" id="importBtn">Import backup</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <button type="button" class="btn" id="saveBackupBtn" hidden>Save backup file</button>
+        <button type="button" class="btn danger" id="emptyBtn" hidden>Empty ledger</button>
+      </div>
+      <div class="emptybox" id="emptyBox" hidden>
+        <p id="emptyMsg"></p>
+        <div class="backup-row">
+          <button type="button" class="btn danger" id="emptyYes">Yes, delete everything</button>
+          <button type="button" class="btn" id="emptyNo">Keep my ledger</button>
+        </div>
+      </div>
+      <p class="backup-note" id="backupNote" role="status"></p>
+      <div id="backupFallback" hidden>
+        <textarea id="backupText" rows="6" readonly aria-label="Backup text to copy"></textarea>
+        <button type="button" class="btn" id="copyBackup">Copy</button>
+      </div>
+    </section>
+    <p class="buildline buildname">Gallery Ledger</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 10:05</p>
+    </div>
+    <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
 </div>
 
@@ -2066,7 +2081,7 @@ var WORLD_WATER = [
      whenever the code shows or hides it, so no call site needs its own animation. A NEW overlay, sheet or viewer must be added
      to SOFT_LAYERS (and get its fade from the .overlay / .viewer rules in the CSS). Reading .hidden answers at once; only the
      real hiding waits for the fade (150 ms; keep it equal to the closing time in the CSS motion standard). */
-  var SOFT_LAYERS = ['moreOverlay', 'planOverlay', 'brOverlay', 'overlay', 'tlSheet', 'medSheet', 'subSheet', 'draftsSheet', 'mvSheet', 'moreMenu', 'photosSheet', 'needSheet', 'delSheet', 'viewer', 'cropper'];
+  var SOFT_LAYERS = ['settingsSheet', 'moreOverlay', 'planOverlay', 'brOverlay', 'overlay', 'tlSheet', 'medSheet', 'subSheet', 'draftsSheet', 'mvSheet', 'moreMenu', 'photosSheet', 'needSheet', 'delSheet', 'viewer', 'cropper'];
   (function () {
     var real = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
     SOFT_LAYERS.forEach(function (id) {
@@ -4300,6 +4315,7 @@ var WORLD_WATER = [
   ];
   var tourStep = 0, tourChecked = false, tourDir = '';
   function openTour() {
+    if (!$('settingsSheet').hidden) closeSettings();
     if (!$('moreOverlay').hidden) closeMore();
     tourStep = 0; tourDir = '';
     $('tourPage').hidden = false;
@@ -5164,7 +5180,7 @@ var WORLD_WATER = [
   });
   $('amLibrary').addEventListener('click', function () { closePops(); $('qLib').click(); });
   $('amDrafts').addEventListener('click', openDraftsSheet);
-  $('noPhotoBtn').addEventListener('click', function () { closeMore(); setTimeout(function () { openSheet(null); }, 180); });
+  $('noPhotoBtn').addEventListener('click', function () { closeSettings(); closeMore(); setTimeout(function () { openSheet(null); }, 180); });
   $('draftFab').addEventListener('click', openDraftsSheet);
 
   var VP_ICONS = {
@@ -5272,7 +5288,7 @@ var WORLD_WATER = [
   $('sortCap').addEventListener('click', function () { $('viewFab').click(); });
   // While a bottom sheet is open the page behind stays put, so a swipe can only move the sheet.
   (function () {
-    var ids = ['tlSheet', 'mvSheet', 'medSheet', 'subSheet', 'draftsSheet', 'photosSheet', 'needSheet', 'moreMenu', 'delSheet'], locked = false, lockY = 0;
+    var ids = ['tlSheet', 'mvSheet', 'medSheet', 'subSheet', 'draftsSheet', 'settingsSheet', 'photosSheet', 'needSheet', 'moreMenu', 'delSheet'], locked = false, lockY = 0;
     function sync() {
       var any = ids.some(function (id) { return !$(id).hidden; });
       var b = document.body;
@@ -6145,7 +6161,7 @@ var WORLD_WATER = [
   }
   document.addEventListener('DOMContentLoaded', function () {
     $('recogBtn').addEventListener('click', runRecog);
-    $('recogRemoveBtn').addEventListener('click', function () { closeMore(); removeRecogDownload(); });
+    $('recogRemoveBtn').addEventListener('click', function () { closeSettings(); closeMore(); removeRecogDownload(); });
   });
 
   async function draftPhotoBlob() {
@@ -6545,6 +6561,12 @@ var WORLD_WATER = [
     }
   }
   $('profileBtn').addEventListener('click', function () { closePops(); renderProfile(); openMore(); });
+  function openSettings() { $('settingsSheet').hidden = false; }
+  function closeSettings() { $('settingsSheet').hidden = true; }
+  $('settingsBtn').addEventListener('click', openSettings);
+  $('setDone').addEventListener('click', closeSettings);
+  $('settingsSheet').addEventListener('mousedown', function (e) { if (e.target === $('settingsSheet')) closeSettings(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('settingsSheet').hidden) { e.stopPropagation(); closeSettings(); } }, true);
   $('moreDone').addEventListener('click', closeMore);
   $('moreOverlay').addEventListener('click', function (e) { if (e.target === $('moreOverlay')) closeMore(); });
   $('closeBtn').addEventListener('click', leaveSheet);
@@ -7511,10 +7533,10 @@ var WORLD_WATER = [
     return d < 1 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago';
   }
   function updateBackupStatus() {
-    var el = $('backupLast'), btn = $('profileBtn');
+    var el = $('backupLast'), btn = $('profileBtn'), gear = $('settingsBtn');
     if (!el || !btn) return;
     var last = lastBackup(), n = items.length, due = false, text = '';
-    if (!n) { el.textContent = ''; el.className = 'backup-last'; btn.classList.remove('due'); return; }
+    if (!n) { el.textContent = ''; el.className = 'backup-last'; btn.classList.remove('due'); gear.classList.remove('due'); return; }
     if (!last) { text = 'You have not saved a backup yet.'; due = n >= 3; }
     else {
       var added = items.filter(function (x) { return typeof x.createdAt === 'number' && x.createdAt > last.t; }).length;
@@ -7524,6 +7546,7 @@ var WORLD_WATER = [
     el.textContent = text;
     el.className = 'backup-last' + (due ? ' due' : '');
     btn.classList.toggle('due', due);
+    gear.classList.toggle('due', due);
   }
   $('saveBackupBtn').addEventListener('click', async function () {
     if (!pendingBackup) return;
