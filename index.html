@@ -1736,7 +1736,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 20:11</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 20:23</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -8010,8 +8010,10 @@ var WORLD_WATER = [
         for (var i = 0; i < rows.length; i++) {
           var p = rows[i];
           rows[i] = null; // let the phone free this work's photo text as soon as it is saved
-          if (!p || (!norm(p.title) && !(Array.isArray(p.photos) ? p.photos.length : p.photo))) { bad++; continue; }
+          if (!p) { bad++; continue; }
+          // Check "already here" first: a work with no title is matched by when it was added, and a details-only backup has no photos for it.
           if (key(p) && have[key(p)]) { skipped++; continue; }
+          if (!norm(p.title) && !(Array.isArray(p.photos) ? p.photos.length : p.photo)) { bad++; continue; }
           var it = {
             id: newId(), no: p.draft === true ? 0 : no++, createdAt: typeof p.createdAt === 'number' ? p.createdAt : Date.now(),
             title: norm(p.title).slice(0, 200), artist: norm(p.artist).slice(0, 120), year: norm(p.year).slice(0, 40),
@@ -8067,7 +8069,7 @@ var WORLD_WATER = [
         (skipped ? ', skipped ' + skipped + ' already here' : '') +
         (addedMov ? ', added ' + addedMov + (addedMov === 1 ? ' movement' : ' movements') : '') +
         (photosLost ? '. ' + photosLost + (photosLost === 1 ? ' photo' : ' photos') + ' could not be restored' : '') +
-        (bad ? '. ' + bad + ' unreadable ' + (bad === 1 ? 'entry was' : 'entries were') + ' ignored' : '') +
+        (bad ? '. ' + bad + (bad === 1 ? ' entry had' : ' entries had') + ' no title and no photo, so there was nothing to restore' : '') +
         (badFiles ? '. ' + badFiles + (badFiles === 1 ? ' file was' : ' files were') + ' not a Gallery Ledger backup and ' + (badFiles === 1 ? 'was' : 'were') + ' left out' : '') +
         (missing.length ? '. This backup came in ' + expectedParts + ' parts and ' + (missing.length === 1 ? 'part ' + missing[0] + ' was' : 'parts ' + missing.join(', ') + ' were') + ' not in this pick. If you have not imported ' + (missing.length === 1 ? 'it' : 'them') + ' yet, do that too; works already here are skipped' : '') + '.';
     } catch (err) {
