@@ -687,9 +687,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hfade.fl::before, .hfade.fr::after { opacity: 1; }
 .mv-key::-webkit-scrollbar { display: none; }
 .mv-key li { flex: none; white-space: nowrap; align-items: center; }
-/* a highlighted movement's dot changes the same way its line on the timeline does: a touch bigger, with a thin ring */
+/* a highlighted movement's dot changes the same way its line on the timeline does: 20% bigger, with a thin ring */
 .mv-key li i { transition: transform .15s ease, box-shadow .15s ease; }
-.mv-key li.on i { transform: scale(1.3); box-shadow: 0 0 0 1px hsl(var(--h) 52% var(--mv-l) / .35); }
+.mv-key li.on i { transform: scale(1.2); box-shadow: 0 0 0 1px hsl(var(--h) 52% var(--mv-l) / .35); }
 .mv-kt { display: block; line-height: 1.2; }
 .mv-kt small { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; color: var(--muted); letter-spacing: .01em; }
 /* collapsed timeline rows: the dot, year, photo, name and pill share one centre line */
@@ -1846,7 +1846,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 14:05</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 14:20</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -3710,7 +3710,7 @@ var WORLD_WATER = [
     if (ui.mvopen) {
       sheetBody.replaceChildren();
       var keyRow = el('button', { type: 'button', class: 'vp-row mv-keyrow', role: 'switch', 'aria-pressed': String(!!ui.mvkey), 'aria-checked': String(!!ui.mvkey) },
-        el('span', null, 'Living key', (ui.mvkey && !selNames.length) ? el('small', { class: 'vp-hint', text: 'none selected' }) : null), el('span', { class: 'vp-switch' }));
+        el('span', null, 'Dynamic key', (ui.mvkey && !selNames.length) ? el('small', { class: 'vp-hint', text: 'none selected' }) : null), el('span', { class: 'vp-switch' }));
       keyRow.addEventListener('click', function () {
         ui.mvkey = !ui.mvkey;
         try { localStorage.setItem('gallery-ledger-mvkey', ui.mvkey ? '1' : '0'); } catch (e) { /* remembering is optional */ }
