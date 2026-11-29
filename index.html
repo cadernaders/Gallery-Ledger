@@ -115,7 +115,8 @@ body {
 }
 /* The page scrolls inside #scroller, not the document: with nothing for the iPhone to scroll, opening the keyboard cannot push the page (or the search field) around. */
 html, body { height: 100%; overflow: hidden; }
-#scroller { --scpad: calc(22px + env(safe-area-inset-top, 0px)); /* 22px, plus the clock area when the page runs under it, so the page title is never hidden behind the clock; sticky tops subtract this same number */ position: fixed; inset: 0; overflow-y: scroll; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: auto;
+html { background: var(--bg); } /* the page colour is set on the page itself too (it already showed through from the body), so the iPhone always has a real colour to read at the top edge */
+#scroller { --scpad: calc(22px + env(safe-area-inset-top, 0px)); /* 22px, plus the clock area when the page runs under it, so the page title is never hidden behind the clock; sticky tops subtract this same number */ position: fixed; inset: 0; overflow-y: scroll; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: auto; background: var(--bg); /* same colour as the page behind it, so nothing looks different; it gives the full-screen scroller a real colour for the iPhone to read at the top edge instead of see-through */
   padding-block: var(--scpad) 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -1528,6 +1529,8 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 body.in-gallery .nv-band { display: none; }
 body.in-gallery .overlay { background: var(--scrim); } /* no solid cap over the paintings (the layers that paint their own page, such as #overlay and #planOverlay, have id rules that win over this) */
 .nv-band { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 11; }
+/* nv-edge: a thin plain page-colour strip along the very top edge, always there on every page (the gallery too), under every sheet (z 11) and above the page. The iPhone colours its status bar from whatever it finds at the top edge of the page: with nothing solid there it showed white at launch, took on the grey of the first sheet that dimmed the page, and kept that grey for good after the sheet closed (owner's phone, 30 Nov, 00:28). With this strip the top edge is always plain page colour, and while a sheet is open the sheet's own dimmed top is what it finds. Same colour as the page, so it cannot be seen. It must stay always on, fully opaque and tappable-looking (no pointer-events: none, no opacity or visibility switching): the earlier switched strip did not work. */
+.nv-edge { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--bg); z-index: 11; }
 /* The solid full-screen layers (photo viewer, cropper, tour) also reach past the screen edges: a shadow copy of their own colour above and below, which cannot move their contents. */
 .viewer, .cropper { box-shadow: 0 calc(-1 * var(--bleed)) 0 var(--viewer-bg), 0 var(--bleed) 0 var(--viewer-bg); }
 .tourpage { box-shadow: 0 calc(-1 * var(--bleed)) 0 var(--bg), 0 var(--bleed) 0 var(--bg); }
@@ -1625,6 +1628,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 </style>
 
 <div class="nv-band" id="topBand" aria-hidden="true"></div>
+<div class="nv-edge" id="topEdge" aria-hidden="true"></div>
 
 <div id="scroller">
 <div class="wrap">
@@ -1758,7 +1762,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 00:21</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 00:30</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
