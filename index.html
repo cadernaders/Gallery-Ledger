@@ -43,7 +43,7 @@ img { max-width: 100%; }
   --ochre-soft: #F4EAD0;
   --danger: #A3261B;
   --scrim: rgba(32, 26, 18, 0.5);
-  --scrim-top: color-mix(in srgb, rgb(32, 26, 18) 50%, var(--bg)); /* the same dimming as --scrim, worked out as one solid colour for the strip over the clock (.nv-solid); keep the percentage equal to the --scrim opacity */
+  --scrim-top: color-mix(in srgb, rgb(32, 26, 18) 50%, var(--bg)); /* the same dimming as --scrim, worked out as one solid colour for the solid cap at the top of each dimming layer (.overlay); keep the percentage equal to the --scrim opacity */
   --shadow-art: 0 1px 2px rgba(58, 42, 24, 0.16), 0 10px 22px -12px rgba(58, 42, 24, 0.4);
   --land: #E2D9C6;            /* map land and coast */
   --coast: #A89C82;
@@ -408,8 +408,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mrow .mtext, .tl-body .mtext { flex: 1 1 auto; min-width: 0; }
 
 /* Sheet */
-/* The dimming layer reaches --bleed (60px) past the top and bottom of the screen, so it covers the clock and battery area and the home-indicator area instead of stopping at the safe-area edge. The extra padding (the same 60px) keeps the sheet exactly where it was. */
-.overlay { position: fixed; top: calc(-1 * var(--bleed)); bottom: calc(-1 * var(--bleed)); left: 0; right: 0; z-index: 20; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; padding-top: calc(var(--bleed) + env(safe-area-inset-top, 0px)); padding-bottom: var(--bleed); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+/* The dimming layer reaches --bleed (60px) past the top and bottom of the screen, so it covers the clock and battery area and the home-indicator area instead of stopping at the safe-area edge. The extra padding (the same 60px) keeps the sheet exactly where it was.
+   The top of the layer (the clock area and the 60px above it) is one solid colour, --scrim-top, which is exactly what the page colour looks like under the dimming; the rest is the see-through --scrim. So Safari reads one steady colour at the very top edge instead of seeing the page through a see-through layer. The solid cap is part of the layer itself, so it can only exist while the layer is open (an earlier version used a separate strip switched on and off by script, and on the owner's phone it stuck on as a grey bar). The gallery page has no cap: its paintings run clear to the top and simply dim, like the rest. */
+.overlay { position: fixed; top: calc(-1 * var(--bleed)); bottom: calc(-1 * var(--bleed)); left: 0; right: 0; z-index: 20; background: linear-gradient(var(--scrim-top), var(--scrim-top)) top / 100% calc(var(--bleed) + env(safe-area-inset-top, 0px)) no-repeat, var(--scrim); display: flex; align-items: flex-end; justify-content: center; padding-top: calc(var(--bleed) + env(safe-area-inset-top, 0px)); padding-bottom: var(--bleed); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .step { display: grid; gap: 12px; }
 @supports (height: 1dvh) { .sheet.wiz { height: min(90dvh, 740px); } }
 @keyframes stepin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -1525,12 +1526,8 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .pf-empty { color: var(--muted); text-align: center; padding: 18px 0; }
 /* nv-band: a strip behind the clock on every page except the gallery, where the paintings run clear to the top */
 body.in-gallery .nv-band { display: none; }
+body.in-gallery .overlay { background: var(--scrim); } /* no solid cap over the paintings (the layers that paint their own page, such as #overlay and #planOverlay, have id rules that win over this) */
 .nv-band { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 11; }
-/* nv-solid: while a dimmed sheet is open, one opaque strip covers the clock area (and --bleed above the screen edge), so Safari reads a single steady colour at the very top edge instead of the page seen through a see-through dimming layer, which it re-reads late and shows as a flicker. The strip eases from the page colour to the dimmed colour in step with the sheet's own fade (a colour change, never a fade of a see-through layer). It sits above every sheet's dimming (z 30 to 32) and below the photo viewer (40); html.modal-on is set by syncTopSolid in the script. On the gallery page the paintings run clear to the top, so there is no page colour to ease from and the strip fades in instead. */
-.nv-solid { position: fixed; top: calc(-1 * var(--bleed)); left: 0; right: 0; height: calc(var(--bleed) + env(safe-area-inset-top, 0px)); z-index: 33; pointer-events: none; background: var(--bg); visibility: hidden; transition: background-color .15s ease-in, visibility 0s linear .15s; }
-html.modal-on .nv-solid { visibility: visible; background: var(--scrim-top); transition: background-color .2s ease-out, visibility 0s; }
-body.in-gallery .nv-solid { background: var(--scrim-top); opacity: 0; transition: opacity .15s ease-in, visibility 0s linear .15s; }
-html.modal-on body.in-gallery .nv-solid { opacity: 1; transition: opacity .2s ease-out, visibility 0s; }
 /* The solid full-screen layers (photo viewer, cropper, tour) also reach past the screen edges: a shadow copy of their own colour above and below, which cannot move their contents. */
 .viewer, .cropper { box-shadow: 0 calc(-1 * var(--bleed)) 0 var(--viewer-bg), 0 var(--bleed) 0 var(--viewer-bg); }
 .tourpage { box-shadow: 0 calc(-1 * var(--bleed)) 0 var(--bg), 0 var(--bleed) 0 var(--bg); }
@@ -1628,7 +1625,6 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 </style>
 
 <div class="nv-band" id="topBand" aria-hidden="true"></div>
-<div class="nv-solid" id="topSolid" aria-hidden="true"></div>
 
 <div id="scroller">
 <div class="wrap">
@@ -1762,7 +1758,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 00:11</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 00:21</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -2211,12 +2207,6 @@ var WORLD_WATER = [
      to SOFT_LAYERS (and get its fade from the .overlay / .viewer rules in the CSS). Reading .hidden answers at once; only the
      real hiding waits for the fade (150 ms; keep it equal to the closing time in the CSS motion standard). */
   var SOFT_LAYERS = ['moreOverlay', 'filtersSheet', 'planOverlay', 'brOverlay', 'overlay', 'tlSheet', 'medSheet', 'subSheet', 'draftsSheet', 'mvSheet', 'moreMenu', 'photosSheet', 'needSheet', 'delSheet', 'viewer', 'cropper'];
-  /* html.modal-on while a dimmed sheet is open: it switches on the solid strip over the clock (.nv-solid in the CSS). Layers that paint their own solid page (the edit page, the plan page, the photo viewer, the cropper) and the small pop-up menu are left out. A sheet counts as closed the moment it is asked to close, so the strip eases back in step with the sheet's fade. */
-  var DIM_LAYERS = ['moreOverlay', 'filtersSheet', 'brOverlay', 'tlSheet', 'medSheet', 'subSheet', 'draftsSheet', 'mvSheet', 'photosSheet', 'needSheet', 'delSheet'];
-  function syncTopSolid() {
-    var plan = $('planOverlay'), on = !(plan && !plan.hidden) && DIM_LAYERS.some(function (id) { var n = $(id); return n && !n.hidden; });
-    document.documentElement.classList.toggle('modal-on', on);
-  }
   (function () {
     var real = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
     SOFT_LAYERS.forEach(function (id) {
@@ -2230,7 +2220,6 @@ var WORLD_WATER = [
           v = !!v;
           if (v === wanted) return;
           wanted = v;
-          syncTopSolid();
           clearTimeout(timer);
           node.classList.remove('leaving');
           if (!v) { real.set.call(node, false); return; }
