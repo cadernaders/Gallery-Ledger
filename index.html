@@ -1718,7 +1718,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 18:50</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 19:20</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -1833,7 +1833,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </fieldset>
 
     <div class="wp-more">
-      <button type="button" class="wp-moretoggle" id="moreToggle" aria-expanded="false" aria-controls="moreBox"><span>More details <small id="moreHint">medium, movement, notes</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button type="button" class="wp-moretoggle" id="moreToggle" aria-expanded="false" aria-controls="moreBox"><span>More details <small id="moreHint">medium, movement, subject</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="wp-morebox" id="moreBox" hidden>
         <div class="wp-row wp-stack" id="medInline"><span class="k">Medium</span><div id="medInlineBox"></div></div>
         <button type="button" class="wp-row wp-valrow" id="medRow" hidden aria-haspopup="dialog"><span class="k">Medium</span><span class="val" id="medVal"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
@@ -1846,10 +1846,22 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
           </div>
         </div>
         <button type="button" class="wp-row wp-valrow" id="subValRow" aria-haspopup="dialog"><span class="k">Subject</span><span class="val" id="subVal"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+
+    <div class="wp-more" id="extraWrap">
+      <button type="button" class="wp-moretoggle" id="extraToggle" aria-expanded="false" aria-controls="extraBox"><span>Extra details <small id="extraHint">location, dimensions, notes</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
+      <div class="wp-morebox" id="extraBox" hidden>
         <label class="wp-row" for="f-location" id="locRow"><span class="k">Location</span>
           <input type="text" id="f-location" placeholder="New York, United States" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words">
         </label>
         <div hidden><input type="text" id="f-city" tabindex="-1"><input type="text" id="f-country" tabindex="-1"></div>
+        <label class="wp-row" for="f-dims"><span class="k">Dimensions</span>
+          <input type="text" id="f-dims" placeholder="73 × 92 cm" autocomplete="off" autocorrect="off" spellcheck="false">
+        </label>
+        <label class="wp-row" for="f-room"><span class="k">Room</span>
+          <input type="text" id="f-room" placeholder="Room 12" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words">
+        </label>
         <label class="wp-row wp-stack" for="f-notes"><span class="k">Notes</span>
           <textarea id="f-notes" rows="3" placeholder="What stood out, which room, when it is on view"></textarea>
         </label>
@@ -2352,7 +2364,6 @@ var WORLD_WATER = [
     if (!movList(it).length) m.push('an art movement');
     if (!norm(it.subject)) m.push('the subject');
     if (!norm(it.museum)) m.push('the museum');
-    if (!norm(it.city) || !norm(it.country)) m.push('the city and country');
     return m;
   }
   function needsInfo(it) { return !it.draft && missingInfo(it).length > 0; }
@@ -2413,7 +2424,7 @@ var WORLD_WATER = [
       if (ui.fmus && norm(it.museum).toLowerCase() !== ui.fmus.toLowerCase()) return false;
       if (ui.fart && norm(it.artist).toLowerCase() !== ui.fart.toLowerCase()) return false;
       if (!q) return true;
-      return [it.title, it.artist, it.museum, it.city, it.country, it.medium, it.subject, movList(it).join(' '), it.notes].some(function (v) {
+      return [it.title, it.artist, it.museum, it.city, it.country, it.medium, it.subject, it.room, movList(it).join(' '), it.notes].some(function (v) {
         return norm(v).toLowerCase().indexOf(q) !== -1;
       });
     });
@@ -5626,7 +5637,6 @@ var WORLD_WATER = [
     if (!(draftMov || []).length) out.push({ label: 'Art movement', go: function () { reveal(); openMvSheet(); } });
     if (!draftSubject) out.push({ label: 'Subject', go: function () { reveal(); renderSubject(); $('subSheet').hidden = false; } });
     if (!norm($('f-museum').value)) out.push({ label: 'Museum', go: go('f-museum') });
-    if (!norm($('f-city').value) || !norm($('f-country').value)) out.push({ label: 'City and country', go: go('f-location', true) });
     return out;
   }
   var CHEV_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>';
@@ -5679,8 +5689,10 @@ var WORLD_WATER = [
   $('subSheet').addEventListener('mousedown', function (e) { if (e.target === $('subSheet')) closeSubSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('subSheet').hidden) { e.stopPropagation(); closeSubSheet(); } }, true);
   function moreSummary() {
-    var bits = [norm($('f-medium').value), draftSubject].concat(draftMov.slice(0, 2), [norm($('f-city').value)]).filter(Boolean);
-    $('moreHint').textContent = bits.length ? bits.join(' · ') : 'medium, subject, notes';
+    var bits = [norm($('f-medium').value), draftSubject].concat(draftMov.slice(0, 2)).filter(Boolean);
+    $('moreHint').textContent = bits.length ? bits.join(' \u00b7 ') : 'medium, movement, subject';
+    var ex = [norm($('f-city').value), norm($('f-dims').value), norm($('f-room').value), norm($('f-notes').value) ? 'notes' : ''].filter(Boolean);
+    $('extraHint').textContent = ex.length ? ex.join(' \u00b7 ') : 'location, dimensions, notes';
   }
   function setMore(open) {
     $('moreHint').hidden = open;
@@ -5688,6 +5700,13 @@ var WORLD_WATER = [
     $('moreToggle').setAttribute('aria-expanded', String(open));
   }
   $('moreToggle').addEventListener('click', function () { setMore($('moreBox').hidden); });
+  // Extra details: things that are nice to keep but never count as missing.
+  function setExtra(open) {
+    $('extraHint').hidden = open;
+    $('extraBox').hidden = !open;
+    $('extraToggle').setAttribute('aria-expanded', String(open));
+  }
+  $('extraToggle').addEventListener('click', function () { setExtra($('extraBox').hidden); });
   $('form').addEventListener('input', function () { updateComplete(); moreSummary(); scheduleSave(); });
   $('form').addEventListener('change', function () { updateComplete(); moreSummary(); scheduleSave(); });
   $('f-year').addEventListener('input', renderMvSuggest);
@@ -5737,7 +5756,7 @@ var WORLD_WATER = [
     var title = norm($('f-title').value);
     var existing = lastSaved;
     var photos = draft.photos.slice();
-    var anyText = !!(title || norm($('f-artist').value) || norm($('f-year').value) || norm($('f-medium').value) || norm($('f-museum').value) || norm($('f-city').value) || norm($('f-country').value) || norm($('f-notes').value) || draftMov.length);
+    var anyText = !!(title || norm($('f-artist').value) || norm($('f-year').value) || norm($('f-medium').value) || norm($('f-museum').value) || norm($('f-city').value) || norm($('f-country').value) || norm($('f-dims').value) || norm($('f-room').value) || norm($('f-notes').value) || draftMov.length);
     if (!anyText && !photos.length && !existing) { setSaveState(''); return; }
     // A title is optional. A photo with no title waits in Drafts (when Drafts is on) until you add it to the gallery.
     // A draft stays a draft, whatever you type, until you press Add to gallery. A new photo with no title waits in Drafts (when Drafts is on).
@@ -5757,6 +5776,8 @@ var WORLD_WATER = [
       museum: norm($('f-museum').value),
       city: norm($('f-city').value),
       country: norm($('f-country').value),
+      dims: norm($('f-dims').value),
+      room: norm($('f-room').value),
       notes: norm($('f-notes').value)
     };
     if (asDraft) it.draft = true;
@@ -5873,6 +5894,8 @@ var WORLD_WATER = [
     $('f-city').value = it ? (norm(it.city) || (pre ? norm(pre.city) : '')) : (vc ? vc.city : '');
     $('f-country').value = it ? (norm(it.country) || (pre ? norm(pre.country) : '')) : (vc ? vc.country : '');
     $('f-notes').value = it ? norm(it.notes) : '';
+    $('f-dims').value = it ? norm(it.dims) : '';
+    $('f-room').value = it ? norm(it.room) : '';
     $('f-date').value = it ? norm(it.dateSeen) : '';
     var pl0 = lookupPlace($('f-museum').value);
     placeAuto = !!pl0 && pl0.city === norm($('f-city').value) && pl0.country === norm($('f-country').value);
@@ -5887,6 +5910,7 @@ var WORLD_WATER = [
     orderSuggest();
     $('f-del').hidden = !editingId; syncMoreBtn();
     setMore(false);
+    setExtra(false);
     moreSummary();
     setSaveState('');
     wizStep = null;
@@ -7845,7 +7869,7 @@ var WORLD_WATER = [
           title: norm(p.title).slice(0, 200), artist: norm(p.artist).slice(0, 120), year: norm(p.year).slice(0, 40),
           medium: norm(p.medium).slice(0, 120), status: p.status === 'seen' ? 'seen' : 'want',
           dateSeen: norm(p.dateSeen).slice(0, 20), museum: norm(p.museum).slice(0, 160), city: norm(p.city).slice(0, 120),
-          country: norm(p.country).slice(0, 120), notes: norm(p.notes).slice(0, 4000),
+          country: norm(p.country).slice(0, 120), dims: norm(p.dims).slice(0, 80), room: norm(p.room).slice(0, 80), notes: norm(p.notes).slice(0, 4000),
           movements: movList(p).map(norm).filter(Boolean).slice(0, 10)
         };
         if (SUBJECTS.indexOf(p.subject) >= 0) it.subject = p.subject;
