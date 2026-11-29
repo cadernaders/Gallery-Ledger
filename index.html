@@ -1736,7 +1736,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 20:58</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 21:29</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -2506,9 +2506,7 @@ var WORLD_WATER = [
       if (ui.fmus && normKey(it.museum) !== normKey(ui.fmus)) return false;
       if (ui.fart && normKey(it.artist) !== normKey(ui.fart)) return false;
       if (!q) return true;
-      return [it.title, it.artist, it.museum, it.city, it.country, it.medium, it.subject, it.room, movList(it).join(' '), it.notes].some(function (v) {
-        return norm(v).toLowerCase().indexOf(q) !== -1;
-      });
+      return FIELDS.some(function (f) { return f.search && fieldSearchText(it, f).toLowerCase().indexOf(q) !== -1; });
     });
     var by = {
       recent: function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); },
@@ -4032,6 +4030,59 @@ var WORLD_WATER = [
 
   /* ---------- medium pick list ---------- */
   var SUBJECTS = ['Portrait', 'Landscape', 'Still life', 'Religious', 'Mythological', 'History', 'Everyday life', 'Allegory', 'Abstract'];
+  /* The one master list of everything a work can hold (audit item M8). Saving on the edit page, opening the edit page, the "is anything typed" check,
+     the backup import whitelist and search all read this table, so a new field is added here once.
+     name: the key stored on the work. type: text | choice | list | qid | flag | coord. max: longest text kept (for a list, the longest single entry).
+     search: true when the search box looks in it. form: the id of its box on the edit page. counts: typing in it counts as "something typed".
+     Not in the table because they are set by the app, not typed: id, no, createdAt, photoId and photoIds (photos are handled on their own). */
+  var FIELDS = [
+    { name: 'title', type: 'text', max: 200, search: true, form: 'f-title', counts: true },
+    { name: 'artist', type: 'text', max: 120, search: true, form: 'f-artist', counts: true },
+    { name: 'year', type: 'text', max: 40, search: false, form: 'f-year', counts: true },
+    { name: 'yearEst', type: 'text', max: 80, search: false, optional: true },
+    { name: 'medium', type: 'text', max: 120, search: true, form: 'f-medium', counts: true },
+    { name: 'subject', type: 'choice', options: SUBJECTS, search: true, optional: true },
+    { name: 'movements', type: 'list', max: 60, maxCount: 10, search: true },
+    { name: 'status', type: 'choice', options: ['want', 'seen'], fallback: 'want', search: false },
+    { name: 'dateSeen', type: 'text', max: 20, search: false, form: 'f-date' },
+    { name: 'museum', type: 'text', max: 160, search: true, form: 'f-museum', counts: true },
+    { name: 'city', type: 'text', max: 120, search: true, form: 'f-city', counts: true },
+    { name: 'country', type: 'text', max: 120, search: true, form: 'f-country', counts: true },
+    { name: 'dims', type: 'text', max: 80, search: false, form: 'f-dims', counts: true },
+    { name: 'room', type: 'text', max: 80, search: true, form: 'f-room', counts: true },
+    { name: 'notes', type: 'text', max: 4000, search: true, form: 'f-notes', counts: true },
+    { name: 'wikidataId', type: 'qid', max: 12, search: false, optional: true },
+    { name: 'favorite', type: 'flag', search: false },
+    { name: 'frame', type: 'choice', options: [1, 2, 3], search: false, optional: true },
+    { name: 'draft', type: 'flag', search: false },
+    { name: 'example', type: 'flag', search: false },
+    { name: 'lat', type: 'coord', search: false },
+    { name: 'lng', type: 'coord', search: false }
+  ];
+  var IMPORT_MAX_WORKS = 3000; // most works read from one backup file
+  // One field of a work, tidied for storing: text is trimmed and cut to its limit. Returns undefined when there is nothing to keep.
+  function cleanField(f, raw) {
+    var v;
+    if (f.type === 'text') { v = norm(raw).slice(0, f.max); return v || f.optional ? (v || undefined) : ''; }
+    if (f.type === 'choice') return f.options.indexOf(raw) >= 0 ? raw : f.fallback;
+    if (f.type === 'list') { v = (Array.isArray(raw) ? raw : []).map(norm).filter(Boolean).map(function (s) { return s.slice(0, f.max); }); return v.slice(0, f.maxCount); }
+    if (f.type === 'qid') { v = norm(raw).toUpperCase(); return /^Q\d+$/.test(v) ? v : undefined; }
+    if (f.type === 'flag') return raw === true ? true : undefined;
+    if (f.type === 'coord') return typeof raw === 'number' && isFinite(raw) ? raw : undefined;
+  }
+  // Only fields in the table come through from a backup row; anything else in the file is ignored.
+  function cleanRow(p) {
+    var out = {};
+    FIELDS.forEach(function (f) {
+      var v = cleanField(f, f.name === 'movements' ? movList(p) : p[f.name]);
+      if (v !== undefined) out[f.name] = v;
+    });
+    if (!out.year) delete out.yearEst; // the "estimated from" note only belongs to a year that is there
+    if (out.lat === undefined || out.lng === undefined) { delete out.lat; delete out.lng; }
+    return out;
+  }
+  // The words of one field that search looks in.
+  function fieldSearchText(it, f) { return f.type === 'list' ? movList(it).join(' ') : norm(it[f.name]); }
   var MEDIUMS = ['Oil on canvas', 'Oil on panel', 'Oil on wood', 'Oil on copper', 'Oil on paper', 'Oil on board', 'Tempera on panel',
     'Egg tempera', 'Fresco', 'Acrylic on canvas', 'Watercolor', 'Gouache', 'Pastel', 'Charcoal', 'Graphite', 'Ink on paper',
     'Woodblock print', 'Etching', 'Lithograph', 'Encaustic', 'Bronze', 'Marble', 'Stone', 'Terracotta', 'Plaster', 'Wood carving', 'Ceramic', 'Photograph', 'Mixed media'];
@@ -5842,7 +5893,7 @@ var WORLD_WATER = [
     var title = norm($('f-title').value);
     var existing = lastSaved;
     var photos = draft.photos.slice();
-    var anyText = !!(title || norm($('f-artist').value) || norm($('f-year').value) || norm($('f-medium').value) || norm($('f-museum').value) || norm($('f-city').value) || norm($('f-country').value) || norm($('f-dims').value) || norm($('f-room').value) || norm($('f-notes').value) || draftMov.length);
+    var anyText = FIELDS.some(function (f) { return f.counts && norm($(f.form).value); }) || draftMov.length > 0;
     if (!anyText && !photos.length && !existing) { setSaveState(''); return; }
     // A title is optional. A photo with no title waits in Drafts (when Drafts is on) until you add it to the gallery.
     // A draft stays a draft, whatever you type, until you press Add to gallery. A new photo with no title waits in Drafts (when Drafts is on).
@@ -5852,20 +5903,12 @@ var WORLD_WATER = [
       id: existing ? existing.id : newId(),
       no: asDraft ? (existing && existing.no ? existing.no : 0) : (existing && existing.no ? existing.no : nextNo()),
       createdAt: existing ? existing.createdAt : Date.now(),
-      title: title,
-      artist: norm($('f-artist').value),
-      year: norm($('f-year').value),
-      medium: norm($('f-medium').value),
       movements: draftMov.slice(),
-      status: status,
-      dateSeen: status === 'seen' ? $('f-date').value || '' : '',
-      museum: norm($('f-museum').value),
-      city: norm($('f-city').value),
-      country: norm($('f-country').value),
-      dims: norm($('f-dims').value),
-      room: norm($('f-room').value),
-      notes: norm($('f-notes').value)
+      status: status
     };
+    // Every typed box is read from the FIELDS table, cut to that field's limit.
+    FIELDS.forEach(function (f) { if (f.form) it[f.name] = norm($(f.form).value).slice(0, f.max); });
+    if (status !== 'seen') it.dateSeen = '';
     if (asDraft) it.draft = true;
     if (draftSubject) it.subject = draftSubject;
     if (yearEstSrc && it.year === yearEstVal) it.yearEst = yearEstSrc;
@@ -5958,11 +6001,9 @@ var WORLD_WATER = [
     lastSaved = it || null; sheetCreated = false; sheetWasWork = !!(it && !it.draft);
     confirmingDelete = false;
     $('sheetTitle').textContent = editingDraft ? 'Finish Artwork' : it ? 'Edit Artwork' : 'Add Artwork';
-    $('f-title').value = it ? norm(it.title) : '';
-    $('f-artist').value = it ? norm(it.artist) : '';
-    $('f-year').value = it ? norm(it.year) : '';
+    // Every typed box is filled from the FIELDS table (the place boxes get their own fallbacks just below).
+    FIELDS.forEach(function (f) { if (f.form) $(f.form).value = it ? norm(it[f.name]) : ''; });
     yearEstSrc = it && it.yearEst && norm(it.year) ? norm(it.yearEst) : ''; yearEstVal = it ? norm(it.year) : '';
-    $('f-medium').value = it ? norm(it.medium) : '';
     window.__curWorkId = it ? it.id : '';
     mediumMore = false; mediumOther = false;
     syncMediumSelect();
@@ -5983,11 +6024,7 @@ var WORLD_WATER = [
     $('f-museum').value = it ? (norm(it.museum) || (pre ? norm(pre.museum) : '')) : (vc ? vc.museum : '');
     $('f-city').value = it ? (norm(it.city) || (pre ? norm(pre.city) : '')) : (vc ? vc.city : '');
     $('f-country').value = it ? (norm(it.country) || (pre ? norm(pre.country) : '')) : (vc ? vc.country : '');
-    $('f-notes').value = it ? norm(it.notes) : '';
-    $('f-dims').value = it ? norm(it.dims) : '';
-    $('f-room').value = it ? norm(it.room) : '';
     setExtra(false); extraSummary();
-    $('f-date').value = it ? norm(it.dateSeen) : '';
     var pl0 = lookupPlace($('f-museum').value);
     placeAuto = !!pl0 && pl0.city === norm($('f-city').value) && pl0.country === norm($('f-country').value);
     syncPlaceUI();
@@ -7999,6 +8036,32 @@ var WORLD_WATER = [
     render();
     toast(failed ? 'Some works could not be deleted. You may have view-only access.' : 'Ledger emptied');
   });
+  /* After an import, each frame number (a work's `no`, and the 1 to 3 favourite frames) belongs to one work only.
+     Works already on the phone keep theirs; an imported work that lands on a taken number gets the next free one
+     (for the 1 to 3 favourite frames, the next free frame, or none if all three are taken). */
+  async function fixImportedNumbers(importedIds) {
+    var list = allItems.slice();
+    var mine = list.filter(function (x) { return !importedIds[x.id]; });
+    var theirs = list.filter(function (x) { return importedIds[x.id]; });
+    var usedNo = {}, usedFrame = {}, top = 0;
+    mine.forEach(function (x) { if (!x.draft && x.no > 0) usedNo[x.no] = true; if (x.frame) usedFrame[x.frame] = true; top = Math.max(top, x.no || 0); });
+    var changed = [];
+    theirs.forEach(function (x) {
+      var c = null;
+      if (!x.draft) {
+        if (!(x.no > 0) || usedNo[x.no]) { top = Math.max(top, x.no || 0); do { top++; } while (usedNo[top]); c = Object.assign({}, x, { no: top }); }
+        usedNo[(c || x).no] = true; top = Math.max(top, (c || x).no);
+      }
+      if (x.frame && usedFrame[x.frame]) {
+        c = c || Object.assign({}, x);
+        var free = [1, 2, 3].filter(function (n) { return !usedFrame[n]; })[0];
+        if (free) c.frame = free; else delete c.frame;
+      }
+      if ((c || x).frame) usedFrame[(c || x).frame] = true;
+      if (c) changed.push(c);
+    });
+    for (var i = 0; i < changed.length; i++) await saveItem(changed[i]);
+  }
   $('importBtn').addEventListener('click', function () { $('importFile').click(); });
   $('importFile').addEventListener('change', async function (e) {
     /* Several files can be picked at once (the parts of a split backup, or a mix). Copy the list first: clearing the field empties it. */
@@ -8017,7 +8080,7 @@ var WORLD_WATER = [
     var alreadyHave = function (x) { var q = qidOf(x), k = key(x); if (q) return !!haveQ[q] || (!!k && !!haveTextNoId[k]); return !!k && !!haveText[k]; };
     allItems.forEach(remember);
     var no = nextNo(), added = 0, addedDrafts = 0, skipped = 0, photosLost = 0, bad = 0, addedMov = 0, badFiles = 0, goodFiles = 0;
-    var seenParts = {}, expectedParts = 0;
+    var seenParts = {}, expectedParts = 0, overLimit = 0, importedIds = {};
     try {
       for (var fi = 0; fi < picked.length; fi++) {
         note.textContent = 'Importing' + (picked.length > 1 ? ' file ' + (fi + 1) + ' of ' + picked.length : '') + '…';
@@ -8026,7 +8089,8 @@ var WORLD_WATER = [
         if (!data || data.app !== 'gallery-ledger' || !Array.isArray(data.paintings)) { badFiles++; continue; }
         goodFiles++;
         if (isFinite(+data.parts) && +data.parts > 1) { expectedParts = Math.max(expectedParts, +data.parts); if (isFinite(+data.part)) seenParts[+data.part] = true; }
-        var rows = data.paintings.slice(0, 3000);
+        var rows = data.paintings.slice(0, IMPORT_MAX_WORKS);
+        overLimit += Math.max(0, data.paintings.length - IMPORT_MAX_WORKS);
         for (var i = 0; i < rows.length; i++) {
           var p = rows[i];
           rows[i] = null; // let the phone free this work's photo text as soon as it is saved
@@ -8034,21 +8098,10 @@ var WORLD_WATER = [
           // Check "already here" first: a work with no title is matched by when it was added, and a details-only backup has no photos for it.
           if (alreadyHave(p)) { skipped++; continue; }
           if (!norm(p.title) && !(Array.isArray(p.photos) ? p.photos.length : p.photo)) { bad++; continue; }
-          var it = {
-            id: newId(), no: p.draft === true ? 0 : no++, createdAt: typeof p.createdAt === 'number' ? p.createdAt : Date.now(),
-            title: norm(p.title).slice(0, 200), artist: norm(p.artist).slice(0, 120), year: norm(p.year).slice(0, 40),
-            medium: norm(p.medium).slice(0, 120), status: p.status === 'seen' ? 'seen' : 'want',
-            dateSeen: norm(p.dateSeen).slice(0, 20), museum: norm(p.museum).slice(0, 160), city: norm(p.city).slice(0, 120),
-            country: norm(p.country).slice(0, 120), dims: norm(p.dims).slice(0, 80), room: norm(p.room).slice(0, 80), notes: norm(p.notes).slice(0, 4000),
-            movements: movList(p).map(norm).filter(Boolean).slice(0, 10)
-          };
-          if (SUBJECTS.indexOf(p.subject) >= 0) it.subject = p.subject;
-          if (p.favorite === true) it.favorite = true;
-          if (p.frame === 1 || p.frame === 2 || p.frame === 3) it.frame = p.frame;
-          if (qidOf(p)) it.wikidataId = qidOf(p);
-          if (p.draft === true) it.draft = true;
-          if (p.example === true) it.example = true;
-          if (typeof p.lat === 'number' && typeof p.lng === 'number' && isFinite(p.lat) && isFinite(p.lng)) { it.lat = p.lat; it.lng = p.lng; }
+          // Only the fields in the FIELDS table are kept from the file, each cut to its limit.
+          var it = cleanRow(p);
+          it.id = newId(); it.no = p.draft === true ? 0 : no++; it.createdAt = typeof p.createdAt === 'number' ? p.createdAt : Date.now();
+          importedIds[it.id] = true;
           var pics = Array.isArray(p.photos) ? p.photos : (p.photo ? [p.photo] : []);
           var newIds = [];
           for (var q = 0; q < Math.min(pics.length, 12); q++) {
@@ -8079,6 +8132,7 @@ var WORLD_WATER = [
         data = null;
       }
       if (addedMov && !mcoll) saveCustomMovs();
+      await fixImportedNumbers(importedIds);
       render();
       var missing = [];
       for (var n = 1; n <= expectedParts; n++) if (!seenParts[n]) missing.push(n);
@@ -8086,7 +8140,9 @@ var WORLD_WATER = [
         note.textContent = picked.length > 1 ? 'Those files do not look like Gallery Ledger backups.' : 'That file does not look like a Gallery Ledger backup.';
         return;
       }
-      note.textContent = 'Imported ' + (added || !addedDrafts ? added + (added === 1 ? ' work' : ' works') : '') + (added && addedDrafts ? ' and ' : '') + (addedDrafts ? addedDrafts + (addedDrafts === 1 ? ' draft' : ' drafts') : '') +
+      if (overLimit) toast(overLimit.toLocaleString('en-US') + (overLimit === 1 ? ' work was' : ' works were') + ' over the ' + IMPORT_MAX_WORKS.toLocaleString('en-US') + '-work limit and not imported');
+      var limitMsg = overLimit ? overLimit.toLocaleString('en-US') + (overLimit === 1 ? ' work was' : ' works were') + ' over the ' + IMPORT_MAX_WORKS.toLocaleString('en-US') + '-work limit for one backup file and ' + (overLimit === 1 ? 'was' : 'were') + ' not imported. ' : '';
+      note.textContent = limitMsg + 'Imported ' + (added || !addedDrafts ? added + (added === 1 ? ' work' : ' works') : '') + (added && addedDrafts ? ' and ' : '') + (addedDrafts ? addedDrafts + (addedDrafts === 1 ? ' draft' : ' drafts') : '') +
         (skipped ? ', skipped ' + skipped + ' already here' : '') +
         (addedMov ? ', added ' + addedMov + (addedMov === 1 ? ' movement' : ' movements') : '') +
         (photosLost ? '. ' + photosLost + (photosLost === 1 ? ' photo' : ' photos') + ' could not be restored' : '') +
@@ -8497,6 +8553,8 @@ var WORLD_WATER = [
 
   /* ---------- start ---------- */
   async function init() {
+    // The typing boxes stop at each field's limit from the FIELDS table, so nothing is cut silently when it is saved.
+    FIELDS.forEach(function (f) { var box = f.form && $(f.form); if (box && (box.tagName === 'TEXTAREA' || box.type === 'text')) box.maxLength = f.max; });
     render();
     var db = await hostService('db', function () { return true; });
 
