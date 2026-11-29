@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#F2EEE6">
 <style>
 /* The few base rules the app expects from its host. */
-:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); --bleed: 60px; /* how far dimming layers reach past the top and bottom edges of the screen, so nothing ever stops at the clock */ }
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 body { margin: 0; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
@@ -21,7 +21,7 @@ img { max-width: 100%; }
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gallery Ledger">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap">
 </head>
 <body>
@@ -43,7 +43,6 @@ img { max-width: 100%; }
   --ochre-soft: #F4EAD0;
   --danger: #A3261B;
   --scrim: rgba(32, 26, 18, 0.5);
-  --scrim-top: color-mix(in srgb, rgb(32, 26, 18) 50%, var(--bg)); /* the same dimming as --scrim, worked out as one solid colour for the solid cap at the top of each dimming layer (.overlay); keep the percentage equal to the --scrim opacity */
   --shadow-art: 0 1px 2px rgba(58, 42, 24, 0.16), 0 10px 22px -12px rgba(58, 42, 24, 0.4);
   --land: #E2D9C6;            /* map land and coast */
   --coast: #A89C82;
@@ -74,7 +73,6 @@ img { max-width: 100%; }
     --ochre-soft: #3A2F14;
     --danger: #FF9B90;
     --scrim: rgba(0, 0, 0, 0.62);
-    --scrim-top: color-mix(in srgb, #000 62%, var(--bg));
     --shadow-art: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 22px -12px rgba(0, 0, 0, 0.7);
     --land: #332D24;
     --coast: #5C5344;
@@ -97,7 +95,6 @@ img { max-width: 100%; }
   --ochre-soft: #3A2F14;
   --danger: #FF9B90;
   --scrim: rgba(0, 0, 0, 0.62);
-  --scrim-top: color-mix(in srgb, #000 62%, var(--bg));
   --shadow-art: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 22px -12px rgba(0, 0, 0, 0.7);
   --land: #332D24;
   --coast: #5C5344;
@@ -115,9 +112,8 @@ body {
 }
 /* The page scrolls inside #scroller, not the document: with nothing for the iPhone to scroll, opening the keyboard cannot push the page (or the search field) around. */
 html, body { height: 100%; overflow: hidden; }
-html { background: var(--bg); } /* the page colour is set on the page itself too (it already showed through from the body), so the iPhone always has a real colour to read at the top edge */
-#scroller { --scpad: calc(22px + env(safe-area-inset-top, 0px)); /* 22px, plus the clock area when the page runs under it, so the page title is never hidden behind the clock; sticky tops subtract this same number */ position: fixed; inset: 0; overflow-y: scroll; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: auto; background: var(--bg); /* same colour as the page behind it, so nothing looks different; it gives the full-screen scroller a real colour for the iPhone to read at the top edge instead of see-through */
-  padding-block: var(--scpad) 56px;
+#scroller { --scpad: 22px; position: fixed; inset: 0; overflow-y: scroll; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: auto;
+  padding-block: 22px 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .wrap { max-width: 960px; margin: 0 auto; }
@@ -409,9 +405,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mrow .mtext, .tl-body .mtext { flex: 1 1 auto; min-width: 0; }
 
 /* Sheet */
-/* The dimming layer reaches --bleed (60px) past the top and bottom of the screen, so it covers the clock and battery area and the home-indicator area instead of stopping at the safe-area edge. The extra padding (the same 60px) keeps the sheet exactly where it was.
-   The top of the layer (the clock area and the 60px above it) is one solid colour, --scrim-top, which is exactly what the page colour looks like under the dimming; the rest is the see-through --scrim. So Safari reads one steady colour at the very top edge instead of seeing the page through a see-through layer. The solid cap is part of the layer itself, so it can only exist while the layer is open (an earlier version used a separate strip switched on and off by script, and on the owner's phone it stuck on as a grey bar). The gallery page has no cap: its paintings run clear to the top and simply dim, like the rest. */
-.overlay { position: fixed; top: calc(-1 * var(--bleed)); bottom: calc(-1 * var(--bleed)); left: 0; right: 0; z-index: 20; background: linear-gradient(var(--scrim-top), var(--scrim-top)) top / 100% calc(var(--bleed) + env(safe-area-inset-top, 0px)) no-repeat, var(--scrim); display: flex; align-items: flex-end; justify-content: center; padding-top: calc(var(--bleed) + env(safe-area-inset-top, 0px)); padding-bottom: var(--bleed); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.overlay { position: fixed; inset: 0; z-index: 20; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; padding-top: env(safe-area-inset-top, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .step { display: grid; gap: 12px; }
 @supports (height: 1dvh) { .sheet.wiz { height: min(90dvh, 740px); } }
 @keyframes stepin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -1022,7 +1016,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, #scroller::-webkit-scrollbar, 
 .fab[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .fab-drafts { left: max(16px, env(safe-area-inset-left, 0px)); }
 .fabbadge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--bg); }
-.fabscrim { position: fixed; top: calc(-1 * var(--bleed)); bottom: calc(-1 * var(--bleed)); left: 0; right: 0; z-index: 12; background: rgba(30, 20, 15, .16); animation: scrimin .15s ease-out; }
+.fabscrim { position: fixed; inset: 0; z-index: 12; background: rgba(30, 20, 15, .16); animation: scrimin .15s ease-out; }
 @keyframes scrimin { from { opacity: 0; } to { opacity: 1; } }
 .popmenu { position: fixed; z-index: 16; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 14px 40px rgba(30, 20, 15, .26); padding: 6px; animation: popin .16s ease; }
 @keyframes popin { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -1126,7 +1120,7 @@ body.is-empty #stats { display: none; }
 .br-note { margin: 16px 0 0; text-align: center; }
 .br-more { margin: 14px auto 0; display: block; }
 /* Visit plan: a full page with a photo header, in the same quiet style as the rest of the app. */
-#planOverlay.planpage { padding: var(--bleed) 0; align-items: stretch; background: var(--bg); }
+#planOverlay.planpage { padding: 0; align-items: stretch; background: var(--bg); }
 #planOverlay .sheet { max-width: none; max-height: none; height: 100%; border-radius: 0; padding: 0 0 calc(24px + env(safe-area-inset-bottom, 0px)); gap: 0; background: var(--bg); align-content: start; }
 .plan-hero { position: relative; min-height: 232px; display: flex; flex-direction: column; justify-content: flex-end; padding: 18px max(20px, env(safe-area-inset-left, 0px)) 20px max(20px, env(safe-area-inset-left, 0px)); color: #fff; overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 80%, #000), color-mix(in srgb, var(--accent) 45%, #000)); }
 .plan-collage { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; }
@@ -1138,7 +1132,7 @@ body.is-empty #stats { display: none; }
 .plan-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .28) 0%, rgba(0, 0, 0, .12) 35%, rgba(0, 0, 0, .72) 100%); }
 .plan-hero > * { position: relative; z-index: 1; }
 .plan-hero .plan-collage { position: absolute; z-index: 0; }
-.plan-back { position: absolute; z-index: 2; top: calc(14px + env(safe-area-inset-top, 0px)); left: max(14px, env(safe-area-inset-left, 0px)); display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 16px 0 10px; line-height: 1; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .88); color: #2a2622; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; /* no backdrop-filter: it sits inside a layer that fades in and out, and a blur inside a fading layer is a known source of flicker on the iPhone; the pill is already 88% white */ }
+.plan-back { position: absolute; z-index: 2; top: 14px; left: max(14px, env(safe-area-inset-left, 0px)); display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 16px 0 10px; line-height: 1; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .88); color: #2a2622; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .plan-hero .plan-head { margin-top: 64px; }
 .plan-hero .plan-head h2 { font-size: 34px; color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
 .plan-hero .plan-head .country { color: rgba(255, 255, 255, .85); }
@@ -1150,7 +1144,7 @@ body.is-empty #stats { display: none; }
 
 /* One-page add / finish screen: a full page that saves as you go. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-#overlay.workpage-wrap { padding: calc(var(--bleed) + env(safe-area-inset-top, 0px)) 0 var(--bleed); align-items: stretch; background: var(--bg); }
+#overlay.workpage-wrap { padding: env(safe-area-inset-top, 0px) 0 0; align-items: stretch; background: var(--bg); }
 #form.workpage { display: flex; flex-direction: column; max-width: 560px; max-height: none; height: 100%; margin: 0 auto; border-radius: 0; background: transparent; box-sizing: border-box; align-content: start; gap: 14px; padding: 10px max(16px, env(safe-area-inset-left, 0px)) 0; overflow-y: auto; overscroll-behavior: contain; }
 #form.workpage > * { flex: none; }
 #form.workpage::after { content: ""; flex: none; display: block; height: calc(120px + env(safe-area-inset-bottom, 0px)); }
@@ -1527,11 +1521,7 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .pf-empty { color: var(--muted); text-align: center; padding: 18px 0; }
 /* nv-band: a strip behind the clock on every page except the gallery, where the paintings run clear to the top */
 body.in-gallery .nv-band { display: none; }
-body.in-gallery .overlay { background: var(--scrim); } /* no solid cap over the paintings (the layers that paint their own page, such as #overlay and #planOverlay, have id rules that win over this) */
 .nv-band { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 11; }
-/* The solid full-screen layers (photo viewer, cropper, tour) also reach past the screen edges: a shadow copy of their own colour above and below, which cannot move their contents. */
-.viewer, .cropper { box-shadow: 0 calc(-1 * var(--bleed)) 0 var(--viewer-bg), 0 var(--bleed) 0 var(--viewer-bg); }
-.tourpage { box-shadow: 0 calc(-1 * var(--bleed)) 0 var(--bg), 0 var(--bleed) 0 var(--bg); }
 /* nv-: the totals row at the top. Search and the page list live in the bottom bar (nb- below). */
 .nv-row { display: flex; align-items: center; margin: 8px 0 10px; min-height: 44px; }
 .nv-row > #stats { flex: 1 1 auto; min-width: 0; margin: 0; }
@@ -1626,6 +1616,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 </style>
 
 <div class="nv-band" id="topBand" aria-hidden="true"></div>
+
 <div id="scroller">
 <div class="wrap">
   <header class="top">
@@ -1758,7 +1749,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 00:36</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 00:41</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
