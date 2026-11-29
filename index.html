@@ -255,11 +255,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .filterbtn { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 40px; width: 44px; box-sizing: border-box; padding: 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .filterbtn[aria-pressed="true"], .filterbtn[aria-expanded="true"] { color: var(--ink); border-color: var(--accent); }
 .fbadge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; display: inline-grid; place-items: center; font-size: 11px; font-weight: 600; border-radius: 999px; background: var(--accent); color: var(--accent-ink); }
-.fpanel { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-.fpanel .frow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.fpanel label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--muted); min-width: 0; }
-.controls .fpanel select { width: 100%; font-size: 15px; font-weight: 400; padding: 9px 10px; background: var(--surface-2); }
-@media (max-width: 480px) { .fpanel { grid-template-columns: 1fr; } }
 .fchips { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .fchip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--accent); border-radius: 999px; padding: 3px 4px 3px 10px; }
 .fchip button { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; padding: 0 6px; cursor: pointer; }
@@ -949,16 +944,6 @@ body.in-timeline .viewopts { margin-bottom: 10px; }
 #finForm > * { transition: opacity .18s ease, transform .18s ease; }
 @media (prefers-reduced-motion: reduce) { #finForm > * { transition: none !important; transform: none !important; } }
 #finPhoto .ph.hero img { max-height: 34vh; }
-#filterPanel { gap: 16px; padding: 16px; border-radius: 12px; }
-#filterPanel:not([hidden]) { padding-bottom: 72px; max-height: calc(100vh - 250px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-@supports (height: 1dvh) { #filterPanel:not([hidden]) { max-height: calc(100dvh - 250px - env(safe-area-inset-bottom, 0px)); } }
-#filterPanel .frow { display: grid; gap: 8px; }
-#filterPanel .flabel, #filterPanel label { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-#filterPanel label { gap: 8px; }
-#filterPanel .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; box-sizing: border-box; padding: 3px; gap: 3px; border-radius: 10px; }
-#filterPanel .seg button { height: 38px; padding: 0 8px; border-radius: 8px; font-size: 14px; }
-#filterPanel .favtoggle { justify-self: stretch; justify-content: center; width: 100%; box-sizing: border-box; height: 44px; padding: 0 14px; border-radius: 10px; font-size: 14px; }
-.controls #filterPanel select { height: 44px; padding: 0 12px; border-radius: 10px; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--ink); }
 .viewopts { justify-content: flex-start; }
 .viewopts select#sort, .viewopts > #detailsSeg { margin-left: 0; margin-right: 0; }
 .viewopts > #colsBtn { margin-left: auto; }
@@ -1247,17 +1232,30 @@ body.is-empty #stats { display: none; }
 .pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pickrow.mvlist { max-height: 260px; overflow-y: auto; padding: 12px; }
 .pickrow .mvdel { border: 0; background: none; color: var(--muted); font-size: 12px; text-decoration: underline; cursor: pointer; padding: 0 4px 0 0; margin-left: -4px; }
-.fmorebtn { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 0 2px; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); cursor: pointer; text-align: left; }
-.fmorebtn em { font-style: normal; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--accent); }
-.fmorebtn svg { margin-left: auto; transition: transform .2s; }
-.fmorebtn[aria-expanded="true"] svg { transform: rotate(180deg); }
 .fgroup { grid-column: 1 / -1; display: grid; gap: 8px; min-width: 0; }
-#filterPanel .fgroup .flabel { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+/* Filters sheet (fs-): a pull-up sheet like Drafts and Profile. */
+.fs-clear { border: 0; background: none; color: var(--accent); font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 0 4px; cursor: pointer; }
+.filtsheet .mvs-body { gap: 14px; align-content: start; }
+.fs-show { display: grid; gap: 8px; }
+.filtsheet .flabel { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.filtsheet .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; padding: 3px; gap: 3px; border-radius: 10px; }
+.filtsheet .seg button { height: 38px; padding: 0 8px; border-radius: 8px; font-size: 14px; }
+.fs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fs-two .favtoggle { justify-self: stretch; justify-content: center; gap: 6px; width: 100%; height: 44px; padding: 0 8px; border-radius: 10px; font-size: 14px; }
+.fs-list { display: grid; }
+.fs-grp { border-top: 1px solid var(--line); gap: 0; }
+.fs-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--ink); }
+.filtsheet .fs-head .flabel { font-size: 16px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.fs-val { margin-left: auto; min-width: 0; font-style: normal; font-size: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fs-val.on { color: var(--accent); font-weight: 500; }
+.fs-head svg { flex: none; color: var(--muted); transition: transform .2s; }
+.fs-head[aria-expanded="true"] svg { transform: rotate(180deg); }
+.fs-grp .pickrow { padding: 0 0 16px; }
 .workpage .wp-stack > input[type="text"] { display: block; width: 100%; margin-top: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
 .mvs { display: flex; flex-direction: column; gap: 12px; max-width: 560px; height: min(82vh, 680px); padding: 8px 18px 0; overflow: hidden; touch-action: pan-y; transition: transform .2s ease; }
 @supports (height: 1dvh) { .mvs { height: min(82dvh, 680px); } }
 .mvs > * { flex: none; }
-#mvSheet, #medSheet, #subSheet, #tlSheet, #draftsSheet, #settingsSheet, #moreOverlay { z-index: 30; }
+#mvSheet, #medSheet, #subSheet, #tlSheet, #draftsSheet, #settingsSheet, #moreOverlay, #filtersSheet { z-index: 30; }
 .tlsheet .mvs-body { display: block; padding: 4px 0 24px; }
 .tlsheet .mvs-body > * + * { margin-top: 12px; }
 .tlsheet .mv-card.panelonly { overflow: visible; border: 0; box-shadow: none; padding: 0; background: none; margin: 0; }
@@ -1350,8 +1348,8 @@ body.plan-open .fabscrim { z-index: 24; }
 #moreMenu:not([hidden]) { animation-duration: .15s; }
 .overlay.leaving, .viewer.leaving, .cropper.leaving { opacity: 0; pointer-events: none; transition: opacity .15s ease-in; }
 @keyframes sheetup { from { transform: translateY(36px); } to { transform: none; } }
-#moreOverlay:not([hidden]) > .sheet, #tlSheet:not([hidden]) > .sheet, #medSheet:not([hidden]) > .sheet, #subSheet:not([hidden]) > .sheet, #draftsSheet:not([hidden]) > .sheet, #settingsSheet:not([hidden]) > .sheet, #mvSheet:not([hidden]) > .sheet, #photosSheet:not([hidden]) > .sheet, #needSheet:not([hidden]) > .sheet, #delSheet:not([hidden]) > .sheet { animation: sheetup .26s cubic-bezier(.2, .7, .3, 1); }
-#moreOverlay.leaving > .sheet, #tlSheet.leaving > .sheet, #medSheet.leaving > .sheet, #subSheet.leaving > .sheet, #draftsSheet.leaving > .sheet, #settingsSheet.leaving > .sheet, #mvSheet.leaving > .sheet, #photosSheet.leaving > .sheet, #needSheet.leaving > .sheet, #delSheet.leaving > .sheet { transform: translateY(28px); transition: transform .15s ease-in; }
+#moreOverlay:not([hidden]) > .sheet, #filtersSheet:not([hidden]) > .sheet, #tlSheet:not([hidden]) > .sheet, #medSheet:not([hidden]) > .sheet, #subSheet:not([hidden]) > .sheet, #draftsSheet:not([hidden]) > .sheet, #settingsSheet:not([hidden]) > .sheet, #mvSheet:not([hidden]) > .sheet, #photosSheet:not([hidden]) > .sheet, #needSheet:not([hidden]) > .sheet, #delSheet:not([hidden]) > .sheet { animation: sheetup .26s cubic-bezier(.2, .7, .3, 1); }
+#moreOverlay.leaving > .sheet, #filtersSheet.leaving > .sheet, #tlSheet.leaving > .sheet, #medSheet.leaving > .sheet, #subSheet.leaving > .sheet, #draftsSheet.leaving > .sheet, #settingsSheet.leaving > .sheet, #mvSheet.leaving > .sheet, #photosSheet.leaving > .sheet, #needSheet.leaving > .sheet, #delSheet.leaving > .sheet { transform: translateY(28px); transition: transform .15s ease-in; }
 #photosSheet { z-index: 30; }
 #f-del { display: none !important; }
 #photoStrip { display: none !important; }
@@ -1575,35 +1573,6 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 
   <div class="controls collapsed">
     
-    <div class="fpanel" id="filterPanel" hidden>
-      <div class="frow">
-        <span class="flabel">Show</span>
-        <div class="seg" role="group" aria-label="Show">
-          <button type="button" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" data-filter="seen" aria-pressed="false">Seen</button>
-          <button type="button" data-filter="want" aria-pressed="false">To see</button>
-        </div>
-        <button type="button" class="btn favtoggle" id="favFilter" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z"/></svg><span>Favorites only</span></button>
-        <button type="button" class="btn favtoggle needtoggle" id="needFilter" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg><span>Needs details<span id="needCount"></span></span></button>
-      </div>
-      <div class="fgroup" id="fMovGroup">
-        <span class="flabel" id="fMovLbl">Art movement</span>
-        <div class="pickrow" id="fMov" role="group" aria-labelledby="fMovLbl"></div>
-      </div>
-      <div class="fgroup" id="fMedGroup">
-        <span class="flabel" id="fMedLbl">Medium</span>
-        <div class="pickrow" id="fMed" role="group" aria-labelledby="fMedLbl"></div>
-      </div>
-      <div class="fgroup" id="fSubGroup">
-        <span class="flabel" id="fSubLbl">Subject</span>
-        <div class="pickrow" id="fSub" role="group" aria-labelledby="fSubLbl"></div>
-      </div>
-      <button type="button" class="fmorebtn" id="fMoreBtn" aria-expanded="false"><span>More filters</span><em id="fMoreHint"></em><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div class="fgroup" id="fCentGroup" hidden><span class="flabel" id="fCentLbl">Century</span><div class="pickrow" id="fCent" role="group" aria-labelledby="fCentLbl"></div></div>
-      <div class="fgroup" id="fCtryGroup" hidden><span class="flabel" id="fCtryLbl">Country</span><div class="pickrow" id="fCtry" role="group" aria-labelledby="fCtryLbl"></div></div>
-      <div class="fgroup" id="fMusGroup" hidden><span class="flabel" id="fMusLbl">Museum</span><div class="pickrow" id="fMus" role="group" aria-labelledby="fMusLbl"></div></div>
-      <div class="fgroup" id="fArtGroup" hidden><span class="flabel" id="fArtLbl">Artist</span><div class="pickrow" id="fArt" role="group" aria-labelledby="fArtLbl"></div></div>
-    </div>
     <div class="fchips" id="fChips" hidden></div>
   </div>
 
@@ -1634,6 +1603,40 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 <button type="button" class="fab fab-drafts" id="draftFab" aria-label="Drafts" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="13" height="13" rx="2"/><path d="M4 7.5v11a2 2 0 0 0 2 2h11"/></svg><span class="fabbadge" id="draftBadge"></span></button>
 <div class="fabscrim" id="fabScrim" hidden></div>
 <div class="popmenu viewpanel" id="viewPanel" role="dialog" aria-label="View options" hidden></div>
+
+<div class="overlay" id="filtersSheet" hidden>
+  <div class="sheet mvs medsheet filtsheet" role="dialog" aria-modal="true" aria-labelledby="fsTitle">
+    <div class="mvs-head">
+      <span class="mvs-grab" aria-hidden="true"></span>
+      <h3 id="fsTitle">Filters</h3>
+      <button type="button" class="fs-clear" id="fClear" hidden>Clear all</button>
+    </div>
+    <div class="mvs-body fs-body" id="filterPanel">
+      <div class="fs-show">
+        <span class="flabel">Show</span>
+        <div class="seg" role="group" aria-label="Show">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="seen" aria-pressed="false">Seen</button>
+          <button type="button" data-filter="want" aria-pressed="false">To see</button>
+        </div>
+      </div>
+      <div class="fs-two">
+        <button type="button" class="btn favtoggle" id="favFilter" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z"/></svg><span>Favorites</span></button>
+        <button type="button" class="btn favtoggle needtoggle" id="needFilter" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg><span>Needs details<span id="needCount"></span></span></button>
+      </div>
+      <div class="fs-list">
+      <div class="fgroup fs-grp" id="fMovGroup" hidden><button type="button" class="fs-head" data-grp="fMov" aria-expanded="false"><span class="flabel">Art movement</span><em class="fs-val"></em><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="pickrow" id="fMov" role="group" aria-label="Art movement" hidden></div></div>
+      <div class="fgroup fs-grp" id="fMedGroup" hidden><button type="button" class="fs-head" data-grp="fMed" aria-expanded="false"><span class="flabel">Medium</span><em class="fs-val"></em><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="pickrow" id="fMed" role="group" aria-label="Medium" hidden></div></div>
+      <div class="fgroup fs-grp" id="fSubGroup" hidden><button type="button" class="fs-head" data-grp="fSub" aria-expanded="false"><span class="flabel">Subject</span><em class="fs-val"></em><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="pickrow" id="fSub" role="group" aria-label="Subject" hidden></div></div>
+      <div class="fgroup fs-grp" id="fCentGroup" hidden><button type="button" class="fs-head" data-grp="fCent" aria-expanded="false"><span class="flabel">Century</span><em class="fs-val"></em><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="pickrow" id="fCent" role="group" aria-label="Century" hidden></div></div>
+      <div class="fgroup fs-grp" id="fCtryGroup" hidden><button type="button" class="fs-head" data-grp="fCtry" aria-expanded="false"><span class="flabel">Country</span><em class="fs-val"></em><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="pickrow" id="fCtry" role="group" aria-label="Country" hidden></div></div>
+      <div class="fgroup fs-grp" id="fMusGroup" hidden><button type="button" class="fs-head" data-grp="fMus" aria-expanded="false"><span class="flabel">Museum</span><em class="fs-val"></em><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="pickrow" id="fMus" role="group" aria-label="Museum" hidden></div></div>
+      <div class="fgroup fs-grp" id="fArtGroup" hidden><button type="button" class="fs-head" data-grp="fArt" aria-expanded="false"><span class="flabel">Artist</span><em class="fs-val"></em><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="pickrow" id="fArt" role="group" aria-label="Artist" hidden></div></div>
+      </div>
+    </div>
+    <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="fsDone">Done</button></div>
+  </div>
+</div>
 
 <div class="overlay" id="moreOverlay" hidden>
   <div class="sheet mvs medsheet profsheet" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
@@ -1860,7 +1863,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 09:40</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 10:20</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -2118,7 +2121,7 @@ var WORLD_WATER = [
      whenever the code shows or hides it, so no call site needs its own animation. A NEW overlay, sheet or viewer must be added
      to SOFT_LAYERS (and get its fade from the .overlay / .viewer rules in the CSS). Reading .hidden answers at once; only the
      real hiding waits for the fade (150 ms; keep it equal to the closing time in the CSS motion standard). */
-  var SOFT_LAYERS = ['settingsSheet', 'moreOverlay', 'planOverlay', 'brOverlay', 'overlay', 'tlSheet', 'medSheet', 'subSheet', 'draftsSheet', 'mvSheet', 'moreMenu', 'photosSheet', 'needSheet', 'delSheet', 'viewer', 'cropper'];
+  var SOFT_LAYERS = ['settingsSheet', 'moreOverlay', 'filtersSheet', 'planOverlay', 'brOverlay', 'overlay', 'tlSheet', 'medSheet', 'subSheet', 'draftsSheet', 'mvSheet', 'moreMenu', 'photosSheet', 'needSheet', 'delSheet', 'viewer', 'cropper'];
   (function () {
     var real = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
     SOFT_LAYERS.forEach(function (id) {
@@ -2195,7 +2198,7 @@ var WORLD_WATER = [
   var assets = null;
   var draft = { blob: null, preview: '', removed: false, existingId: '' };
   var saving = false;
-  var ui = { fcent: '', fctry: '', fmus: '', fart: '', fmore: false, q: '', filter: 'all', view: 'gallery', sort: 'recent', asort: 'recent', msort: 'recent', details: false, moves: true, /* the Timeline always shows its movements panel */ mv: null, fmov: '', fmed: '', fsub: '', fav: false, fneed: false, fopen: false, mmed: '', mvkey: (function () { try { var k = localStorage.getItem('gallery-ledger-mvkey'); return k === null || k === '1'; } catch (e) { return true; } })(), mvopen: false, mvadd: false, mvedit: null, mvconfirm: null };
+  var ui = { fcent: '', fctry: '', fmus: '', fart: '', fgrp: '', q: '', filter: 'all', view: 'gallery', sort: 'recent', asort: 'recent', msort: 'recent', details: false, moves: true, /* the Timeline always shows its movements panel */ mv: null, fmov: '', fmed: '', fsub: '', fav: false, fneed: false, fopen: false, mmed: '', mvkey: (function () { try { var k = localStorage.getItem('gallery-ledger-mvkey'); return k === null || k === '1'; } catch (e) { return true; } })(), mvopen: false, mvadd: false, mvedit: null, mvconfirm: null };
   try { ui.details = localStorage.getItem('gallery-ledger-details') === '1'; } catch (e) { /* remembered setting unavailable */ }
   ui.thumbs = true; ui.open = {};
   try { ui.thumbs = localStorage.getItem('gallery-ledger-thumbs') !== '0'; } catch (e) { /* remembered setting unavailable */ }
@@ -2526,15 +2529,16 @@ var WORLD_WATER = [
     renderPicks($('fCent'), cKeys.map(function (k) { return [k, centLabel(k), cCount[k]]; }), ui.fcent, function (v) { ui.fcent = v; render(); }, 8);
     pickFor('fCtry', ctCount, ctLabel, 'fctry'); pickFor('fMus', muCount, muLabel, 'fmus'); pickFor('fArt', arCount, arLabel, 'fart');
     var moreActive = (ui.fcent ? 1 : 0) + (ui.fctry ? 1 : 0) + (ui.fmus ? 1 : 0) + (ui.fart ? 1 : 0);
-    var moreOpen = ui.fmore || moreActive > 0;
-    var hasMore = cKeys.length || Object.keys(ctCount).length || Object.keys(muCount).length || Object.keys(arCount).length;
-    $('fMoreBtn').hidden = !hasMore;
-    $('fMoreBtn').setAttribute('aria-expanded', String(moreOpen));
-    $('fMoreHint').textContent = moreActive ? moreActive + ' on' : '';
-    $('fCentGroup').hidden = !(moreOpen && cKeys.length);
-    $('fCtryGroup').hidden = !(moreOpen && Object.keys(ctCount).length);
-    $('fMusGroup').hidden = !(moreOpen && Object.keys(muCount).length);
-    $('fArtGroup').hidden = !(moreOpen && Object.keys(arCount).length);
+    $('fCentGroup').hidden = !cKeys.length;
+    $('fCtryGroup').hidden = !Object.keys(ctCount).length;
+    $('fMusGroup').hidden = !Object.keys(muCount).length;
+    $('fArtGroup').hidden = !Object.keys(arCount).length;
+    // Each row shows what is chosen ("All" when nothing) and opens its choices when tapped, one row at a time.
+    [['fMov', ui.fmov], ['fMed', ui.fmed], ['fSub', ui.fsub], ['fCent', ui.fcent ? centLabel(ui.fcent) : ''], ['fCtry', ui.fctry], ['fMus', ui.fmus], ['fArt', ui.fart]].forEach(function (g) {
+      var head = $(g[0] + 'Group').querySelector('.fs-head'), val = head.querySelector('.fs-val'), open = ui.fgrp === g[0];
+      val.textContent = g[1] || 'All'; val.classList.toggle('on', !!g[1]);
+      head.setAttribute('aria-expanded', String(open)); $(g[0]).hidden = !open;
+    });
 
     var n = (ui.filter !== 'all' ? 1 : 0) + (ui.fav ? 1 : 0) + (ui.fneed ? 1 : 0) + (ui.fmov ? 1 : 0) + (ui.fmed ? 1 : 0) + (ui.fsub ? 1 : 0) + moreActive;
     $('favFilter').setAttribute('aria-pressed', String(ui.fav));
@@ -2542,12 +2546,13 @@ var WORLD_WATER = [
     if (ui.fneed && !needN) ui.fneed = false;
     $('needFilter').setAttribute('aria-pressed', String(ui.fneed));
     $('needFilter').disabled = !needN && !ui.fneed;
-    $('needCount').textContent = needN ? ' \u00b7 ' + needN : ' \u00b7 all done';
+    $('needCount').textContent = needN ? ' \u00b7 ' + needN : '';
     $('fBadge').hidden = !n;
     $('fBadge').textContent = String(n);
     $('filtersBtn').setAttribute('aria-pressed', String(n > 0));
     $('filtersBtn').setAttribute('aria-expanded', String(ui.fopen));
-    $('filterPanel').hidden = !ui.fopen;
+    $('filtersSheet').hidden = !ui.fopen;
+    $('fClear').hidden = !n;
     var chips = $('fChips');
     chips.textContent = '';
     [['filter', ui.filter === 'all' ? '' : (ui.filter === 'seen' ? 'Seen' : 'To see'), 'status', 'all'], ['fav', ui.fav ? 'Favorites' : '', 'favorites', false], ['fneed', ui.fneed ? 'Needs details' : '', 'needs details', false], ['fmov', ui.fmov, 'movement', ''], ['fmed', ui.fmed, 'medium', ''], ['fsub', ui.fsub, 'subject', ''], ['fcent', ui.fcent ? centLabel(ui.fcent) : '', 'century', ''], ['fctry', ui.fctry, 'country', ''], ['fmus', ui.fmus, 'museum', ''], ['fart', ui.fart, 'artist', '']].forEach(function (f) {
@@ -2560,7 +2565,7 @@ var WORLD_WATER = [
     // The search field covers the bottom bar while you are searching or have the filter panel open.
     var others = n - (ui.filter !== 'all' ? 1 : 0);
     setSearchShown(ui.sopen || !!ui.q || ui.fopen);
-    document.querySelector('.controls').classList.toggle('collapsed', !(ui.fopen || others > 0));
+    document.querySelector('.controls').classList.toggle('collapsed', !(others > 0));
   }
   var searchClosingT = null;
   function setSearchShown(show) {
@@ -2633,8 +2638,16 @@ var WORLD_WATER = [
     window.visualViewport.addEventListener('scroll', liftBar);
     $('q').addEventListener('blur', function () { setTimeout(liftBar, 0); });
   }
-  $('filtersBtn').addEventListener('click', function () { ui.fopen = !ui.fopen; renderFilters(); if (ui.fopen) SC.scrollTo({ top: 0, behavior: 'smooth' }); });
-  $('fMoreBtn').addEventListener('click', function () { var open = ui.fmore || ($('fMoreBtn').getAttribute('aria-expanded') === 'true'); ui.fmore = !open; render(); });
+  // Filters is a pull-up sheet like Drafts and Profile: it opens over the page and Done closes it.
+  function closeFilters() { ui.fopen = false; renderFilters(); }
+  $('filtersBtn').addEventListener('click', function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.fopen = true; renderFilters(); });
+  $('fsDone').addEventListener('click', closeFilters);
+  $('filtersSheet').addEventListener('mousedown', function (e) { if (e.target === $('filtersSheet')) closeFilters(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('filtersSheet').hidden) { e.stopPropagation(); closeFilters(); } }, true);
+  $('fClear').addEventListener('click', function () { ui.filter = 'all'; ui.fav = false; ui.fneed = false; ui.fmov = ''; ui.fmed = ''; ui.fsub = ''; ui.fcent = ''; ui.fctry = ''; ui.fmus = ''; ui.fart = ''; render(); });
+  document.querySelectorAll('.fs-head').forEach(function (h) {
+    h.addEventListener('click', function () { ui.fgrp = ui.fgrp === h.dataset.grp ? '' : h.dataset.grp; renderFilters(); });
+  });
   $('favFilter').addEventListener('click', function () { ui.fav = !ui.fav; render(); });
   $('needFilter').addEventListener('click', function () { ui.fneed = !ui.fneed; render(); });
 
@@ -5433,7 +5446,7 @@ var WORLD_WATER = [
   $('sortCap').addEventListener('click', function () { $('viewFab').click(); });
   // While a bottom sheet is open the page behind stays put, so a swipe can only move the sheet.
   (function () {
-    var ids = ['moreOverlay', 'tlSheet', 'mvSheet', 'medSheet', 'subSheet', 'draftsSheet', 'settingsSheet', 'photosSheet', 'needSheet', 'moreMenu', 'delSheet'];
+    var ids = ['moreOverlay', 'filtersSheet', 'tlSheet', 'mvSheet', 'medSheet', 'subSheet', 'draftsSheet', 'settingsSheet', 'photosSheet', 'needSheet', 'moreMenu', 'delSheet'];
     function sync() {
       var any = ids.some(function (id) { return !$(id).hidden; });
       SC.style.overflow = any ? 'hidden' : ''; // the scroller keeps its place, so nothing needs putting back
