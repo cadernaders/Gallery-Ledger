@@ -1536,8 +1536,10 @@ body.is-empty .nv-row { display: none; }
 .tabbar { --nb-drop: 3px; padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px); } /* phones without a home indicator still get a little room under the field */ /* how far the icons sit below the middle of the bar; the closed search magnifier uses it too */
 .tabbar .nb-main, .tabbar .nb-pages > .tab { padding: calc(11px + var(--nb-drop)) 0 calc(11px - var(--nb-drop)); }
 body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: none; } /* Profile stays: it holds the backup and the settings */
-.tabbar.kb-up .searchwrap.nb-sw { box-shadow: 0 6px 18px rgba(40, 30, 20, .14); } /* the field floats over the page above the keyboard, so it gets a soft lift */
-.tabbar.kb-up .searchwrap.nb-sw:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 6px 18px rgba(40, 30, 20, .14); }
+.tabbar.typing { background: transparent; box-shadow: none; pointer-events: none; padding-bottom: 6px; } /* typing with the keyboard up: no white bar at all, just the field floating above the keyboard */
+html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing to scroll while the keyboard opens */
+.tabbar.typing .searchwrap.nb-sw { box-shadow: 0 6px 18px rgba(40, 30, 20, .14); } /* the field floats over the page above the keyboard, so it gets a soft lift */
+.tabbar.typing .searchwrap.nb-sw:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 6px 18px rgba(40, 30, 20, .14); }
 /* No iPhone tap flash around the bar (the bar handles taps for all its buttons, so iOS highlights all of it); each icon dims softly while pressed instead. */
 .tabbar, .tabbar * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .tabbar .tab svg { transition: scale .16s cubic-bezier(.2, .8, .3, 1); }
@@ -1848,7 +1850,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 22:15</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 22:40</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -2601,6 +2603,9 @@ var WORLD_WATER = [
       }
       box.style.transform = ty ? 'translateY(' + ty + 'px)' : '';
       bar.classList.toggle('kb-up', up);
+      // Keyboard showing for the field, whether the iPhone shrinks the page or just covers it: the white bar goes, the field stays.
+      var typing = document.activeElement === $('q') && v.height < window.screen.height - 150;
+      bar.classList.toggle('typing', typing); document.documentElement.classList.toggle('typing', typing);
     };
     // Dragging the page with the keyboard up puts the keyboard away (as iPhone apps do), so the keyboard and the search bar always move together and never drift apart.
     var dragY = null;
