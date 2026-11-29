@@ -7,7 +7,7 @@ A personal art catalogue for one person on an iPhone, installed from https://cad
 
 ## Files
 - `index.html`: the whole app (HTML, CSS, JS in one file, no build step). Photos are in the phone's IndexedDB; works are in localStorage (`gallery-ledger-paintings`).
-- `sw.js`: service worker. Network-first for same-origin GETs, and serves stored photos at `_blob/<id>`.
+- `sw.js`: service worker. Same-origin GETs try the network first but give up after 2.5 seconds (`NETWORK_WAIT_MS`) and show the saved copy, while the network request finishes in the background and refreshes the saved copy. It serves stored photos at `_blob/<id>` through one shared IndexedDB connection (`openPhotoDb`, reset on `versionchange`, close or error). The cache name carries a number (`CACHE_VERSION`, now 2); raise it when the shell files change, and `activate` deletes older `gl-app-*` caches. On the phone, `pumpPending` does not wait for `navigator.onLine` because saving photos is local (`localPhotos`).
 - `manifest.webmanifest` and the `icon-*.png` files: the installed-app bits.
 - `data/paintings.json` and `data/paintings.bin`: the photo-recognition index (8,409 works at last count; one int8 vector of 512 numbers per work). Built by `tools/build_index.py` through the GitHub Action `.github/workflows/build-index.yml` (run it by hand with the `max_works` input). Artist names that are only Wikidata ids (like Q155626) are blanked.
 
