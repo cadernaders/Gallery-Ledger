@@ -1847,7 +1847,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 20:30</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 21:00</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -2350,7 +2350,7 @@ var WORLD_WATER = [
   /* ---------- filtering and sorting ---------- */
   // Which century a work belongs to: a number for the common era, 'bce' before it, '' when the year is unknown.
   function centKey(it) { var y = yearNum(it.year); return y == null ? '' : y < 0 ? 'bce' : String(Math.floor((Math.max(y, 1) - 1) / 100) + 1); }
-  function centLabel(k) { return k === 'bce' ? 'Before the common era' : ordinal(parseInt(k, 10)) + ' century'; }
+  function centLabel(k) { return k === 'bce' ? 'Before the common era' : ordinal(parseInt(k, 10)) + ' Century'; }
   function visible() {
     var q = ui.q.toLowerCase();
     var list = items.filter(function (it) {
@@ -6672,8 +6672,8 @@ var WORLD_WATER = [
     items.forEach(function (i) { var y = yearNum(i.year); if (y != null && y > 0) { var c = Math.ceil(y / 100); cent[c] = (cent[c] || 0) + 1; } });
     var ck = Object.keys(cent).map(Number).sort(function (a, b) { return a - b; });
     if (ck.length) {
-      var sec = el('section', { class: 'pf-sec' }, el('h3', { text: 'By century' }));
-      ck.forEach(function (c) { sec.append(el('div', { class: 'pf-row' }, el('span', { text: ordinal(c) + ' century' }), el('em', { text: String(cent[c]) }))); });
+      var sec = el('section', { class: 'pf-sec' }, el('h3', { text: 'By Century' }));
+      ck.forEach(function (c) { sec.append(el('div', { class: 'pf-row' }, el('span', { text: ordinal(c) + ' Century' }), el('em', { text: String(cent[c]) }))); });
       box.append(sec);
     }
   }
