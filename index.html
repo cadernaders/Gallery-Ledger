@@ -1453,8 +1453,6 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .pf-top { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
 .pf-top b { display: block; font-family: var(--font-display); font-size: 34px; font-weight: 500; line-height: 1.1; }
 .pf-top span { font-size: 13px; color: var(--muted); }
-.pf-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.pf-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
 .pf-sec h3 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 6px; }
 .pf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .pf-row:last-child { border-bottom: 0; }
@@ -1679,7 +1677,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 12:45</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 13:10</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button></div>
   </div>
@@ -1869,7 +1867,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </div>
     <div class="mvs-body">
       <div class="draftbar" id="draftBar" hidden></div>
-      <p class="drs-empty" id="drsEmpty" hidden>No drafts. Photos you add wait here until you fill in their details.</p>
+      <p class="drs-empty" id="drsEmpty" hidden>No drafts. Photos you add will wait here until you fill in their details.</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="drsDone">Done</button></div>
   </div>
@@ -6679,8 +6677,7 @@ var WORLD_WATER = [
     box.append(
       el('div', { class: 'pf-top' }, el('div', {}, el('b', { text: String(total) }), el('span', { text: total === 1 ? 'Work' : 'Works' })),
         el('div', {}, el('b', { text: String(seen) }), el('span', { text: 'Seen' })),
-        el('div', {}, el('b', { text: String(total - seen) }), el('span', { text: 'To see' }))),
-      el('div', { class: 'pf-bar', role: 'img', 'aria-label': seen + ' of ' + total + ' seen' }, el('i', { style: 'width:' + Math.round(seen / total * 100) + '%' })));
+        el('div', {}, el('b', { text: String(total - seen) }), el('span', { text: 'To see' }))));
     var top = function (field, title) {
       var m = {}, shown = {};
       items.forEach(function (i) { var raw = norm(i[field]), k = raw.toLowerCase(); if (!k) return; m[k] = (m[k] || 0) + 1; if (!shown[k]) shown[k] = raw; });
