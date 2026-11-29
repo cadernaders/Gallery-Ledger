@@ -1725,7 +1725,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 19:33</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 19:55</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -7791,11 +7791,12 @@ var WORLD_WATER = [
     return new Blob([bytes], { type: m[1] });
   }
   async function buildBackup(withPhotos) {
-    var failed = 0, rows = [];
-    for (var i = 0; i < items.length; i++) {
-      var it = Object.assign({}, items[i]);
+    var failed = 0, rows = [], works = 0, draftCount = 0;
+    for (var i = 0; i < allItems.length; i++) {
+      var it = Object.assign({}, allItems[i]);
       delete it.id;
-      var pids = photoList(items[i]);
+      if (allItems[i].draft) { it.draft = true; draftCount++; } else works++;
+      var pids = photoList(allItems[i]);
       if (pids.length) {
         if (withPhotos) {
           it.photos = [];
@@ -7818,7 +7819,10 @@ var WORLD_WATER = [
       movements: customMovs.map(function (c) { return { name: c.name, s: c.s, e: c.e, h: c.h, media: cleanMedia(c.media) }; }),
       paintings: rows
     };
-    return { json: JSON.stringify(out), count: rows.length, failed: failed };
+    return { json: JSON.stringify(out), count: rows.length, works: works, drafts: draftCount, failed: failed };
+  }
+  function backupCounts(works, drafts) {
+    return works + (works === 1 ? ' finished work' : ' finished works') + ' and ' + drafts + (drafts === 1 ? ' draft' : ' drafts');
   }
   function showBackupText(json, why) {
     $('backupText').value = json;
@@ -7834,20 +7838,20 @@ var WORLD_WATER = [
     try {
       var d = new Date();
       var name = 'gallery-ledger-backup-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
-      if (!items.length) { note.textContent = 'There is nothing to back up yet.'; return; }
+      if (!allItems.length) { note.textContent = 'There is nothing to back up yet.'; return; }
       if (downloadsApi) {
         var b = await buildBackup(true);
         try {
           await downloadsApi.save({ filename: name, data: b.json });
-          markBackedUp(b.count);
-          note.textContent = 'Backup ready: ' + b.count + (b.count === 1 ? ' work' : ' works') +
-            (b.failed ? '. ' + b.failed + (b.failed === 1 ? ' photo' : ' photos') + ' could not be included.' : ' with their photos.');
+          markBackedUp(b.works);
+          note.textContent = 'Backup ready: ' + backupCounts(b.works, b.drafts) +
+            (b.failed ? '. ' + b.failed + (b.failed === 1 ? ' photo' : ' photos') + ' could not be included.' : ', with their photos.');
         } catch (err) {
           if (err && err.code === 'declined') note.textContent = 'Cancelled. Nothing was saved.';
           else if (err && err.code === 'needtap' && err.file) {
-            pendingBackup = { file: err.file, count: b.count };
+            pendingBackup = { file: err.file, count: b.works, works: b.works, drafts: b.drafts };
             $('saveBackupBtn').hidden = false;
-            note.textContent = 'Your backup is ready (' + b.count + (b.count === 1 ? ' work' : ' works') + '). Tap Save backup file, then choose Save to Files.';
+            note.textContent = 'Your backup is ready (' + backupCounts(b.works, b.drafts) + '). Tap Save backup file, then choose Save to Files.';
           }
           else { var t = await buildBackup(false); showBackupText(t.json, 'Saving a file did not work here. Copy this text into a note instead. It holds your work details but not the photos.'); }
         }
@@ -7909,8 +7913,8 @@ var WORLD_WATER = [
     // Untitled works are told apart by when they were added, which a backup keeps, so importing twice does not double them.
     var key = function (x) { return norm(x.title) ? [x.title, x.artist, x.year].map(norm).join('|').toLowerCase() : typeof x.createdAt === 'number' ? 'untitled|' + x.createdAt : ''; };
     var have = {};
-    items.forEach(function (x) { if (key(x)) have[key(x)] = true; });
-    var no = nextNo(), added = 0, skipped = 0, photosLost = 0, bad = 0;
+    allItems.forEach(function (x) { if (key(x)) have[key(x)] = true; });
+    var no = nextNo(), added = 0, addedDrafts = 0, skipped = 0, photosLost = 0, bad = 0;
     try {
       var rows = data.paintings.slice(0, 3000);
       for (var i = 0; i < rows.length; i++) {
@@ -7918,7 +7922,7 @@ var WORLD_WATER = [
         if (!p || (!norm(p.title) && !(Array.isArray(p.photos) ? p.photos.length : p.photo))) { bad++; continue; }
         if (key(p) && have[key(p)]) { skipped++; continue; }
         var it = {
-          id: newId(), no: no++, createdAt: typeof p.createdAt === 'number' ? p.createdAt : Date.now(),
+          id: newId(), no: p.draft === true ? 0 : no++, createdAt: typeof p.createdAt === 'number' ? p.createdAt : Date.now(),
           title: norm(p.title).slice(0, 200), artist: norm(p.artist).slice(0, 120), year: norm(p.year).slice(0, 40),
           medium: norm(p.medium).slice(0, 120), status: p.status === 'seen' ? 'seen' : 'want',
           dateSeen: norm(p.dateSeen).slice(0, 20), museum: norm(p.museum).slice(0, 160), city: norm(p.city).slice(0, 120),
@@ -7928,6 +7932,7 @@ var WORLD_WATER = [
         if (SUBJECTS.indexOf(p.subject) >= 0) it.subject = p.subject;
         if (p.favorite === true) it.favorite = true;
         if (p.frame === 1 || p.frame === 2 || p.frame === 3) it.frame = p.frame;
+        if (p.draft === true) it.draft = true;
         if (p.example === true) it.example = true;
         if (typeof p.lat === 'number' && typeof p.lng === 'number' && isFinite(p.lat) && isFinite(p.lng)) { it.lat = p.lat; it.lng = p.lng; }
         var pics = Array.isArray(p.photos) ? p.photos : (p.photo ? [p.photo] : []);
@@ -7942,7 +7947,7 @@ var WORLD_WATER = [
         if (newIds.length) { it.photoId = newIds[0]; it.photoIds = newIds; }
         await saveItem(it);
         have[key(it)] = true;
-        added++;
+        if (it.draft) addedDrafts++; else added++;
       }
       var addedMov = 0;
       var movs = Array.isArray(data.movements) ? data.movements.slice(0, 100) : [];
@@ -7959,7 +7964,7 @@ var WORLD_WATER = [
       }
       if (addedMov && !mcoll) saveCustomMovs();
       render();
-      note.textContent = 'Imported ' + added + (added === 1 ? ' work' : ' works') +
+      note.textContent = 'Imported ' + (added || !addedDrafts ? added + (added === 1 ? ' work' : ' works') : '') + (added && addedDrafts ? ' and ' : '') + (addedDrafts ? addedDrafts + (addedDrafts === 1 ? ' draft' : ' drafts') : '') +
         (skipped ? ', skipped ' + skipped + ' already here' : '') +
         (addedMov ? ', added ' + addedMov + (addedMov === 1 ? ' movement' : ' movements') : '') +
         (photosLost ? '. ' + photosLost + (photosLost === 1 ? ' photo' : ' photos') + ' could not be restored' : '') +
@@ -8001,7 +8006,7 @@ var WORLD_WATER = [
     try {
       await navigator.share({ files: [pendingBackup.file] });
       markBackedUp(pendingBackup.count);
-      $('backupNote').textContent = 'Backup saved: ' + pendingBackup.count + (pendingBackup.count === 1 ? ' work' : ' works') + ' with their photos.';
+      $('backupNote').textContent = 'Backup saved: ' + backupCounts(pendingBackup.works, pendingBackup.drafts) + ', with their photos.';
       pendingBackup = null; $('saveBackupBtn').hidden = true;
     } catch (e) { $('backupNote').textContent = e && e.name === 'AbortError' ? 'Cancelled. Nothing was saved.' : 'Saving did not work. Try again.'; }
   });
