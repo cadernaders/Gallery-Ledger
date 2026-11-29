@@ -1458,13 +1458,13 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .pf-row:last-child { border-bottom: 0; }
 .pf-row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf-row em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pf-tri { display: grid; grid-template-columns: repeat(2, 92px); justify-content: center; gap: 12px 14px; padding: 4px 0 0; }
-.pf-frame { position: relative; display: grid; place-items: center; width: 92px; height: 112px; padding: 6px; border: 1.5px solid var(--muted); border-radius: 3px; background: transparent; cursor: pointer; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-.pf-frame::after { content: ''; position: absolute; inset: 3px; border: 1px solid var(--line); border-radius: 1px; pointer-events: none; }
-.pf-frame.f1 { grid-column: 1 / -1; justify-self: center; }
-.pf-frame img { position: absolute; inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); object-fit: contain; }
-.pf-frame.full { border-color: var(--ink); }
-.pf-plus { font-size: 28px; font-weight: 300; line-height: 1; color: var(--muted); }
+.pf-tri { display: grid; grid-template-columns: repeat(2, 132px); justify-content: center; align-items: center; justify-items: center; gap: 12px 12px; padding: 4px 0 0; }
+.pf-frame { position: relative; display: block; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+.pf-frame.f1 { grid-column: 1 / -1; }
+.pf-frame.full { color: var(--ink); }
+.pf-frame svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.pf-frame img { position: absolute; left: 13px; top: 13px; display: block; box-shadow: 0 0 0 1px var(--line); background: var(--line); }
+.pf-plus { position: absolute; left: 13px; top: 13px; display: grid; place-items: center; font-size: 28px; font-weight: 300; line-height: 1; color: var(--muted); box-shadow: 0 0 0 1px var(--line); }
 .pf-frame:active { opacity: .7; }
 .pf-portrait { margin: 0 auto; max-width: 30ch; text-align: center; font-family: var(--font-display); font-style: italic; font-size: 17px; line-height: 1.4; color: var(--muted); text-wrap: balance; }
 .pf-pick { display: grid; gap: 0; align-content: start; }
@@ -1706,7 +1706,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 14:40</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 15:10</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button></div>
   </div>
@@ -6697,6 +6697,55 @@ var WORLD_WATER = [
   function closeMore() {
     $('moreOverlay').hidden = true;
   }
+  // Each of the three frames has its own line-drawn ornament, and the frame is sized to fit its painting exactly.
+  var FRAME_M = 13;
+  function frameSvg(n, w, h) {
+    var d = '', extra = '', m = FRAME_M;
+    function r(x) { return Math.round(x * 10) / 10; }
+    if (n === 1) { // scalloped edge, like the Add button
+      var rad = 5, x0 = rad, y0 = rad, x1 = w - rad, y1 = h - rad;
+      function run(len) { var c = Math.max(1, Math.round(len / (rad * 2))); return [c, len / c]; }
+      var a = run(x1 - x0), b = run(y1 - y0), k;
+      d = 'M' + r(x0) + ' ' + r(y0);
+      for (k = 1; k <= a[0]; k++) d += 'A' + r(a[1] / 2) + ' ' + r(a[1] / 2) + ' 0 0 1 ' + r(x0 + a[1] * k) + ' ' + r(y0);
+      for (k = 1; k <= b[0]; k++) d += 'A' + r(b[1] / 2) + ' ' + r(b[1] / 2) + ' 0 0 1 ' + r(x1) + ' ' + r(y0 + b[1] * k);
+      for (k = 1; k <= a[0]; k++) d += 'A' + r(a[1] / 2) + ' ' + r(a[1] / 2) + ' 0 0 1 ' + r(x1 - a[1] * k) + ' ' + r(y1);
+      for (k = 1; k <= b[0]; k++) d += 'A' + r(b[1] / 2) + ' ' + r(b[1] / 2) + ' 0 0 1 ' + r(x0) + ' ' + r(y1 - b[1] * k);
+      d += 'Z';
+      extra = '<rect x="9.5" y="9.5" width="' + r(w - 19) + '" height="' + r(h - 19) + '"/>';
+    } else if (n === 2) { // beaded border between two plain lines
+      d = 'M1.5 1.5H' + r(w - 1.5) + 'V' + r(h - 1.5) + 'H1.5Z';
+      extra = '<rect x="9.5" y="9.5" width="' + r(w - 19) + '" height="' + r(h - 19) + '"/>';
+      var dots = '';
+      function row(len, at, horiz) {
+        var c = Math.max(2, Math.round(len / 7)), st = len / c;
+        for (var q = 0; q <= c; q++) { var t = 5.5 + st * q; dots += horiz ? '<circle cx="' + r(t) + '" cy="' + r(at) + '" r="1.15"/>' : '<circle cx="' + r(at) + '" cy="' + r(t) + '" r="1.15"/>'; }
+      }
+      row(w - 11, 5.5, true); row(w - 11, h - 5.5, true); row(h - 11, 5.5, false); row(h - 11, w - 5.5, false);
+      extra += '<g fill="currentColor" stroke="none">' + dots + '</g>';
+    } else { // cut corners with small diamonds
+      var q1 = 6, q2 = 3.5;
+      function notch(o, q, W, H) { return 'M' + r(o + q) + ' ' + o + 'H' + r(W - o - q) + 'A' + q + ' ' + q + ' 0 0 0 ' + r(W - o) + ' ' + r(o + q) + 'V' + r(H - o - q) + 'A' + q + ' ' + q + ' 0 0 0 ' + r(W - o - q) + ' ' + r(H - o) + 'H' + r(o + q) + 'A' + q + ' ' + q + ' 0 0 0 ' + r(o) + ' ' + r(H - o - q) + 'V' + r(o + q) + 'A' + q + ' ' + q + ' 0 0 0 ' + r(o + q) + ' ' + o + 'Z'; }
+      d = notch(1.5, q1, w, h);
+      extra = '<path d="' + notch(8.5, q2, w, h) + '"/>';
+      function dia(x, y) { return '<path d="M' + r(x) + ' ' + r(y - 2.2) + 'l2.2 2.2-2.2 2.2-2.2-2.2z" fill="currentColor" stroke="none"/>'; }
+      extra += dia(w / 2, 5) + dia(w / 2, h - 5) + dia(5, h / 2) + dia(w - 5, h / 2);
+    }
+    return '<svg viewBox="0 0 ' + r(w) + ' ' + r(h) + '" width="' + r(w) + '" height="' + r(h) + '" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' + d + '"/>' + extra + '</svg>';
+  }
+  function layoutFrame(btn, n, nw, nh) {
+    var maxW = n === 1 ? 112 : 92, maxH = n === 1 ? 132 : 112, iw, ih;
+    if (!nw || !nh) { iw = Math.round(maxH * 0.72); ih = maxH; if (!btn.classList.contains('full')) { iw = Math.round(maxW * 0.8); ih = Math.round(maxH * 0.84); } }
+    else { var sc = Math.min(maxW / nw, maxH / nh); iw = Math.round(nw * sc); ih = Math.round(nh * sc); }
+    var w = iw + FRAME_M * 2, h = ih + FRAME_M * 2;
+    btn.style.width = w + 'px'; btn.style.height = h + 'px';
+    var old = btn.querySelector('svg'); if (old) old.remove();
+    var t = document.createElement('template'); t.innerHTML = frameSvg(n, w, h);
+    btn.insertBefore(t.content.firstChild, btn.firstChild);
+    var img = btn.querySelector('img');
+    if (img) { img.style.width = iw + 'px'; img.style.height = ih + 'px'; }
+    var plus = btn.querySelector('.pf-plus'); if (plus) { plus.style.width = iw + 'px'; plus.style.height = ih + 'px'; }
+  }
   // A short sentence about your taste, built from your own works (no AI): most common movement, century, city and artist.
   function portraitLine() {
     function best(keyOf) {
@@ -6758,10 +6807,17 @@ var WORLD_WATER = [
     var tri = el('div', { class: 'pf-tri' });
     [1, 2, 3].forEach(function (n) {
       var hit = items.filter(function (i) { return i.frame === n && photoList(i).length; })[0];
-      tri.append(el('button', { type: 'button', class: 'pf-frame f' + n + (hit ? ' full' : ''),
+      var btn = el('button', { type: 'button', class: 'pf-frame f' + n + (hit ? ' full' : ''),
         'aria-label': hit ? 'Frame ' + n + ': ' + (hit.title || 'Untitled') + '. Change' : 'Empty frame ' + n + '. Choose a work',
-        onclick: function () { openPick(n); } },
-        hit ? el('img', { src: thumbUrl(photoList(hit)[0]), alt: '' }) : el('span', { class: 'pf-plus', 'aria-hidden': 'true' }, '+')));
+        onclick: function () { openPick(n); } });
+      if (hit) {
+        var im = el('img', { src: thumbUrl(photoList(hit)[0]), alt: '' });
+        btn.append(im);
+        layoutFrame(btn, n, 0, 0);
+        var fit = function () { if (im.naturalWidth) layoutFrame(btn, n, im.naturalWidth, im.naturalHeight); };
+        if (im.complete) fit(); else im.addEventListener('load', fit);
+      } else { btn.append(el('span', { class: 'pf-plus', 'aria-hidden': 'true' }, '+')); layoutFrame(btn, n, 0, 0); }
+      tri.append(btn);
     });
     box.insertBefore(tri, box.firstChild);
     var line = portraitLine();
