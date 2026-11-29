@@ -1860,7 +1860,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 08:40</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 08:55</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -2580,6 +2580,7 @@ var WORLD_WATER = [
     scrollToTopFast(); // to the top the moment Search opens, before the keyboard: typing then never has to scroll the page under it
   }
   $('searchBtn').addEventListener('click', function () { openSearch(); });
+  $('q').addEventListener('focus', function () { scrollToTopFast(); }); // tapping the field itself also takes the results to the top
   // The x at the end of the field: the first tap clears what you typed; with nothing typed it closes the search and clears the filters.
   $('searchClose').addEventListener('pointerdown', function (e) { e.preventDefault(); });
   $('searchClose').addEventListener('click', function () {
