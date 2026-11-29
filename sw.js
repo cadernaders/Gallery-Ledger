@@ -1,6 +1,6 @@
 /* Gallery Ledger service worker: serves photos from on-device storage, and keeps the app available offline. */
 /* Change CACHE_VERSION whenever the shell files change, so phones drop the old copies. */
-var CACHE_VERSION = 3;
+var CACHE_VERSION = 4;
 var APP_CACHE = 'gl-app-v' + CACHE_VERSION;
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
 var NETWORK_WAIT_MS = 2500; /* on a weak signal, wait this long for the network before using the saved copy */
@@ -85,6 +85,9 @@ function appResponse(e, req) {
 self.addEventListener('fetch', function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  /* The ten example photos are fetched once, when the examples are first added, and then live in the phone's photo storage.
+     Leave them to the browser: they are not part of the app shell, so they are never saved in (or downloaded for) the app cache. */
+  if (url.pathname.indexOf('/data/examples/') >= 0) return;
   var i = url.pathname.indexOf('/_blob/');
   if (i >= 0) {
     var id = decodeURIComponent(url.pathname.slice(i + 7));
