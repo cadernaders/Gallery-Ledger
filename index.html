@@ -1536,7 +1536,8 @@ body.is-empty .nv-row { display: none; }
 .tabbar { --nb-drop: 3px; padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px); } /* phones without a home indicator still get a little room under the field */ /* how far the icons sit below the middle of the bar; the closed search magnifier uses it too */
 .tabbar .nb-main, .tabbar .nb-pages > .tab { padding: calc(11px + var(--nb-drop)) 0 calc(11px - var(--nb-drop)); }
 body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: none; } /* Profile stays: it holds the backup and the settings */
-.tabbar.kb-up { padding-bottom: 0; --nb-drop: 0px; } /* with the keyboard up the bar sits right on it: no drop, so the field keeps its gap */
+.tabbar.kb-up .searchwrap.nb-sw { box-shadow: 0 6px 18px rgba(40, 30, 20, .14); } /* the field floats over the page above the keyboard, so it gets a soft lift */
+.tabbar.kb-up .searchwrap.nb-sw:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 6px 18px rgba(40, 30, 20, .14); }
 /* No iPhone tap flash around the bar (the bar handles taps for all its buttons, so iOS highlights all of it); each icon dims softly while pressed instead. */
 .tabbar, .tabbar * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .tabbar .tab svg { transition: scale .16s cubic-bezier(.2, .8, .3, 1); }
@@ -1847,7 +1848,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 21:00</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 21:30</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -2581,19 +2582,28 @@ var WORLD_WATER = [
   // When the iPhone keyboard is up for the search field, lift the bar so the field stays above it.
   // Only while you are typing in the field: scrolling and bouncing also nudge the visible area, and must never move the bar.
   if (window.visualViewport) {
+    // Only the search field rides up with the keyboard; the white bar stays where it is, and the page behind is left alone.
+    var kbTy = 0, kbUp = false, kbTimer = null;
     var liftBar = function () {
-      var v = window.visualViewport, bar = $('tabbar');
+      var v = window.visualViewport, bar = $('tabbar'), box = document.querySelector('.nb-search'), fld = document.querySelector('.searchwrap.nb-sw');
       var off = Math.max(0, Math.round(window.innerHeight - v.height - v.offsetTop));
-      var typing = document.activeElement === $('q');
-      var up = typing && off > 120;
-      // The bar rises and drops on the keyboard's own clock (a short ease), but follows the keyboard exactly, with no easing, at any other moment.
-      if (up !== liftBar.up) {
-        liftBar.up = up; bar.style.transition = 'transform .25s ease';
-        clearTimeout(liftBar.t); liftBar.t = setTimeout(function () { bar.style.transition = ''; }, 320);
+      var up = document.activeElement === $('q') && off > 120;
+      var ty = 0;
+      if (up) { var base = fld.getBoundingClientRect().bottom - kbTy; ty = Math.round((v.offsetTop + v.height) - 6 - base); }
+      if (up !== kbUp) {
+        kbUp = up; box.style.transition = 'visibility 0s, transform .32s cubic-bezier(.2, .8, .2, 1)';
+        clearTimeout(kbTimer); kbTimer = setTimeout(function () { box.style.transition = ''; }, 360);
       }
-      if (up) { bar.style.transform = 'translateY(-' + off + 'px)'; bar.classList.add('kb-up'); }
-      else { bar.style.transform = ''; bar.classList.remove('kb-up'); }
+      kbTy = ty; box.style.transform = ty ? 'translateY(' + ty + 'px)' : '';
+      bar.classList.toggle('kb-up', up);
     };
+    // The iPhone scrolls the page to reveal the field when the keyboard opens; put the page back where it was.
+    var keepY = 0, keepUntil = 0, touching = false;
+    $('q').addEventListener('focus', function () { keepY = window.scrollY; keepUntil = Date.now() + 900; });
+    window.addEventListener('scroll', function () { if (Date.now() < keepUntil && !touching && document.activeElement === $('q') && window.scrollY !== keepY) window.scrollTo(0, keepY); }, { passive: true });
+    document.addEventListener('touchstart', function () { touching = true; keepUntil = 0; }, { passive: true });
+    document.addEventListener('touchend', function () { touching = false; }, { passive: true });
+    document.addEventListener('touchcancel', function () { touching = false; }, { passive: true });
     // Dragging the page with the keyboard up puts the keyboard away (as iPhone apps do), so the keyboard and the search bar always move together and never drift apart.
     var dragY = null;
     document.addEventListener('touchstart', function (e) { dragY = (e.touches.length === 1 && !e.target.closest('#tabbar')) ? e.touches[0].clientY : null; }, { passive: true });
