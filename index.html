@@ -1706,7 +1706,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 16:40</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 17:05</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button></div>
   </div>
@@ -6704,8 +6704,8 @@ var WORLD_WATER = [
     var d = '', extra = '';
     function r(x) { return Math.round(x * 10) / 10; }
     if (n === 1) { // the owner's hand-drawn frame: waving edges, a knob in the middle of each side, an egg in each corner, a bold inner rectangle
-      var b = 4.8, A = 3.2, cr = 10, st = 1.4;
-      var kOf = function (L) { return Math.max(2, 2 * Math.round(L / 100)); };
+      var b = 4.6, A = 2.6, cr = 10, st = 1.4;
+      var kOf = function (L) { return Math.max(2, 2 * Math.round(L / 85)); };
       var Lt = w - 2 * cr, Ls = h - 2 * cr, kt = kOf(Lt), ks = kOf(Ls);
       var dd = function (t, L, k) { return b - A * Math.cos(2 * Math.PI * k * t / L); };
       var o = '', t, pt;
@@ -6724,12 +6724,11 @@ var WORLD_WATER = [
       o += 'Q' + r(b - A) + ' ' + r(b - A) + ' ' + r(cr) + ' ' + r(dd(0, Lt, kt)) + 'Z';
       d = o;
       var cr1 = b - A;
-      extra = '<g stroke-width="1.8">'
-        + '<rect x="13.5" y="13.5" width="' + r(w - 27) + '" height="' + r(h - 27) + '" stroke-linejoin="miter"/>'
-        + '<g fill="currentColor" stroke="none"><circle cx="' + r(w / 2) + '" cy="' + r(cr1) + '" r="2.3"/><circle cx="' + r(w / 2) + '" cy="' + r(h - cr1) + '" r="2.3"/><circle cx="' + r(cr1) + '" cy="' + r(h / 2) + '" r="2.3"/><circle cx="' + r(w - cr1) + '" cy="' + r(h / 2) + '" r="2.3"/></g>';
-      [[8.5, 8.5, -45], [w - 8.5, 8.5, 45], [w - 8.5, h - 8.5, -45], [8.5, h - 8.5, 45]].forEach(function (e) { extra += '<ellipse cx="' + r(e[0]) + '" cy="' + r(e[1]) + '" rx="3" ry="4.8" transform="rotate(' + e[2] + ' ' + r(e[0]) + ' ' + r(e[1]) + ')"/>'; });
-      extra += '</g><rect x="16" y="16" width="' + r(w - 32) + '" height="' + r(h - 32) + '" style="stroke:var(--line)" stroke-width="1.1"/>';
-      d = d; // the outline itself is drawn heavier below
+      extra = '<rect x="13.5" y="13.5" width="' + r(w - 27) + '" height="' + r(h - 27) + '" stroke-linejoin="miter"/>';
+      // small circles between the edge and the painting, level with the corner eggs
+      [[w / 2, 8.5], [w / 2, h - 8.5], [8.5, h / 2], [w - 8.5, h / 2]].forEach(function (c) { extra += '<circle cx="' + r(c[0]) + '" cy="' + r(c[1]) + '" r="2.6"/>'; });
+      [[8.5, 8.5, -45], [w - 8.5, 8.5, 45], [w - 8.5, h - 8.5, -45], [8.5, h - 8.5, 45]].forEach(function (e) { extra += '<ellipse cx="' + r(e[0]) + '" cy="' + r(e[1]) + '" rx="2.6" ry="4.2" transform="rotate(' + e[2] + ' ' + r(e[0]) + ' ' + r(e[1]) + ')"/>'; });
+      extra += '<rect x="16" y="16" width="' + r(w - 32) + '" height="' + r(h - 32) + '" style="stroke:var(--line)"/>';
     } else if (n === 2) { // beaded border between two plain lines
       d = 'M1.5 1.5H' + r(w - 1.5) + 'V' + r(h - 1.5) + 'H1.5Z';
       extra = '<rect x="9.5" y="9.5" width="' + r(w - 19) + '" height="' + r(h - 19) + '"/>';
@@ -6749,7 +6748,7 @@ var WORLD_WATER = [
       extra += dia(w / 2, 5) + dia(w / 2, h - 5) + dia(5, h / 2) + dia(w - 5, h / 2);
     }
     var W = FRAME_WIRE, wire = '';
-    return '<svg viewBox="0 0 ' + r(w) + ' ' + r(h + W) + '" width="' + r(w) + '" height="' + r(h + W) + '" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + wire + '<g transform="translate(0 ' + W + ')"><path d="' + d + '"' + (n === 1 ? ' stroke-width="1.8"' : '') + '/>' + extra + '</g></svg>';
+    return '<svg viewBox="0 0 ' + r(w) + ' ' + r(h + W) + '" width="' + r(w) + '" height="' + r(h + W) + '" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + wire + '<g transform="translate(0 ' + W + ')"><path d="' + d + '"/>' + extra + '</g></svg>';
   }
   function layoutFrame(btn, n, nw, nh) {
     var M = frameMargin(n), maxW = n === 1 ? 112 : 92, maxH = n === 1 ? 132 : 112, iw, ih;
