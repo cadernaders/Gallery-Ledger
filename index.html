@@ -892,11 +892,12 @@ body.is-empty .actions { display: none; }
 .tl-eh::after { transition: transform .18s ease, top .18s ease; }
 /* Like the marks on a ruler: a longer tick across the line for a century, a shorter one for a decade. Works keep their round dots. */
 .tl-eh::after { content: ""; position: absolute; left: calc(var(--tlh, 0px) - 8px); top: 22px; width: 18px; height: 2px; border-radius: 1px; background: var(--muted); }
-.tl-dec { position: relative; padding: 10px 0 32px calc(var(--tlh, 0px) + 15px) !important; font-size: 12px; }
+.tl-dec { position: relative; padding: 10px 0 18px calc(var(--tlh, 0px) + 15px) !important; font-size: 14px; font-weight: 600; letter-spacing: .02em; text-transform: none; font-variant-numeric: lining-nums tabular-nums; }
+.tl-dec .ds { font-size: .78em; margin-left: 1px; }
 .tl-dec::before { content: ""; position: absolute; left: calc(var(--tlh, 0px) - 6px); top: 18px; width: 14px; height: 2px; border-radius: 1px; background: var(--muted); }
 .tl-era + .tl-era { margin-top: 8px !important; }
 .tl-gap { position: relative; }
-.tl-gap { padding-left: calc(var(--tlh, 0px) + 16px); }
+.tl-gap { padding-left: calc(var(--tlh, 0px) + 15px); }
 .tl-gap::after { display: none; }
 .tl-gap::before { content: ""; position: absolute; left: var(--tlh, -9999px); top: -2px; bottom: -2px; width: 2px; background: repeating-linear-gradient(to bottom, var(--line) 0 3px, var(--bg) 3px 8px); }
 .mv-key { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 12; max-height: 34vh; overflow-y: auto; background: var(--surface); box-shadow: 0 6px 18px rgba(40, 30, 20, .12); }
@@ -1846,7 +1847,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 19:10</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 19:50</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -3512,7 +3513,7 @@ var WORLD_WATER = [
       var yy = yearNum(it.year);
       var c = yy < 0 ? -Math.ceil(-yy / 100) : Math.ceil(yy / 100);
       var last = eras[eras.length - 1];
-      if (!last || last.c !== c) { last = { c: c, label: c < 0 ? ordinal(-c) + ' century BC' : ordinal(c) + ' century', items: [] }; eras.push(last); }
+      if (!last || last.c !== c) { last = { c: c, label: c < 0 ? ordinal(-c) + ' Century BC' : ordinal(c) + ' Century', items: [] }; eras.push(last); }
       last.items.push(it);
     });
     if (undated.length) eras.push({ c: 0, label: 'Undated', items: undated });
@@ -3540,7 +3541,7 @@ var WORLD_WATER = [
           var prev = eras[ei - 1];
           if (prev && prev.c > 0 && e.c > prev.c + 1) {
             var a = prev.c + 1, z = e.c - 1;
-            wrap.append(el('div', { class: 'tl-gap', text: (a === z ? ordinal(a) + ' century' : ordinal(a) + '\u2013' + ordinal(z) + ' century') + ' \u00b7 no works' }));
+            wrap.append(el('div', { class: 'tl-gap', text: (a === z ? ordinal(a) + ' Century' : ordinal(a) + '\u2013' + ordinal(z) + ' Century') + ' \u00b7 no works' }));
           }
           wrap.append(el('section', { class: 'tl-era' }, eraHead(e), eraLists[ei]));
         }
@@ -3549,7 +3550,7 @@ var WORLD_WATER = [
           var yy = yearNum(it.year);
           if (e.items.length >= 8 && e.c !== 0 && yy != null) {
             var dec = Math.floor(yy / 10) * 10;
-            if (e.lastDec !== dec) { e.lastDec = dec; eraLists[ei].append(el('li', { class: 'tl-dec', text: dec + 's' })); }
+            if (e.lastDec !== dec) { e.lastDec = dec; eraLists[ei].append(el('li', { class: 'tl-dec' }, String(dec), el('span', { class: 'ds', text: 's' }))); }
           }
           eraLists[ei].append(timelineItem(it));
         });
@@ -3760,7 +3761,7 @@ var WORLD_WATER = [
         var yy = yearNum(it.year);
         if (yy == null) return 'Undated';
         var c = yy < 0 ? -Math.ceil(-yy / 100) : Math.ceil(yy / 100);
-        return c < 0 ? ordinal(-c) + ' century BC' : ordinal(c) + ' century';
+        return c < 0 ? ordinal(-c) + ' Century BC' : ordinal(c) + ' Century';
       }
     };
     return out;
