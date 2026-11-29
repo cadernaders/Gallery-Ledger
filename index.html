@@ -850,7 +850,7 @@ button.stat[aria-pressed="true"] .l { color: var(--accent); font-weight: 600; }
 .actions .btn svg { width: 20px; height: 20px; flex: none; }
 body.is-empty .actions { display: none; }
 .top { align-items: center; margin-bottom: 0; }
-.tabbar { background: var(--surface); border-top: 0; box-shadow: 0 -6px 20px rgba(40, 30, 20, .09); }
+.tabbar { background: linear-gradient(to top, var(--bg) 0%, color-mix(in srgb, var(--bg) 90%, transparent) 45%, color-mix(in srgb, var(--bg) 0%, transparent) 100%); border-top: 0; box-shadow: none; } /* trial: no white bar and no hard edge, the icons float on a soft fade of the page colour so they stay readable over paintings */
 .tab[aria-pressed="true"] svg { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 10px; box-sizing: content-box; padding: 3px 12px; margin: -3px -12px; }
 
 
@@ -1850,7 +1850,7 @@ html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 00:25</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 01:10</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
