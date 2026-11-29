@@ -1850,7 +1850,7 @@ html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 22:40</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 23:10</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -2585,11 +2585,28 @@ var WORLD_WATER = [
   // Only while you are typing in the field: scrolling and bouncing also nudge the visible area, and must never move the bar.
   if (window.visualViewport) {
     // Only the search field rides up with the keyboard; the white bar stays where it is, and the page behind is left alone.
-    var kbUp = false, kbTimer = null;
+    var kbUp = false, kbTimer = null, restH = window.visualViewport.height, kbH = 0;
+    try { kbH = parseInt(localStorage.getItem('gallery-ledger-kbh'), 10) || 0; } catch (e) {}
+    // The moment the field is tapped, before the keyboard exists, lift it to where the keyboard will leave room for it. The iPhone then sees the field is already
+    // in view and has no reason to scroll the page. When the keyboard really arrives, the lift is replaced by the real one (or dropped, if the page shrinks instead).
+    var preLift = function () {
+      var v = window.visualViewport, box = document.querySelector('.nb-search'), fld = document.querySelector('.searchwrap.nb-sw');
+      if (kbUp || v.height < window.screen.height - 150) return;
+      var base = $('tabbar').querySelector('.tabs').getBoundingClientRect().top + fld.offsetTop + fld.offsetHeight;
+      var ty = Math.round(v.offsetTop + v.height - (kbH || 336) - 6 - base);
+      if (ty < 0 && ty > -window.innerHeight * 0.7) { box.style.transition = 'none'; box.style.transform = 'translateY(' + ty + 'px)'; }
+    };
+    $('q').addEventListener('focus', preLift);
+    $('q').addEventListener('touchstart', preLift, { passive: true });
     var liftBar = function () {
       var v = window.visualViewport, bar = $('tabbar'), box = document.querySelector('.nb-search'), fld = document.querySelector('.searchwrap.nb-sw');
       var off = Math.max(0, Math.round(window.innerHeight - v.height - v.offsetTop));
       var up = document.activeElement === $('q') && off > 120;
+      if (document.activeElement !== $('q') || v.height >= window.screen.height - 150) restH = Math.max(restH, v.height);
+      if (document.activeElement === $('q')) {
+        var kh = Math.max(off, Math.round(restH - v.height));
+        if (kh > 200 && kh !== kbH) { kbH = kh; try { localStorage.setItem('gallery-ledger-kbh', String(kh)); } catch (e) {} }
+      }
       var ty = 0;
       if (up) {
         // Where the field's bottom sits with no lift, worked out from layout (not from where it is drawn right now, which changes while it glides).
