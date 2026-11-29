@@ -1542,7 +1542,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 .tabbar:has(#q:focus) .searchwrap.nb-sw { box-shadow: 0 0 0 6px color-mix(in srgb, var(--surface) 93%, transparent), 0 4px 18px 6px rgba(40, 30, 20, .13); } /* the capsule while typing is part of the field itself (a 6px ring), so it moves with it and can never drift or flash */
 .tabbar.kb-up .tabs { clip-path: none; }
 .tabbar.kb-up .tabs > .nb-main, .tabbar.kb-up .tabs > .nb-pages { visibility: hidden; }
-html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing to scroll while the keyboard opens */
+html.typing, html.typing body, html.sfocus, html.sfocus body { overflow: hidden; } /* sfocus: set the instant a finger lands on the search field, before the keyboard, so the iPhone has no page scroll to move when it opens */ /* so the iPhone has nothing to scroll while the keyboard opens */
  /* the field floats over the page above the keyboard, so it gets a soft lift */
 .tabbar:has(#q:focus) .searchwrap.nb-sw:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 0 6px color-mix(in srgb, var(--surface) 93%, transparent), 0 4px 18px 6px rgba(40, 30, 20, .13); }
 /* No iPhone tap flash around the bar (the bar handles taps for all its buttons, so iOS highlights all of it); each icon dims softly while pressed instead. */
@@ -1856,7 +1856,7 @@ html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 07:50</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 08:10</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -2626,6 +2626,9 @@ var WORLD_WATER = [
     window.visualViewport.addEventListener('resize', liftBar);
     window.visualViewport.addEventListener('scroll', liftBar);
     $('q').addEventListener('blur', function () { setTimeout(liftBar, 0); });
+    // A finger on the field: page to the top and frozen right now, before the iPhone opens the keyboard and scrolls the page to 'reveal' the field.
+    $('q').addEventListener('touchstart', function () { window.scrollTo(0, 0); document.documentElement.classList.add('sfocus'); }, { passive: true });
+    $('q').addEventListener('blur', function () { document.documentElement.classList.remove('sfocus'); });
   }
   $('filtersBtn').addEventListener('click', function () { ui.fopen = !ui.fopen; renderFilters(); if (ui.fopen) window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('fMoreBtn').addEventListener('click', function () { var open = ui.fmore || ($('fMoreBtn').getAttribute('aria-expanded') === 'true'); ui.fmore = !open; render(); });
