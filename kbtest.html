@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keyboard strip test</title>
+<style>
+body { margin: 0; padding: 24px 16px 300px; font: 16px system-ui, sans-serif; background: #f1ede5; color: #2b2620; }
+h1 { font-size: 22px; margin: 0 0 6px; }
+p { margin: 0 0 18px; color: #6b6358; line-height: 1.4; }
+label { display: block; font-weight: 600; margin: 20px 0 6px; }
+.f { display: block; width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 14px; border: 1px solid #cfc7b8; border-radius: 22px; background: #fbf9f5; font: inherit; color: inherit; outline: none; }
+textarea.f { resize: none; height: 44px; }
+.ce:empty::before { content: attr(data-ph); color: #8b8274; }
+</style></head><body>
+<h1>Keyboard strip test</h1>
+<p>Tap each field in turn. For each one, look at the grey strip with the arrows and the tick above the keyboard, and tell me which fields do NOT show it. Then also check the field still types normally.</p>
+
+<label>A · normal field (what the app uses now)</label>
+<input class="f" type="search" placeholder="Type here" enterkeyhint="search">
+
+<label>B · plain text field</label>
+<input class="f" type="text" placeholder="Type here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+<label>C · multi-line box</label>
+<textarea class="f" placeholder="Type here" rows="1" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+
+<label>D · editable text (not a real field)</label>
+<div class="f ce" contenteditable="true" role="searchbox" inputmode="search" enterkeyhint="search" data-ph="Type here" spellcheck="false" autocorrect="off" autocapitalize="off"></div>
+
+<label>E · field inside a tiny embedded page</label>
+<iframe style="width:100%;height:60px;border:0" srcdoc="<style>body{margin:0}input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 14px;border:1px solid #cfc7b8;border-radius:22px;background:#fbf9f5;font:16px system-ui;outline:none}</style><input type='search' placeholder='Type here'>"></iframe>
+</body></html>
