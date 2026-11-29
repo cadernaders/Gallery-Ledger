@@ -1234,6 +1234,9 @@ body.is-empty #stats { display: none; }
 .museumsug { padding: 2px 16px 12px; }
 .dupnote { flex: 0 0 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 -2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
 .dupnote svg { flex: none; color: var(--accent); }
+.titlesug .pick { min-height: 44px; flex-wrap: wrap; row-gap: 0; padding: 6px 14px; border-style: dashed; background: transparent; }
+.titlesug .pick small { color: var(--muted); }
+.titlesug .pick b { color: var(--accent); font-weight: 600; }
 .yearest { margin: -4px 0 0; padding: 0 16px 12px 16px; font-size: 12.5px; color: var(--muted); }
 .yearsug .pick { flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 13px; border-radius: 12px; }
 .yearsug .pick small { font-size: 11.5px; opacity: .8; }
@@ -1746,7 +1749,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 21:58</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 22:15</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -1839,6 +1842,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       <label class="wp-row wp-title" for="f-title"><span class="k">Title</span>
         <textarea id="f-title" rows="1" placeholder="The Starry Night" enterkeyhint="done"></textarea>
       </label>
+      <div class="pickrow museumsug titlesug" id="titleSug" hidden></div>
       <label class="wp-row" for="f-artist"><span class="k">Artist</span>
         <input type="text" id="f-artist" placeholder="Vincent van Gogh" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words">
       </label>
@@ -6039,6 +6043,7 @@ var WORLD_WATER = [
     placeAuto = !!pl0 && pl0.city === norm($('f-city').value) && pl0.country === norm($('f-country').value);
     syncPlaceUI();
     resetDraft(it);
+    clearTitleSug();
     $('photoNote').textContent = '';
     $('autofillNote').textContent = '';
     $('autofillRow').dataset.lf = ''; // forces the hint text to be rewritten for this work
@@ -6538,6 +6543,31 @@ var WORLD_WATER = [
     return /^image\//.test(b.type) ? b : new Blob([b], { type: 'image/jpeg' });
   }
 
+  /* Wikidata title suggestion (audit item L2): when you already typed a genuinely different title, Autofill keeps yours
+     and offers Wikidata's wording as a tappable pill under the title. Only capitals, accents, apostrophes and spacing count as "the same". */
+  var titleSug = null;
+  function clearTitleSug() { titleSug = null; var b = $('titleSug'); if (b) { b.hidden = true; b.textContent = ''; } }
+  function showTitleSug(title, qid) {
+    titleSug = { title: title, qid: qid || '' };
+    var box = $('titleSug');
+    box.textContent = '';
+    var btn = el('button', { type: 'button', class: 'pick sug' });
+    btn.append(el('small', { text: 'Wikidata title: ' }), el('b', { text: title }), el('small', { text: ' \u2014 Tap to use' }));
+    btn.addEventListener('click', function () {
+      var s = titleSug; if (!s) return;
+      $('f-title').value = s.title;
+      if (s.qid) { draft.wikidataId = s.qid; draft.wikidataTitle = s.title; }
+      clearTitleSug();
+      fitTitle();
+      $('f-title').dispatchEvent(new Event('input', { bubbles: true }));
+      syncPlaceUI();
+      scheduleSave();
+    });
+    box.append(btn);
+    box.hidden = false;
+  }
+  $('f-title').addEventListener('input', function () { if (titleSug && normKey($('f-title').value) === normKey(titleSug.title)) clearTitleSug(); });
+
   $('autofillBtn').addEventListener('click', async function () {
     var note = $('autofillNote');
     if (!sampleFn) return;
@@ -6550,6 +6580,7 @@ var WORLD_WATER = [
     note.textContent = sampleFn.wiki ? 'Filling in the rest\u2026' : 'Looking closely\u2026';
     var opts = { cache: { gcTime: 3600000 } };
     var usedPhoto = false;
+    clearTitleSug();
     try {
       if (hasPhoto) {
         try {
@@ -6582,7 +6613,7 @@ var WORLD_WATER = [
         return;
       }
       var filled = 0;
-      if (/^Q\d+$/.test(norm(data.wikidataId))) { draft.wikidataId = norm(data.wikidataId); draft.wikidataTitle = norm($('f-title').value); }
+      var foundQid = /^Q\d+$/.test(norm(data.wikidataId)) ? norm(data.wikidataId) : '';
       var map = { artist: 'f-artist', year: 'f-year', medium: 'f-medium', museum: 'f-museum', city: 'f-city', country: 'f-country' };
       Object.keys(map).forEach(function (k) {
         var v = norm(data[k]).slice(0, 120);
@@ -6606,7 +6637,14 @@ var WORLD_WATER = [
       if (data.subject && SUBJECTS.indexOf(data.subject) >= 0 && !draftSubject) { draftSubject = data.subject; renderSubject(); filled++; }
       var newTitle = norm(data.title).slice(0, 160);
       var oldTitle = norm($('f-title').value);
-      if (newTitle && newTitle.toLowerCase() !== oldTitle.toLowerCase()) { $('f-title').value = newTitle; if (!oldTitle) filled++; } // a title you already typed being tidied up is not a new field
+      if (newTitle && normKey(newTitle) !== normKey(oldTitle)) {
+        if (!oldTitle) { $('f-title').value = newTitle; filled++; if (foundQid) { draft.wikidataId = foundQid; draft.wikidataTitle = newTitle; } }
+        else { showTitleSug(newTitle, foundQid); } // a title you typed is never overwritten; the pill offers Wikidata's wording
+      } else {
+        if (newTitle && newTitle !== oldTitle) $('f-title').value = newTitle; // only capitals, accents or apostrophes differ: tidy it as before
+        if (foundQid) { draft.wikidataId = foundQid; draft.wikidataTitle = norm($('f-title').value); }
+      }
+      fitTitle();
       note.textContent = filled ? 'Filled ' + filled + (filled === 1 ? ' field.' : ' fields.') + ' Check them over.' + (sampleFn.wiki ? ' Source: Wikidata.' : '') : 'Nothing new to fill in.';
       syncPlaceUI();
       if (filled) { scheduleSave(); }
