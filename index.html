@@ -112,7 +112,7 @@ body {
 }
 /* The page scrolls inside #scroller, not the document: with nothing for the iPhone to scroll, opening the keyboard cannot push the page (or the search field) around. */
 html, body { height: 100%; overflow: hidden; }
-#scroller { position: fixed; inset: 0; overflow-y: scroll; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: auto;
+#scroller { --scpad: 22px; position: fixed; inset: 0; overflow-y: scroll; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: auto;
   padding-block: 22px 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -657,7 +657,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* The key floats over the top of the timeline without taking any room, so turning it on or off never moves the works. */
 .mv-key li { transition: opacity .25s ease; }
 .mv-key.follow li:not(.vis):not(.on) { opacity: .55; }
-.mv-keywrap { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 12; height: 52px; }
+.mv-keywrap { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px - var(--scpad)); z-index: 12; height: 52px; }
 .tlhead > .mv-keywrap { margin-bottom: -52px !important; }
 .mv-keywrap > .mv-key { position: static !important; margin: 0 !important; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; height: 52px; box-sizing: border-box; padding: 0 14px; align-items: center; gap: 16px; max-height: none; scrollbar-width: none; }
 /* A soft fade on an edge tells you there is more to scroll to on that side. */
@@ -898,7 +898,7 @@ body.is-empty .actions { display: none; }
 .tl-gap { padding-left: calc(var(--tlh, 0px) + 15px); }
 .tl-gap::after { display: none; }
 .tl-gap::before { content: ""; position: absolute; left: var(--tlh, -9999px); top: -2px; bottom: -2px; width: 2px; background: repeating-linear-gradient(to bottom, var(--line) 0 3px, var(--bg) 3px 8px); }
-.mv-key { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 12; max-height: 34vh; overflow-y: auto; background: var(--surface); box-shadow: 0 6px 18px rgba(40, 30, 20, .12); }
+.mv-key { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px - var(--scpad)); z-index: 12; max-height: 34vh; overflow-y: auto; background: var(--surface); box-shadow: 0 6px 18px rgba(40, 30, 20, .12); }
 
 .mv-chev { width: 14px; height: 14px; border: 0; transform: none; display: grid; place-items: center; color: var(--muted); flex: none; }
 .mv-chev svg { display: block; transition: transform .2s ease; }
@@ -962,7 +962,7 @@ body.in-timeline .viewopts { margin-bottom: 10px; }
 .top { gap: 10px; }
 .top .btn.primary { padding: 0 13px; }
 /* Section headings and the jump strip for long sorted lists */
-.sechead { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; list-style: none; margin: 0; padding: 7px 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+.sechead { position: sticky; top: calc(env(safe-area-inset-top, 0px) - var(--scpad)); z-index: 3; list-style: none; margin: 0; padding: 7px 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--bg); box-shadow: 0 1px 0 var(--line); }
 .ledger > .sechead { margin: 0; padding-left: 0; border-radius: 8px 8px 0 0; background: var(--surface); }
 .scrub { position: fixed; right: max(0px, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 17; width: 36px; touch-action: none; user-select: none; -webkit-user-select: none; background: none; }
 .scrub, .scrub.idle { pointer-events: none; }
@@ -1043,9 +1043,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, #scroller::-webkit-scrollbar, 
 .viewopts > #colsBtn { margin-left: 0; }
 
 /* The search bar stays pinned under the top edge; the title and totals scroll away. */
-.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 8; margin: 6px 0 4px; padding: 8px 0; background: var(--bg); box-shadow: -40px 0 0 var(--bg), 40px 0 0 var(--bg); }
+.controls { position: sticky; top: calc(env(safe-area-inset-top, 0px) - var(--scpad)); z-index: 8; margin: 6px 0 4px; padding: 8px 0; background: var(--bg); box-shadow: -40px 0 0 var(--bg), 40px 0 0 var(--bg); }
 /* Section headings stay pinned at the very top; the search bar slides over them and away again, so nothing shifts. */
-.sechead { top: env(safe-area-inset-top, 0px); }
+.sechead { top: calc(env(safe-area-inset-top, 0px) - var(--scpad)); }
 /* Sort menu: the same width everywhere, so its arrow never moves between pages. */
 .viewopts select#sort { flex: 0 0 auto; width: 160px; max-width: none; }
 .viewopts select#sort, .viewopts .sortcap { display: none !important; }
@@ -1863,7 +1863,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 11:05</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 11:30</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
