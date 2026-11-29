@@ -1424,6 +1424,7 @@ body.plan-open .fabscrim { z-index: 24; }
 body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .viewpanel { left: auto; bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 72px); right: max(16px, env(safe-area-inset-right, 0px)); }
 .draftbar-count:empty { display: none; }
+.mv-keyrow { margin: 0 10px 4px; } /* lines Show key up with the movement chips below it */
 .drs-empty { margin: 8px 0 18px; color: var(--muted); font-size: 15px; line-height: 1.45; }
 .nb-prof.due::after { content: ''; position: absolute; top: 9px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-sizing: content-box; pointer-events: none; }
 .pf-body { display: grid; gap: 22px; padding-top: 6px; }
@@ -1824,7 +1825,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 09:45</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 10:20</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -2589,6 +2590,8 @@ var WORLD_WATER = [
     if (sec === 'museums') return parts([[cnt('museum'), 'museum', 'museums'], [cnt('country'), 'country', 'countries']]);
     return parts([[cnt('artist'), 'artist', 'artists'], [cnt('museum'), 'museum', 'museums']]);
   }
+  var VF_SLIDERS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
+  var VF_MOVES = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="6.5" r="1.7" fill="currentColor" stroke="none"/><path d="M10.5 6.5H20"/><circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><path d="M10.5 12H17"/><circle cx="5.5" cy="17.5" r="1.7" fill="currentColor" stroke="none"/><path d="M10.5 17.5H19"/></svg>';
   function renderControls() {
     document.querySelectorAll('[data-filter]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.filter === ui.filter));
@@ -2608,6 +2611,13 @@ var WORLD_WATER = [
     $('sort').hidden = noSort;
     $('sort').disabled = noSort;
     $('sortCap').hidden = noSort;
+    var vf = $('viewFab'), onTl = ui.view === 'timeline';
+    if (vf.dataset.kind !== (onTl ? 'mv' : 'view')) {
+      vf.dataset.kind = onTl ? 'mv' : 'view';
+      vf.innerHTML = onTl ? VF_MOVES : VF_SLIDERS;
+      vf.setAttribute('aria-label', onTl ? 'Movements' : 'View options');
+      vf.setAttribute('aria-haspopup', onTl ? 'dialog' : 'true');
+    }
     if (ui.view !== 'timeline') { ui.mvopen = false; $('tlSheet').hidden = true; }
     var so = $('sort').options[$('sort').selectedIndex];
     $('sortCapText').textContent = so ? so.textContent : '';
@@ -3615,6 +3625,14 @@ var WORLD_WATER = [
     var sheetBody = $('tlsBody'), keepTop = sheetBody.scrollTop;
     if (ui.mvopen) {
       sheetBody.replaceChildren();
+      var keyRow = el('button', { type: 'button', class: 'vp-row mv-keyrow', role: 'switch', 'aria-pressed': String(!!ui.mvkey), 'aria-checked': String(!!ui.mvkey) },
+        el('span', null, 'Show key', (ui.mvkey && !selNames.length) ? el('small', { class: 'vp-hint', text: 'none selected' }) : null), el('span', { class: 'vp-switch' }));
+      keyRow.addEventListener('click', function () {
+        ui.mvkey = !ui.mvkey;
+        try { localStorage.setItem('gallery-ledger-mvkey', ui.mvkey ? '1' : '0'); } catch (e) { /* remembering is optional */ }
+        render();
+      });
+      sheetBody.append(keyRow);
       if (panelEl) { card.append(panelEl); sheetBody.append(card); }
       if (editRec) sheetBody.append(movementAddForm(editRec));
       else if (ui.mvadd) sheetBody.append(movementAddForm(null));
@@ -5251,24 +5269,6 @@ var WORLD_WATER = [
       dr.addEventListener('click', function () { $('detailsBtn').click(); after(); });
       kids.push(dr);
     }
-    if (v === 'timeline') {
-      var nSel = Object.keys(ui.msel || {}).filter(function (k) { return ui.msel[k]; }).length;
-      var mr = el('button', { type: 'button', class: 'vp-row vp-link' }, el('span', { text: 'Movements' }), el('em', { text: (nSel ? nSel + ' shown' : 'None') + '  \u203a' }));
-      mr.addEventListener('click', function () {
-        var keepY = window.pageYOffset;
-        ui.mvopen = true; render();
-        window.scrollTo({ top: keepY, left: 0, behavior: 'instant' });
-      });
-      var kr = el('button', { type: 'button', class: 'vp-row', role: 'switch', 'aria-pressed': String(!!ui.mvkey), 'aria-checked': String(!!ui.mvkey) }, el('span', null, 'Show key', (ui.mvkey && !nSel) ? el('small', { class: 'vp-hint', text: 'none selected' }) : null), el('span', { class: 'vp-switch' }));
-      kr.addEventListener('click', function () {
-        ui.mvkey = !ui.mvkey;
-        try { localStorage.setItem('gallery-ledger-mvkey', ui.mvkey ? '1' : '0'); } catch (e) { /* remembering is optional */ }
-        var y0 = window.scrollY;
-        render(); after();
-        window.scrollTo({ top: y0, behavior: 'auto' });
-      });
-      kids.push(mr, kr);
-    }
     if (v !== 'timeline' && v !== 'map') {
       var kind = v === 'artists' ? 'artists' : v === 'museums' ? 'museums' : 'works';
       var curSort = kind === 'artists' ? ui.asort : kind === 'museums' ? ui.msort : ui.sort;
@@ -5310,6 +5310,7 @@ var WORLD_WATER = [
   $('tlSheet').addEventListener('mousedown', function (e) { if (e.target === $('tlSheet')) closeTlSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('tlSheet').hidden) { e.stopPropagation(); closeTlSheet(); } }, true);
   $('viewFab').addEventListener('click', function () {
+    if (ui.view === 'timeline') { var keepY = window.pageYOffset; closePops(true); ui.mvopen = true; render(); window.scrollTo({ top: keepY, left: 0, behavior: 'instant' }); return; } /* on the Timeline this button opens the Movements sheet */
     buildViewPanel();
     if (popOpen('viewPanel', 'viewFab')) $('viewPanel').style.top = Math.round($('viewFab').getBoundingClientRect().bottom + 8) + 'px'; /* opens just under the button, wherever the page is scrolled to */
   });
