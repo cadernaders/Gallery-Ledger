@@ -1517,9 +1517,11 @@ body.is-empty .nb-view, body.is-empty .nb-prof, body.is-empty .nb-find { display
 .tabbar.kb-up { padding-bottom: 0; --nb-drop: 0px; } /* with the keyboard up the bar sits right on it: no drop, so the field keeps its gap */
 /* No iPhone tap flash around the bar (the bar handles taps for all its buttons, so iOS highlights all of it); each icon dims softly while pressed instead. */
 .tabbar, .tabbar * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.tabbar .tab svg { transition: opacity .12s ease; }
-.tabbar .tab:active svg { opacity: .55; }
-.tabbar .nb-nav:active svg, .tabbar .nb-find:active svg, .nb-pages > .tab:active svg { opacity: 1; }
+.tabbar .tab svg { transition: transform .16s cubic-bezier(.2, .8, .3, 1); }
+/* Press feel: the icon shrinks a little under the finger and eases back. There is no dimming or tint (those flashed when Pages and Search swap to their animated copies). The copies start at the same pressed size, so the swap is continuous. */
+.tabbar .tab:active svg { transform: scale(.88); transition-duration: .06s; }
+.nb-pages-open .nb-pages > .tab[aria-pressed="true"] svg, .nb-search-open .nb-sw svg { animation: nbpop .24s cubic-bezier(.2, .8, .3, 1); }
+@keyframes nbpop { from { transform: scale(.88); } to { transform: scale(1); } }
 .nb-sw input.search { -webkit-user-select: text; user-select: text; }
 @media (prefers-reduced-motion: reduce) { .nb-pages, .nb-pages > .tab, .nb-main, .nb-find, .nb-sw, .nb-sw svg, .nb-sw input.search, .nb-sw .filterbtn, .nb-sw .clearbtn { transition: none !important; animation: none !important; } }
 </style>
@@ -1649,7 +1651,7 @@ body.is-empty .nb-view, body.is-empty .nb-prof, body.is-empty .nb-find { display
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 08:00</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 08:20</p>
       </div>
 </div>
 
