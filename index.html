@@ -1856,7 +1856,7 @@ html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 06:50</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 07:10</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -2591,7 +2591,7 @@ var WORLD_WATER = [
   // Only while you are typing in the field: scrolling and bouncing also nudge the visible area, and must never move the bar.
   if (window.visualViewport) {
     // Only the search field rides up with the keyboard; the white bar stays where it is, and the page behind is left alone.
-    var kbUp = false, kbTimer = null, lastTy = 0;
+    var kbUp = false, kbTimer = null, lastTy = 0, kbStart = 0;
     var liftBar = function () {
       var v = window.visualViewport, bar = $('tabbar'), box = document.querySelector('.nb-search'), fld = document.querySelector('.searchwrap.nb-sw');
       var off = Math.max(0, Math.round(window.innerHeight - v.height - v.offsetTop));
@@ -2603,11 +2603,13 @@ var WORLD_WATER = [
         // Where the field's bottom sits with no lift, worked out from layout (not from where it is drawn right now, which changes while it glides).
         var base = bar.querySelector('.tabs').getBoundingClientRect().top + fld.offsetTop + fld.offsetHeight;
         ty = Math.round((v.offsetTop + v.height) - 6 - base);
+        // The keyboard takes under a second to come up; after that the lift is fixed until the field loses focus. Letting it follow the iPhone's reports dipped the field about 20px when the first letter changed the results.
+        if (kbUp && Date.now() - kbStart > 900) ty = lastTy;
         if (ty > -40 || ty < -window.innerHeight * 0.7) ty = kbUp ? lastTy : 0;
         lastTy = ty;
       } else lastTy = 0;
       if (up !== kbUp) {
-        kbUp = up; box.style.transition = 'visibility 0s, transform .32s cubic-bezier(.2, .8, .2, 1)';
+        kbUp = up; if (up) kbStart = Date.now(); box.style.transition = 'visibility 0s, transform .32s cubic-bezier(.2, .8, .2, 1)';
         clearTimeout(kbTimer); kbTimer = setTimeout(function () { box.style.transition = ''; }, 360);
       }
       box.style.transform = ty ? 'translateY(' + ty + 'px)' : '';
