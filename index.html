@@ -560,7 +560,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @keyframes ts-press { 0%, 8% { transform: none; } 12% { transform: scale(.86); } 18%, 100% { transform: none; } }
 @keyframes ts-fly { 0%, 10% { opacity: 0; transform: scale(.7); } 16% { opacity: 1; transform: scale(1); } 34% { opacity: 1; transform: scale(1); } 62% { opacity: .9; transform: translate(-134px, 16px) scale(.45); } 68%, 100% { opacity: 0; transform: translate(-134px, 16px) scale(.3); } }
 @keyframes ts-badge { 0%, 60% { transform: scale(1); } 68% { transform: scale(1.4); } 78%, 100% { transform: scale(1); } }
-.ts-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; border-top: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; }
+.ts-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; border-top: 1px solid var(--line); background: var(--surface); display: grid; grid-auto-flow: column; justify-content: center; align-items: center; column-gap: 26px; }
+.ts-dr { position: relative; width: 34px; height: 34px; display: grid; place-items: center; color: var(--muted); }
 .ts-plus { position: relative; width: 60px; height: 46px; display: grid; place-items: center; color: var(--accent); animation: ts-press 8s ease-in-out infinite both; }
 .ts-fab { position: absolute; left: 14px; bottom: 68px; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(30, 20, 15, .12); display: grid; place-items: center; color: var(--ink); }
 .ts-badge { position: absolute; top: -6px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: #fff; font: 600 11px/18px var(--font-body); text-align: center; animation: ts-badge 8s ease-in-out infinite both; }
@@ -1009,13 +1010,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, #main::-webkit-scrollbar { dis
 @keyframes scrimin { from { opacity: 0; } to { opacity: 1; } }
 .popmenu { position: fixed; z-index: 16; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 14px 40px rgba(30, 20, 15, .26); padding: 6px; animation: popin .16s ease; }
 @keyframes popin { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
-.addpop { left: 50%; margin-left: -150px; width: 300px; bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); }
-.addpop button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 12px; border: 0; border-radius: 12px; background: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
-.addpop button:active { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
-.addpop button svg { flex: none; color: var(--accent); }
-.addpop button b { display: block; font-size: 15px; font-weight: 600; }
-.addpop button i { display: block; font-style: normal; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-.viewpanel { right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 148px); width: min(300px, calc(100vw - 32px)); padding: 14px; }
+.viewpanel { right: max(16px, env(safe-area-inset-right, 0px)); top: 72px; width: min(300px, calc(100vw - 32px)); padding: 14px; }
 .vp-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 2px 2px 8px; }
 .vp-seg { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 6%, var(--surface)); }
 .vp-seg button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px 8px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
@@ -1088,8 +1083,6 @@ body .viewopts { display: none !important; }
 .tabquick .qcircle::before { content: ""; position: absolute; inset: 4px; border: 1.5px solid color-mix(in srgb, var(--accent-ink) 70%, transparent); border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12) inset; }
 .tabquick .qcircle svg { position: relative; width: 20px; height: 20px; padding: 0; margin: 0; background: none; }
 .fab { bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); }
-.addpop { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
-.viewpanel { bottom: calc(env(safe-area-inset-bottom, 0px) + 140px); }
 .toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
 .wrap { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
 
@@ -1298,7 +1291,6 @@ body.is-empty #stats { display: none; }
 .draftitem > button:first-child { width: 52px; }
 .dtitle { font-size: 10.5px; line-height: 1.15; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 body.plan-open .fabscrim { z-index: 24; }
-body.plan-open .addpop { z-index: 26; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
 #delSheet { z-index: 32; }
 #needSheet { z-index: 30; }
 .cropper { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: var(--viewer-bg); color: var(--viewer-ink); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; }
@@ -1423,6 +1415,12 @@ body.plan-open .addpop { z-index: 26; bottom: calc(env(safe-area-inset-bottom, 0
 #moreOverlay .sheet { max-width: none; max-height: none; height: 100%; border-radius: 0; align-content: start; padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
 .pf-gear.due::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-sizing: content-box; }
 /* pf-: the Profile sheet (stats, then settings and backup). A small dot on the bar's Profile icon means a backup is due. */
+.hv-btn { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hv-btn:active, .hv-btn[aria-expanded="true"] { color: var(--ink); }
+body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
+.viewpanel { left: auto; bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 72px); right: max(16px, env(safe-area-inset-right, 0px)); }
+.draftbar-count:empty { display: none; }
+.drs-empty { margin: 8px 0 18px; color: var(--muted); font-size: 15px; line-height: 1.45; }
 .nb-prof.due::after { content: ''; position: absolute; top: 9px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-sizing: content-box; pointer-events: none; }
 .pf-body { display: grid; gap: 22px; padding-top: 6px; }
 .pf-top { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
@@ -1452,13 +1450,13 @@ body.is-empty .nv-row { display: none; }
 /* nb-: the bottom bar. Four buttons: Pages (far left), Add, View options, Search (far right).
    Pages opens to the right and Search opens to the left, each covering the bar. */
 .tabbar .tabs { position: relative; }
-.nb-nav svg, .nb-find svg, .nb-view svg, .nb-prof svg { width: 34px; height: 34px; }
+.nb-nav svg, .nb-find svg, .nb-drafts svg, .nb-prof svg { width: 34px; height: 34px; }
 /* The other buttons are pushed off the side together (Pages open: to the right; Search open: to the left) and come back on the same clock. */
 .nb-main { transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease; }
-.nb-pages-open .tabquick, .nb-pages-open .nb-view, .nb-pages-open .nb-prof, .nb-pages-open .nb-find { transform: translateX(300%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s .4s; }
+.nb-pages-open .tabquick, .nb-pages-open .nb-drafts, .nb-pages-open .nb-prof, .nb-pages-open .nb-find { transform: translateX(300%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s .4s; }
 .nb-pages-open .nb-nav { opacity: 0; visibility: hidden; transition: none; }
 .nb-pages-closing .nb-nav { transition: opacity 0s .32s; }
-.nb-search-open .nb-nav, .nb-search-open .tabquick, .nb-search-open .nb-view, .nb-search-open .nb-prof { transform: translateX(-300%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s .4s; }
+.nb-search-open .nb-nav, .nb-search-open .tabquick, .nb-search-open .nb-drafts, .nb-search-open .nb-prof { transform: translateX(-300%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s .4s; }
 /* Pages: the pages come out of the Pages icon (far left) and slide to their places; closing sends them back into it. */
 .nb-pages { position: absolute; inset: 0; display: flex; align-items: center; visibility: hidden; pointer-events: none; transition: visibility 0s .32s; }
 .nb-pages > .tab { flex: 1 1 0; opacity: 0; transform: translateX(var(--dx, calc(var(--i, 0) * -100%))); transition: transform .3s cubic-bezier(.4, 0, .2, 1), opacity .2s ease; }
@@ -1502,8 +1500,6 @@ body.is-empty .nv-row { display: none; }
 .searchwrap.nb-sw > .filterbtn::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1px; background: var(--line); }
 /* No tinted circle behind the funnel when filters are open: only the funnel's colour changes. */
 .searchwrap.nb-sw > .filterbtn, .searchwrap.nb-sw > .filterbtn[aria-pressed="true"], .searchwrap.nb-sw > .filterbtn[aria-expanded="true"] { background: none; }
-.viewpanel { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); left: max(16px, env(safe-area-inset-left, 0px)); right: auto; }
-.addpop { left: 50%; right: auto; margin-left: -145px; width: 290px; } /* Add is the middle of the five buttons */
 /* Drafts: a small number on the Add button replaces the floating circle. */
 .fab-drafts { display: none !important; }
 .tabbar .tabquick { color: var(--accent); font-weight: 500; } /* the one red icon: Add is the middle and most important button */
@@ -1512,7 +1508,7 @@ body.is-empty .nv-row { display: none; }
 .qbadge[hidden] { display: none; }
 .tabbar { --nb-drop: 3px; padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px); } /* phones without a home indicator still get a little room under the field */ /* how far the icons sit below the middle of the bar; the closed search magnifier uses it too */
 .tabbar .nb-main, .tabbar .nb-pages > .tab { padding: calc(11px + var(--nb-drop)) 0 calc(11px - var(--nb-drop)); }
-body.is-empty .nb-view, body.is-empty .nb-find { display: none; } /* Profile stays: it holds the backup and the settings */
+body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: none; } /* Profile stays: it holds the backup and the settings */
 .tabbar.kb-up { padding-bottom: 0; --nb-drop: 0px; } /* with the keyboard up the bar sits right on it: no drop, so the field keeps its gap */
 /* No iPhone tap flash around the bar (the bar handles taps for all its buttons, so iOS highlights all of it); each icon dims softly while pressed instead. */
 .tabbar, .tabbar * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -1530,6 +1526,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; } /* Profile sta
 <div class="wrap">
   <header class="top">
     <div class="top-text" id="topText"><h1 id="pageTitle">Gallery Ledger</h1><p class="pagesub" id="pageSub"></p></div>
+    <button type="button" class="hv-btn" id="viewFab" aria-label="View options" aria-expanded="false" aria-controls="viewPanel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
   </header>
 
 
@@ -1598,10 +1595,6 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; } /* Profile sta
 <button type="button" class="fab fab-drafts" id="draftFab" aria-label="Drafts" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="13" height="13" rx="2"/><path d="M4 7.5v11a2 2 0 0 0 2 2h11"/></svg><span class="fabbadge" id="draftBadge"></span></button>
 <div class="fabscrim" id="fabScrim" hidden></div>
 <div class="popmenu viewpanel" id="viewPanel" role="dialog" aria-label="View options" hidden></div>
-<div class="popmenu addpop" id="addMenu" role="menu" aria-label="Add" hidden>
-  <button type="button" role="menuitem" id="amLibrary"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></svg><span><b>Add photos</b><i>Camera or photo library</i></span></button>
-  <button type="button" role="menuitem" id="amDrafts"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="13" height="13" rx="2"/><path d="M4 7.5v11a2 2 0 0 0 2 2h11"/></svg><span><b>Drafts</b><i id="amDraftsSub">Photos waiting for their details</i></span></button>
-</div>
 
 <div class="overlay" id="moreOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
@@ -1614,7 +1607,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; } /* Profile sta
       </div>
 </div>
 
-<nav class="tabbar" id="tabbar" aria-label="Main"><div class="tabs"><button type="button" class="tab nb-main nb-nav" id="navBtn" aria-pressed="false" aria-expanded="false" aria-controls="navPages" aria-label="Pages"></button><button type="button" class="tab nb-main nb-view" id="viewFab" aria-label="View options" aria-expanded="false" aria-controls="viewPanel"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button type="button" class="tab tabquick nb-main" id="quickBtn" aria-label="Add" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 56 44" width="40" height="31.4" fill="none" stroke="currentColor" stroke-width="3.57" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 22C2.2 19.8 5 19 5 15.5C5 12 3.4 11 3.4 8C3.4 5.2 5.2 3.8 8 3.8C11 3.8 12.5 6 15.5 6C19 6 20.5 4.8 22.5 3.8C24.5 2.8 25.5 2.2 28 2.2C30.5 2.2 31.5 2.8 33.5 3.8C35.5 4.8 37 6 40.5 6C43.5 6 45 3.8 48 3.8C50.8 3.8 52.6 5.2 52.6 8C52.6 11 51 12 51 15.5C51 19 53.8 19.8 53.8 22C53.8 24.2 51 25 51 28.5C51 32 52.6 33 52.6 36C52.6 38.8 50.8 40.2 48 40.2C45 40.2 43.5 38 40.5 38C37 38 35.5 39.2 33.5 40.2C31.5 41.2 30.5 41.8 28 41.8C25.5 41.8 24.5 41.2 22.5 40.2C20.5 39.2 19 38 15.5 38C12.5 38 11 40.2 8 40.2C5.2 40.2 3.4 38.8 3.4 36C3.4 33 5 32 5 28.5C5 25 2.2 24.2 2.2 22Z"/><rect x="12" y="12" width="32" height="20" rx="1"/><path d="M28 17v10M23 22h10" stroke-linecap="round"/></svg><span class="qbadge" id="qBadge" aria-hidden="true" hidden></span></button><button type="button" class="tab nb-main nb-prof" id="profileBtn" aria-label="Profile and statistics" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20.5c.8-3.9 3.8-6.2 7.5-6.2s6.7 2.3 7.5 6.2"/></svg></button><button type="button" class="tab nb-main nb-find" id="searchBtn" aria-expanded="false" aria-controls="nbSearch" aria-label="Search and filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="nb-pages" id="navPages"></div><div class="nb-search" id="nbSearch"><div class="searchwrap nb-sw" id="nvSw">
+<nav class="tabbar" id="tabbar" aria-label="Main"><div class="tabs"><button type="button" class="tab nb-main nb-nav" id="navBtn" aria-pressed="false" aria-expanded="false" aria-controls="navPages" aria-label="Pages"></button><button type="button" class="tab nb-main nb-drafts" id="draftsBtn" aria-label="Drafts" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="13" height="13" rx="2"/><path d="M4 7.5v11a2 2 0 0 0 2 2h11"/></svg><span class="qbadge" id="qBadge" aria-hidden="true" hidden></span></button><button type="button" class="tab tabquick nb-main" id="quickBtn" aria-label="Add"><svg viewBox="0 0 56 44" width="40" height="31.4" fill="none" stroke="currentColor" stroke-width="3.57" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 22C2.2 19.8 5 19 5 15.5C5 12 3.4 11 3.4 8C3.4 5.2 5.2 3.8 8 3.8C11 3.8 12.5 6 15.5 6C19 6 20.5 4.8 22.5 3.8C24.5 2.8 25.5 2.2 28 2.2C30.5 2.2 31.5 2.8 33.5 3.8C35.5 4.8 37 6 40.5 6C43.5 6 45 3.8 48 3.8C50.8 3.8 52.6 5.2 52.6 8C52.6 11 51 12 51 15.5C51 19 53.8 19.8 53.8 22C53.8 24.2 51 25 51 28.5C51 32 52.6 33 52.6 36C52.6 38.8 50.8 40.2 48 40.2C45 40.2 43.5 38 40.5 38C37 38 35.5 39.2 33.5 40.2C31.5 41.2 30.5 41.8 28 41.8C25.5 41.8 24.5 41.2 22.5 40.2C20.5 39.2 19 38 15.5 38C12.5 38 11 40.2 8 40.2C5.2 40.2 3.4 38.8 3.4 36C3.4 33 5 32 5 28.5C5 25 2.2 24.2 2.2 22Z"/><rect x="12" y="12" width="32" height="20" rx="1"/><path d="M28 17v10M23 22h10" stroke-linecap="round"/></svg></button><button type="button" class="tab nb-main nb-prof" id="profileBtn" aria-label="Profile and statistics" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20.5c.8-3.9 3.8-6.2 7.5-6.2s6.7 2.3 7.5 6.2"/></svg></button><button type="button" class="tab nb-main nb-find" id="searchBtn" aria-expanded="false" aria-controls="nbSearch" aria-label="Search and filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="nb-pages" id="navPages"></div><div class="nb-search" id="nbSearch"><div class="searchwrap nb-sw" id="nvSw">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <input type="search" id="q" class="field-input search" enterkeyhint="search" placeholder="Search your collection" aria-label="Search works">
       <button type="button" class="clearbtn nb-x" id="searchClose" aria-label="Clear the search, or close it"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1827,7 +1820,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; } /* Profile sta
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 08:30</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 09:05</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -1841,6 +1834,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; } /* Profile sta
     </div>
     <div class="mvs-body">
       <div class="draftbar" id="draftBar" hidden></div>
+      <p class="drs-empty" id="drsEmpty" hidden>No drafts. Photos you add wait here until you fill in their details.</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="drsDone">Done</button></div>
   </div>
@@ -4254,7 +4248,7 @@ var WORLD_WATER = [
     snapdrafts: function () {
       return sceneHTML('<div class="ts-scene ts-two" aria-hidden="true">' +
         '<div class="ts-lay l1"><p class="ts-snaphint">Snap it at the museum</p><div class="ts-shot ts-art b"></div>' +
-        '<div class="ts-bar"><span class="ts-plus">' + iconOf('#quickBtn', 44) + '<b class="ts-badge">3</b></span></div></div>' +
+        '<div class="ts-bar"><span class="ts-plus">' + iconOf('#quickBtn', 44) + '</span><span class="ts-dr">' + iconOf('#draftsBtn', 34) + '<b class="ts-badge">3</b></span></div></div>' +
         '<div class="ts-lay l2"><p class="ts-snaphint">Catalogue it at home</p><div class="ts-stack"><div class="ts-card back"></div><div class="ts-card front"><div class="ts-ph ts-art c"></div>' +
         '<div class="ts-row"><small>Title</small><span>Water Lilies</span></div><div class="ts-row d1"><small>Artist</small><span>Claude Monet</span></div><div class="ts-row d2"><small>Year</small><span>1906</span></div>' +
         '<div class="ts-add">Add to gallery</div></div></div></div></div>');
@@ -4285,7 +4279,7 @@ var WORLD_WATER = [
     } },
     { scene: 'snapdrafts', h: 'Snap now, catalogue later', lead: 'Tap + and take a picture. That’s all you need to do while you’re in the museum.', body: function () {
       return el('div', { class: 'tbody' }, tourSteps([
-        ['Photos wait in Drafts', 'The small number on the Add button keeps count. Tap it to go through them whenever you feel like it.'],
+        ['Photos wait in Drafts', 'The Drafts button next to + keeps count with a small number. Tap it to go through them whenever you feel like it.'],
         ['Open a draft', 'Crop the photo, delete it if it didn’t turn out, and add what you know.'],
         ['Tap Add to gallery', 'It moves into your gallery, and your Drafts list comes back, ready for the next one.']
       ]), el('p', { class: 'ts-note', text: 'Want photos to go straight to your gallery? Switch off “Save new photos to Drafts” in Profile.' }));
@@ -4298,8 +4292,8 @@ var WORLD_WATER = [
     } },
     { scene: 'look', h: 'Look at it your way', lead: 'Your collection can be viewed in a few different ways.', body: function () {
       return tourSteps([
-        ['Tap the button at the bottom left', 'It opens Gallery, Timeline, Artists and Museums, which each show your works differently.'],
-        ['Tap the sliders button', 'It’s next to +. Switch between photos and a list, change the columns, or choose how things are sorted. Search is the button at the far right.'],
+        ['Tap the button at the bottom left', 'It opens Gallery, List, Timeline, Artists and Museums, which each show your works differently.'],
+        ['Tap the sliders button', 'It’s at the top right of each page. Change the columns, show thumbnails, or choose how things are sorted. Search is the button at the far right.'],
         ['Heading to a museum?', 'In Museums, tap Plan a visit to get a checklist of the works you want to see.']
       ]);
     } },
@@ -4625,12 +4619,13 @@ var WORLD_WATER = [
     $('draftBadge').textContent = total > 99 ? '99+' : String(total);
     $('qBadge').hidden = !total;
     $('qBadge').textContent = total > 99 ? '99+' : String(total);
-    $('quickBtn').setAttribute('aria-label', total ? 'Add. ' + total + ' drafts to finish' : 'Add');
-    $('amDraftsSub').textContent = total === 1 ? '1 photo waiting for its details' : total + ' photos waiting for their details';
-    $('draftFab').setAttribute('aria-label', 'Drafts: ' + total + ' to finish');
+        $('draftFab').setAttribute('aria-label', 'Drafts: ' + total + ' to finish');
+    $('draftsBtn').setAttribute('aria-label', total ? 'Drafts. ' + total + ' to finish' : 'Drafts');
+    document.body.classList.toggle('has-drafts', total > 0);
+    $('drsEmpty').hidden = total > 0;
     $('draftFab').classList.toggle('has-pending', pend.length > 0);
-    $('drsCount').textContent = String(total);
-    if (!total) { closeDraftsSheet(); return; }
+    $('drsCount').textContent = total ? String(total) : '';
+    if (!total) return;
     var offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
     var failedN = pend.filter(function (p) { return p.state === 'failed'; }).length;
     var pendNote = !pend.length ? '' : failedN ? failedN + ' could not be read' : offlineNow ? pend.length + ' waiting for signal' : 'Uploading ' + pend.length + '\u2026';
@@ -5145,7 +5140,7 @@ var WORLD_WATER = [
   });
   /* ----- the floating buttons and their menus ----- */
   function closePops(instant) {
-    ['addMenu', 'viewPanel', 'fabScrim'].forEach(function (id) {
+    ['viewPanel', 'fabScrim'].forEach(function (id) {
       var e = $(id);
       if (e.hidden) return;
       if (instant === true) { e.classList.remove('leaving'); e.hidden = true; return; }
@@ -5153,7 +5148,7 @@ var WORLD_WATER = [
       e.classList.add('leaving');
       setTimeout(function () { if (e.classList.contains('leaving')) { e.hidden = true; e.classList.remove('leaving'); } }, 150);
     });
-    ['quickBtn', 'viewFab', 'draftFab', 'planQuick'].forEach(function (id) { $(id).setAttribute('aria-expanded', 'false'); });
+    ['viewFab', 'draftFab', 'planQuick'].forEach(function (id) { $(id).setAttribute('aria-expanded', 'false'); });
   }
   function popOpen(id, btnId) {
     var wasOpen = !$(id).hidden && !$(id).classList.contains('leaving');
@@ -5167,7 +5162,7 @@ var WORLD_WATER = [
   $('fabScrim').addEventListener('click', function () { closePops(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('fabScrim').hidden) closePops(); });
   // The Drafts list: a pull-up sheet. Opening a draft (or Quick Finish) closes it first.
-  function openDraftsSheet() { if ($('qBadge').hidden) return; closePops(true); $('draftsSheet').hidden = false; }
+  function openDraftsSheet() { closePops(true); $('draftsSheet').hidden = false; }
   function closeDraftsSheet() { $('draftsSheet').hidden = true; }
   $('draftBar').addEventListener('click', function (e) { if (e.target.closest('button:not(.keep)')) closeDraftsSheet(); });
   $('drsDone').addEventListener('click', closeDraftsSheet);
@@ -5175,15 +5170,13 @@ var WORLD_WATER = [
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('draftsSheet').hidden) { e.stopPropagation(); closeDraftsSheet(); } }, true);
 
   $('quickBtn').addEventListener('click', function (e) {
-    // With drafts waiting, Add opens a small menu (Add photos, Drafts). With none, it goes straight to the iPhone's own menu.
-    if (!$('qBadge').hidden) { popOpen('addMenu', 'quickBtn'); return; }
+    // Add is always one tap: straight to the iPhone's own menu. Drafts has its own button.
     if (!assets) { openSheet(null); return; }
     $('qLib').click(); /* the iPhone's own menu (Photo Library, Take Photo, Choose Files) is the only menu */
   });
-  $('amLibrary').addEventListener('click', function () { closePops(); $('qLib').click(); });
-  $('amDrafts').addEventListener('click', openDraftsSheet);
   $('noPhotoBtn').addEventListener('click', function () { closeSettings(); closeMore(); setTimeout(function () { openSheet(null); }, 180); });
   $('draftFab').addEventListener('click', openDraftsSheet);
+  $('draftsBtn').addEventListener('click', openDraftsSheet);
 
   var VP_ICONS = {
     gallery: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="10" rx="1"/><rect x="13.5" y="3.5" width="7" height="6" rx="1"/><rect x="3.5" y="16.5" width="7" height="4" rx="1"/><rect x="13.5" y="12.5" width="7" height="8" rx="1"/></svg>',
@@ -5314,7 +5307,7 @@ var WORLD_WATER = [
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('tlSheet').hidden) { e.stopPropagation(); closeTlSheet(); } }, true);
   $('viewFab').addEventListener('click', function () {
     buildViewPanel();
-    popOpen('viewPanel', 'viewFab');
+    if (popOpen('viewPanel', 'viewFab')) $('viewPanel').style.top = Math.round($('viewFab').getBoundingClientRect().bottom + 8) + 'px'; /* opens just under the button, wherever the page is scrolled to */
   });
   ['qInput', 'qLib'].forEach(function (id) {
     $(id).addEventListener('change', function (e) { var f = e.target.files; quickSave(f, id === 'qLib').then(function () { e.target.value = ''; }); });
