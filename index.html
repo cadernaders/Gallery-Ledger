@@ -1419,6 +1419,8 @@ body.plan-open .addpop { z-index: 26; bottom: calc(env(safe-area-inset-bottom, 0
 /* The gear on the Profile page opens the Settings sheet. */
 .more-head .pf-gear { grid-column: 3; justify-self: end; position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .more-head .pf-gear:active { color: var(--ink); }
+#moreOverlay { background: var(--surface); padding-top: 0; align-items: stretch; }
+#moreOverlay .sheet { max-width: none; max-height: none; height: 100%; border-radius: 0; align-content: start; padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
 .pf-gear.due::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-sizing: content-box; }
 /* pf-: the Profile sheet (stats, then settings and backup). A small dot on the bar's Profile icon means a backup is due. */
 .nb-prof.due::after { content: ''; position: absolute; top: 9px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-sizing: content-box; pointer-events: none; }
@@ -1825,7 +1827,7 @@ body.is-empty .nb-view, body.is-empty .nb-find { display: none; } /* Profile sta
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 10:05</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 08:30</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
