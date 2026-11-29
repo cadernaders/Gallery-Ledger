@@ -1736,7 +1736,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 20:50</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 20:58</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -2338,6 +2338,15 @@ var WORLD_WATER = [
 
   /* ---------- helpers ---------- */
   function norm(s) { return String(s == null ? '' : s).trim(); }
+  // One shared way to compare names (artists, museums, titles): lower case, no accents, straight apostrophes, single spaces.
+  // Use it everywhere names are grouped or matched, so "Musée d’Orsay" and "musee d'orsay" are the same place.
+  function normKey(s) {
+    var t = String(s == null ? '' : s);
+    try { t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) { /* keep as is */ }
+    return t.toLowerCase().replace(/[\u2018\u2019\u201b\u02bc\u2032\u0060\u00b4]/g, "'").replace(/\s+/g, ' ').trim();
+  }
+  // A Wikidata id looks like Q155626; anything else is ignored.
+  function qidOf(x) { var q = norm(x && x.wikidataId).toUpperCase(); return /^Q\d+$/.test(q) ? q : ''; }
   // A year as a number; BC years are negative so they sort and group before AD ones.
   function yearNum(y) {
     var t = String(y || '');
@@ -2362,9 +2371,9 @@ var WORLD_WATER = [
   function thumbUrl(id) { return localPhotos ? photoBase + id + '?t=1' : photoUrl(id); }
   // A museum you have already placed on the map gives its position to new works there, so nobody has to look it up again.
   function museumPin(name) {
-    var key = norm(name).toLowerCase();
+    var key = normKey(name);
     if (!key) return null;
-    var m = items.find(function (i) { return norm(i.museum).toLowerCase() === key && hasCoords(i); });
+    var m = items.find(function (i) { return normKey(i.museum) === key && hasCoords(i); });
     return m ? { lat: m.lat, lng: m.lng } : null;
   }
   function withPin(rec, museum) {
@@ -2493,9 +2502,9 @@ var WORLD_WATER = [
       if (ui.fmed && norm(it.medium).toLowerCase() !== ui.fmed.toLowerCase()) return false;
       if (ui.fsub && it.subject !== ui.fsub) return false;
       if (ui.fcent && centKey(it) !== ui.fcent) return false;
-      if (ui.fctry && norm(it.country).toLowerCase() !== ui.fctry.toLowerCase()) return false;
-      if (ui.fmus && norm(it.museum).toLowerCase() !== ui.fmus.toLowerCase()) return false;
-      if (ui.fart && norm(it.artist).toLowerCase() !== ui.fart.toLowerCase()) return false;
+      if (ui.fctry && normKey(it.country) !== normKey(ui.fctry)) return false;
+      if (ui.fmus && normKey(it.museum) !== normKey(ui.fmus)) return false;
+      if (ui.fart && normKey(it.artist) !== normKey(ui.fart)) return false;
       if (!q) return true;
       return [it.title, it.artist, it.museum, it.city, it.country, it.medium, it.subject, it.room, movList(it).join(' '), it.notes].some(function (v) {
         return norm(v).toLowerCase().indexOf(q) !== -1;
@@ -2625,7 +2634,7 @@ var WORLD_WATER = [
 
     // More filters: century, country, museum and artist, each listing only what your works use.
     var cCount = {}, ctCount = {}, ctLabel = {}, muCount = {}, muLabel = {}, arCount = {}, arLabel = {};
-    function tally(cnt, lab, v) { var t = norm(v), k = t.toLowerCase(); if (t) { cnt[k] = (cnt[k] || 0) + 1; if (!lab[k]) lab[k] = t; } }
+    function tally(cnt, lab, v) { var t = norm(v), k = normKey(t); if (t) { cnt[k] = (cnt[k] || 0) + 1; if (!lab[k]) lab[k] = t; } }
     items.forEach(function (it) {
       var ck = centKey(it); if (ck) cCount[ck] = (cCount[ck] || 0) + 1;
       tally(ctCount, ctLabel, it.country); tally(muCount, muLabel, it.museum); tally(arCount, arLabel, it.artist);
@@ -2634,8 +2643,8 @@ var WORLD_WATER = [
     var cKeys = Object.keys(cCount).sort(function (a, b) { return (a === 'bce' ? -1 : b === 'bce' ? 1 : a - b); });
     if (ui.fcent && !cCount[ui.fcent]) ui.fcent = '';
     [['fctry', ctCount, ctLabel], ['fmus', muCount, muLabel], ['fart', arCount, arLabel]].forEach(function (g) {
-      if (ui[g[0]] && !g[1][ui[g[0]].toLowerCase()]) ui[g[0]] = '';
-      else if (ui[g[0]]) ui[g[0]] = g[2][ui[g[0]].toLowerCase()];
+      if (ui[g[0]] && !g[1][normKey(ui[g[0]])]) ui[g[0]] = '';
+      else if (ui[g[0]]) ui[g[0]] = g[2][normKey(ui[g[0]])];
     });
     function pickFor(id, cnt, lab, key) {
       var keys = byCount(cnt, lab);
@@ -2769,7 +2778,7 @@ var WORLD_WATER = [
   // The quiet line under each page's title.
   function pageSubtitle(sec) {
     if (!items.length) return '';
-    var cnt = function (f) { var m = {}; items.forEach(function (i) { var v = norm(i[f]).toLowerCase(); if (v) m[v] = 1; }); return Object.keys(m).length; };
+    var cnt = function (f) { var m = {}; items.forEach(function (i) { var v = normKey(i[f]); if (v) m[v] = 1; }); return Object.keys(m).length; };
     var parts = function (list) { return list.filter(function (x) { return x[0] > 0; }).map(function (x) { return x[0] + ' ' + (x[0] === 1 ? x[1] : x[2]); }).join(' · '); };
     if (sec === 'timeline') {
       var ys = items.map(function (i) { return yearNum(i.year); }).filter(function (y) { return y != null && y > 0; });
@@ -2847,7 +2856,7 @@ var WORLD_WATER = [
       var arr = Array.isArray(i[field]) ? i[field] : [i[field]];
       arr.forEach(function (v) {
         v = norm(v);
-        if (v && !seen[v.toLowerCase()]) { seen[v.toLowerCase()] = 1; out.push(v); }
+        if (v && !seen[normKey(v)]) { seen[normKey(v)] = 1; out.push(v); }
       });
     });
     return out;
@@ -2858,7 +2867,7 @@ var WORLD_WATER = [
   // Well-known museums and where they are, so a work's city and country fill in by themselves. Works on the device, no AI.
   var KM_RAW = "Louvre Museum|Paris|France|Louvre;Musée du Louvre;Le Louvre\nMusée d'Orsay|Paris|France|Orsay;D'Orsay\nCentre Pompidou|Paris|France|Pompidou;Musée National d'Art Moderne\nMusée de l'Orangerie|Paris|France|Orangerie\nMusée Rodin|Paris|France|Rodin Museum\nMusée Picasso|Paris|France|Picasso Museum Paris\nMusée Marmottan Monet|Paris|France|Marmottan\nPetit Palais|Paris|France|\nMusée de Cluny|Paris|France|Musée national du Moyen Âge;Cluny Museum\nMusée Jacquemart-André|Paris|France|Jacquemart-Andre\nPalace of Versailles|Versailles|France|Versailles;Château de Versailles\nMusée Fabre|Montpellier|France|\nMusée des Beaux-Arts de Lyon|Lyon|France|Lyon Museum of Fine Arts\nMusée Granet|Aix-en-Provence|France|\nFondation Louis Vuitton|Paris|France|\nFondation Beyeler|Riehen|Switzerland|Beyeler\nKunstmuseum Basel|Basel|Switzerland|\nKunsthaus Zürich|Zurich|Switzerland|\nFondation de l'Hermitage|Lausanne|Switzerland|\nThe National Gallery|London|United Kingdom|\nTate Britain|London|United Kingdom|\nTate Modern|London|United Kingdom|\nNational Portrait Gallery|London|United Kingdom|\nThe British Museum|London|United Kingdom|\nVictoria and Albert Museum|London|United Kingdom|V&A\nCourtauld Gallery|London|United Kingdom|The Courtauld;Courtauld Institute\nWallace Collection|London|United Kingdom|\nRoyal Academy of Arts|London|United Kingdom|Royal Academy\nDulwich Picture Gallery|London|United Kingdom|Dulwich\nRoyal Collection Trust|London|United Kingdom|Royal Collection\nNational Gallery of Scotland|Edinburgh|United Kingdom|Scottish National Gallery\nScottish National Gallery of Modern Art|Edinburgh|United Kingdom|\nAshmolean Museum|Oxford|United Kingdom|Ashmolean\nFitzwilliam Museum|Cambridge|United Kingdom|Fitzwilliam\nWalker Art Gallery|Liverpool|United Kingdom|\nManchester Art Gallery|Manchester|United Kingdom|\nKelvingrove Art Gallery and Museum|Glasgow|United Kingdom|Kelvingrove\nNational Museum Cardiff|Cardiff|United Kingdom|\nNational Gallery of Ireland|Dublin|Ireland|\nIrish Museum of Modern Art|Dublin|Ireland|IMMA\nRijksmuseum|Amsterdam|Netherlands|\nVan Gogh Museum|Amsterdam|Netherlands|\nStedelijk Museum|Amsterdam|Netherlands|Stedelijk Museum Amsterdam\nMauritshuis|The Hague|Netherlands|\nKröller-Müller Museum|Otterlo|Netherlands|Kroller-Muller\nMuseum Boijmans Van Beuningen|Rotterdam|Netherlands|Boijmans\nRembrandt House Museum|Amsterdam|Netherlands|Rembrandthuis\nRoyal Museum of Fine Arts Antwerp|Antwerp|Belgium|KMSKA;Koninklijk Museum voor Schone Kunsten Antwerpen\nRoyal Museums of Fine Arts of Belgium|Brussels|Belgium|Musées royaux des Beaux-Arts\nGroeningemuseum|Bruges|Belgium|\nMuseo del Prado|Madrid|Spain|Prado;Prado Museum;El Prado\nMuseo Nacional Centro de Arte Reina Sofía|Madrid|Spain|Reina Sofia;Museo Reina Sofía\nMuseo Nacional Thyssen-Bornemisza|Madrid|Spain|Thyssen;Thyssen-Bornemisza;Museo Thyssen\nReal Academia de Bellas Artes de San Fernando|Madrid|Spain|\nMuseo Guggenheim Bilbao|Bilbao|Spain|Guggenheim Bilbao\nMuseu Picasso|Barcelona|Spain|Picasso Museum Barcelona\nMuseu Nacional d'Art de Catalunya|Barcelona|Spain|MNAC\nFundació Joan Miró|Barcelona|Spain|\nMuseo de Bellas Artes de Sevilla|Seville|Spain|\nMuseu Nacional de Arte Antiga|Lisbon|Portugal|\nCalouste Gulbenkian Museum|Lisbon|Portugal|Gulbenkian\nGalleria degli Uffizi|Florence|Italy|Uffizi;Uffizi Gallery\nGalleria dell'Accademia|Florence|Italy|Accademia Gallery\nPalazzo Pitti|Florence|Italy|Pitti Palace;Galleria Palatina\nMuseo Nazionale del Bargello|Florence|Italy|Bargello\nMuseo di San Marco|Florence|Italy|\nVatican Museums|Vatican City|Vatican City|Musei Vaticani;Sistine Chapel;Pinacoteca Vaticana\nGalleria Borghese|Rome|Italy|Borghese Gallery\nGalleria Nazionale d'Arte Antica|Rome|Italy|Palazzo Barberini;Galleria Corsini\nGalleria Doria Pamphilj|Rome|Italy|Doria Pamphilj\nCapitoline Museums|Rome|Italy|Musei Capitolini\nGalleria Nazionale d'Arte Moderna|Rome|Italy|GNAM\nPinacoteca di Brera|Milan|Italy|Brera;Brera Art Gallery\nPinacoteca Ambrosiana|Milan|Italy|Ambrosiana\nMuseo Poldi Pezzoli|Milan|Italy|Poldi Pezzoli\nMuseo del Novecento|Milan|Italy|\nGallerie dell'Accademia|Venice|Italy|Accademia Venice\nPeggy Guggenheim Collection|Venice|Italy|Guggenheim Venice\nMuseo Correr|Venice|Italy|Correr\nScuola Grande di San Rocco|Venice|Italy|San Rocco\nMuseo di Capodimonte|Naples|Italy|Capodimonte\nMuseo Archeologico Nazionale di Napoli|Naples|Italy|\nGalleria Estense|Modena|Italy|\nPinacoteca Nazionale di Bologna|Bologna|Italy|\nAccademia Carrara|Bergamo|Italy|\nGalleria Sabauda|Turin|Italy|\nMuseo Egizio|Turin|Italy|\nMuseo di Castelvecchio|Verona|Italy|Castelvecchio\nGemäldegalerie|Berlin|Germany|\nAlte Nationalgalerie|Berlin|Germany|\nNeue Nationalgalerie|Berlin|Germany|\nPergamon Museum|Berlin|Germany|\nNeues Museum|Berlin|Germany|\nHamburger Bahnhof|Berlin|Germany|\nAlte Pinakothek|Munich|Germany|\nNeue Pinakothek|Munich|Germany|\nPinakothek der Moderne|Munich|Germany|\nLenbachhaus|Munich|Germany|Städtische Galerie im Lenbachhaus\nGemäldegalerie Alte Meister|Dresden|Germany|Zwinger;Old Masters Picture Gallery\nStädel Museum|Frankfurt|Germany|Staedel;Städel\nHamburger Kunsthalle|Hamburg|Germany|\nKunstmuseum Bern|Bern|Switzerland|\nWallraf-Richartz-Museum|Cologne|Germany|Wallraf\nMuseum Ludwig|Cologne|Germany|\nStaatsgalerie Stuttgart|Stuttgart|Germany|\nKunsthistorisches Museum|Vienna|Austria|KHM;Kunsthistorisches\nAlbertina|Vienna|Austria|\nBelvedere|Vienna|Austria|Österreichische Galerie Belvedere;Upper Belvedere;Belvedere Museum\nLeopold Museum|Vienna|Austria|\nMuseum of Fine Arts, Boston|Boston|United States|MFA Boston;MFA\nHungarian National Gallery|Budapest|Hungary|\nMuseum of Fine Arts Budapest|Budapest|Hungary|Szépművészeti Múzeum\nNational Museum Warsaw|Warsaw|Poland|National Museum in Warsaw\nCzartoryski Museum|Kraków|Poland|Lady with an Ermine\nNational Gallery Prague|Prague|Czech Republic|Národní galerie;Veletržní palác\nHermitage Museum|Saint Petersburg|Russia|State Hermitage Museum;The Hermitage;Winter Palace\nState Russian Museum|Saint Petersburg|Russia|Russian Museum\nPushkin Museum of Fine Arts|Moscow|Russia|Pushkin Museum;Pushkin State Museum of Fine Arts\nState Tretyakov Gallery|Moscow|Russia|Tretyakov Gallery;Tretyakov;Tretyakovskaya Gallery;New Tretyakov\nNational Museum of Fine Arts of Ukraine|Kyiv|Ukraine|\nNationalmuseum|Stockholm|Sweden|National Museum Stockholm\nModerna Museet|Stockholm|Sweden|\nGöteborgs konstmuseum|Gothenburg|Sweden|Gothenburg Museum of Art\nNationalmuseet|Copenhagen|Denmark|\nStatens Museum for Kunst|Copenhagen|Denmark|SMK\nNy Carlsberg Glyptotek|Copenhagen|Denmark|Glyptotek\nLouisiana Museum of Modern Art|Humlebæk|Denmark|Louisiana\nNational Museum of Norway|Oslo|Norway|Nasjonalmuseet\nMunch Museum|Oslo|Norway|MUNCH;Munchmuseet\nAteneum|Helsinki|Finland|Finnish National Gallery\nKiasma|Helsinki|Finland|\nAcropolis Museum|Athens|Greece|\nNational Archaeological Museum|Athens|Greece|\nIstanbul Modern|Istanbul|Türkiye|\nTopkapi Palace Museum|Istanbul|Türkiye|Topkapı Palace\nEgyptian Museum|Cairo|Egypt|\nGrand Egyptian Museum|Giza|Egypt|GEM\nLouvre Abu Dhabi|Abu Dhabi|United Arab Emirates|\nThe Metropolitan Museum of Art|New York|United States|The Met;Met Museum;Metropolitan Museum\nThe Cloisters|New York|United States|Met Cloisters\nMuseum of Modern Art|New York|United States|MoMA\nSolomon R. Guggenheim Museum|New York|United States|Guggenheim New York;Guggenheim Museum;Guggenheim\nWhitney Museum of American Art|New York|United States|Whitney\nThe Frick Collection|New York|United States|Frick\nBrooklyn Museum|New York|United States|\nNeue Galerie New York|New York|United States|Neue Galerie\nMorgan Library and Museum|New York|United States|The Morgan;Morgan Library\nNational Gallery of Art|Washington, D.C.|United States|NGA;National Gallery of Art Washington\nSmithsonian American Art Museum|Washington, D.C.|United States|SAAM\nHirshhorn Museum and Sculpture Garden|Washington, D.C.|United States|Hirshhorn\nThe Phillips Collection|Washington, D.C.|United States|\nNational Portrait Gallery Washington|Washington, D.C.|United States|\nArt Institute of Chicago|Chicago|United States|AIC\nPhiladelphia Museum of Art|Philadelphia|United States|PMA\nBarnes Foundation|Philadelphia|United States|\nIsabella Stewart Gardner Museum|Boston|United States|Gardner Museum\nMuseum of Fine Arts Houston|Houston|United States|MFAH\nThe Menil Collection|Houston|United States|Menil\nKimbell Art Museum|Fort Worth|United States|Kimbell\nDallas Museum of Art|Dallas|United States|\nLos Angeles County Museum of Art|Los Angeles|United States|LACMA\nThe J. Paul Getty Museum|Los Angeles|United States|Getty Museum;Getty Center;The Getty\nThe Broad|Los Angeles|United States|\nHammer Museum|Los Angeles|United States|\nNorton Simon Museum|Pasadena|United States|Norton Simon\nHuntington Library|San Marino|United States|The Huntington\nSan Francisco Museum of Modern Art|San Francisco|United States|SFMOMA\nFine Arts Museums of San Francisco|San Francisco|United States|de Young Museum;Legion of Honor;de Young\nSeattle Art Museum|Seattle|United States|SAM\nDetroit Institute of Arts|Detroit|United States|DIA\nCleveland Museum of Art|Cleveland|United States|\nMinneapolis Institute of Art|Minneapolis|United States|Mia\nNelson-Atkins Museum of Art|Kansas City|United States|Nelson-Atkins\nSaint Louis Art Museum|St. Louis|United States|\nCarnegie Museum of Art|Pittsburgh|United States|\nYale University Art Gallery|New Haven|United States|\nHarvard Art Museums|Cambridge|United States|Fogg Museum\nClark Art Institute|Williamstown|United States|The Clark\nHigh Museum of Art|Atlanta|United States|\nVirginia Museum of Fine Arts|Richmond|United States|VMFA\nArt Gallery of Ontario|Toronto|Canada|AGO\nRoyal Ontario Museum|Toronto|Canada|ROM\nNational Gallery of Canada|Ottawa|Canada|\nMontreal Museum of Fine Arts|Montreal|Canada|Musée des beaux-arts de Montréal;MMFA\nVancouver Art Gallery|Vancouver|Canada|\nMuseo Nacional de Antropología|Mexico City|Mexico|\nMuseo Frida Kahlo|Mexico City|Mexico|Casa Azul;Frida Kahlo Museum\nMuseo Soumaya|Mexico City|Mexico|Soumaya\nMuseo de Arte Moderno|Mexico City|Mexico|\nMuseu de Arte de São Paulo|São Paulo|Brazil|MASP\nMuseo Nacional de Bellas Artes|Buenos Aires|Argentina|\nMALBA|Buenos Aires|Argentina|Museo de Arte Latinoamericano de Buenos Aires\nNational Gallery of Victoria|Melbourne|Australia|NGV\nArt Gallery of New South Wales|Sydney|Australia|AGNSW\nNational Gallery of Australia|Canberra|Australia|NGA Canberra\nMuseum of New Zealand Te Papa Tongarewa|Wellington|New Zealand|Te Papa\nTokyo National Museum|Tokyo|Japan|\nNational Museum of Western Art|Tokyo|Japan|\nMori Art Museum|Tokyo|Japan|\nNational Museum of Modern Art, Tokyo|Tokyo|Japan|MOMAT\nKyoto National Museum|Kyoto|Japan|\nBenesse House|Naoshima|Japan|Chichu Art Museum\nNational Palace Museum|Taipei|Taiwan|\nShanghai Museum|Shanghai|China|\nPalace Museum|Beijing|China|The Forbidden City\nNational Museum of China|Beijing|China|\nNational Museum of Modern and Contemporary Art|Seoul|South Korea|MMCA\nLeeum Museum of Art|Seoul|South Korea|Leeum\nMuseum of Fine Arts of Lyon|Lyon|France|\nMusée des Beaux-Arts de Bordeaux|Bordeaux|France|\nMusée des Beaux-Arts de Rouen|Rouen|France|\nMusée de Grenoble|Grenoble|France|\nMusée du quai Branly|Paris|France|Quai Branly\nMusée Guimet|Paris|France|Guimet\nMusée Gustave Moreau|Paris|France|Gustave Moreau Museum\nMusée Delacroix|Paris|France|\nMusée de Montmartre|Paris|France|\nMusée Cernuschi|Paris|France|\nMusée Condé|Chantilly|France|Château de Chantilly\nMusée Unterlinden|Colmar|France|\nMusée national Picasso-Paris|Paris|France|\nMusée d'Art Moderne de Paris|Paris|France|MAM Paris\nMusée Matisse|Nice|France|\nMusée Marc Chagall|Nice|France|\nFondation Maeght|Saint-Paul-de-Vence|France|Maeght\nMusée Soulages|Rodez|France|\nMusée d'Art moderne et contemporain de Strasbourg|Strasbourg|France|\nPalais des Beaux-Arts de Lille|Lille|France|\nMusée Magnin|Dijon|France|\nMusée des Beaux-Arts de Nantes|Nantes|France|\nMuseu Calouste Gulbenkian|Lisbon|Portugal|\nMuseu de Arte Contemporânea|Lisbon|Portugal|\nMuseo de Bellas Artes de Bilbao|Bilbao|Spain|\nMuseo Sorolla|Madrid|Spain|\nMuseo Lázaro Galdiano|Madrid|Spain|\nMuseo de Bellas Artes de Valencia|Valencia|Spain|\nMuseo Dalí|Figueres|Spain|Dalí Theatre-Museum\nSlovak National Gallery|Bratislava|Slovakia|\nNational Gallery of Slovenia|Ljubljana|Slovenia|\nPushkin State Museum|Moscow|Russia|\nMuseu Nacional d'Art de Catalunya (MNAC)|Barcelona|Spain|\nMuseum Folkwang|Essen|Germany|Folkwang\nMuseum Barberini|Potsdam|Germany|\nKunsthalle Bremen|Bremen|Germany|\nKunstpalast|Düsseldorf|Germany|Museum Kunstpalast\nK20|Düsseldorf|Germany|Kunstsammlung Nordrhein-Westfalen\nKunstmuseum Winterthur|Winterthur|Switzerland|\nMuseum Oskar Reinhart|Winterthur|Switzerland|Sammlung Oskar Reinhart\nKunstmuseum Den Haag|The Hague|Netherlands|Gemeentemuseum\nMuseum De Lakenhal|Leiden|Netherlands|Lakenhal\nFrans Hals Museum|Haarlem|Netherlands|\nMuseum Het Rembrandthuis|Amsterdam|Netherlands|\nTeylers Museum|Haarlem|Netherlands|\nMuseum voor Schone Kunsten Gent|Ghent|Belgium|MSK Gent\nMagritte Museum|Brussels|Belgium|\nMuseum Plantin-Moretus|Antwerp|Belgium|\nRubenshuis|Antwerp|Belgium|Rubens House\nMuseum of Fine Arts, Ghent|Ghent|Belgium|";
   var kmList = null, kmIndex = null;
-  function kmKey(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/^the /, '').replace(/[^a-z0-9]+/g, ''); }
+  function kmKey(s) { return normKey(s).replace(/&/g, 'and').replace(/^the /, '').replace(/[^a-z0-9]+/g, ''); }
   function kmBuild() {
     kmList = []; kmIndex = {};
     KM_RAW.split('\n').forEach(function (line) {
@@ -2872,9 +2881,9 @@ var WORLD_WATER = [
   function knownMuseum(name) { if (!kmIndex) kmBuild(); return kmIndex[kmKey(name)] || null; }
   // Your own works come first, then the built-in list.
   function lookupPlace(name) {
-    var n = norm(name).toLowerCase();
+    var n = normKey(name);
     if (!n) return null;
-    var own = items.find(function (i) { return norm(i.museum).toLowerCase() === n && (norm(i.city) || norm(i.country)); });
+    var own = items.find(function (i) { return normKey(i.museum) === n && (norm(i.city) || norm(i.country)); });
     if (own) return { city: norm(own.city), country: norm(own.country) };
     var k = knownMuseum(name);
     return k ? { city: k.city, country: k.country } : null;
@@ -2885,7 +2894,7 @@ var WORLD_WATER = [
     if (qk.length < 2) return [];
     var starts = [], inside = [];
     kmList.forEach(function (e) {
-      if (skip[e.name.toLowerCase()]) return;
+      if (skip[normKey(e.name)]) return;
       var hit = e.keys.some(function (k) { return k.indexOf(qk) === 0; });
       if (hit) starts.push(e.name); else if (qk.length >= 4 && e.keys.some(function (k) { return k.indexOf(qk) !== -1; })) inside.push(e.name);
     });
@@ -2911,7 +2920,7 @@ var WORLD_WATER = [
     if (qk.length < 2) return [];
     var starts = [], inside = [];
     kaList.forEach(function (e) {
-      if (skip[e.name.toLowerCase()]) return;
+      if (skip[normKey(e.name)]) return;
       if (e.keys.some(function (k) { return k.indexOf(qk) === 0; })) starts.push(e.name);
       else if (qk.length >= 4 && e.keys.some(function (k) { return k.indexOf(qk) !== -1; })) inside.push(e.name);
     });
@@ -2920,13 +2929,13 @@ var WORLD_WATER = [
   function renderSug(boxId, inpId, field) {
     var box = $(boxId), inp = $(inpId);
     if (!box || !inp) return;
-    var q = norm(inp.value).toLowerCase();
+    var q = normKey(inp.value);
     var list = document.activeElement === inp ? recentValues(field).filter(function (m) {
-      var l = m.toLowerCase();
+      var l = normKey(m);
       return l !== q && (!q || l.indexOf(q) !== -1);
     }).slice(0, 4) : [];
     if ((field === 'museum' || field === 'artist') && document.activeElement === inp && q && list.length < 4) {
-      var have = {}; list.forEach(function (m) { have[m.toLowerCase()] = 1; }); have[q] = 1;
+      var have = {}; list.forEach(function (m) { have[normKey(m)] = 1; }); have[q] = 1;
       list = list.concat((field === 'museum' ? knownSuggest : artistSuggest)(q, have)).slice(0, 4);
     }
     // Rebuild only when the list changed. On iPhone, finishing a keyboard suggestion re-runs this just as you tap a chip, and replacing the chip under your finger would lose the tap.
@@ -3402,7 +3411,7 @@ var WORLD_WATER = [
     var order = [];
     list.forEach(function (it) {
       var a = norm(it.artist);
-      var key = a ? a.toLowerCase() : '~unknown';
+      var key = a ? normKey(a) : '~unknown';
       if (!groups[key]) { groups[key] = { artist: a, items: [] }; order.push(key); }
       groups[key].items.push(it);
     });
@@ -3485,7 +3494,7 @@ var WORLD_WATER = [
     var order = [];
     list.forEach(function (it) {
       var m = norm(it.museum);
-      var key = m ? m.toLowerCase() + '|' + norm(it.city).toLowerCase() : '~unknown';
+      var key = m ? museumKey(it) : '~unknown';
       if (!groups[key]) { groups[key] = { museum: m, key: key, city: '', country: '', items: [] }; order.push(key); }
       var g = groups[key];
       g.items.push(it);
@@ -4120,7 +4129,7 @@ var WORLD_WATER = [
   // Remembers when the year on this page came from a suggestion, so the page can say so until you change it.
   var yearEstSrc = '', yearEstVal = '';
   // The same title and artist as another work: say so, quietly. It never blocks saving.
-  function dupKey(t) { return norm(t).toLowerCase().normalize ? norm(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() : norm(t).toLowerCase(); }
+  function dupKey(t) { return normKey(t).replace(/[^a-z0-9]+/g, ' ').trim(); }
   function findDuplicates() {
     var t = dupKey($('f-title').value);
     // Untitled works are never compared: an artist can have many works in one museum.
@@ -4161,9 +4170,9 @@ var WORLD_WATER = [
     var sugs = [];
     // Like the artist and museum suggestions, these only show while you are in the field.
     if (yearFocused && !norm($('f-year').value) && sheetReady !== false) {
-      var who = norm($('f-artist').value).toLowerCase(), me = window.__curWorkId;
+      var who = normKey($('f-artist').value), me = window.__curWorkId;
       if (who) {
-        var ys = items.filter(function (o) { return o.id !== me && norm(o.artist).toLowerCase() === who && yearNum(o.year) != null; })
+        var ys = items.filter(function (o) { return o.id !== me && normKey(o.artist) === who && yearNum(o.year) != null; })
           .map(function (o) { return yearNum(o.year); }).sort(function (a, b) { return a - b; });
         if (ys.length) {
           var mid = ys.length % 2 ? ys[(ys.length - 1) / 2] : Math.round((ys[ys.length / 2 - 1] + ys[ys.length / 2]) / 2);
@@ -4207,7 +4216,7 @@ var WORLD_WATER = [
     if (who && !q) {
       var allm = allMovements(), cnt = {};
       items.forEach(function (o) {
-        if (o.id === window.__curWorkId || norm(o.artist).toLowerCase() !== who.toLowerCase()) return;
+        if (o.id === window.__curWorkId || normKey(o.artist) !== normKey(who)) return;
         movList(o).forEach(function (n) { cnt[n] = (cnt[n] || 0) + 1; });
       });
       ka = knownArtist(who);
@@ -4379,7 +4388,7 @@ var WORLD_WATER = [
       if (!mcoll) saveCustomMovs();
     } catch (e) { return { error: 'Could not save it. You may have view-only access.' }; }
     if (v.name !== old.name) {
-      var tagged = items.filter(function (it) { return movList(it).indexOf(old.name) !== -1; });
+      var tagged = allItems.filter(function (it) { return movList(it).indexOf(old.name) !== -1; });
       for (var i = 0; i < tagged.length; i++) {
         var next = Object.assign({}, tagged[i], { movements: movList(tagged[i]).map(function (n) { return n === old.name ? v.name : n; }) });
         delete next.movement;
@@ -4679,8 +4688,9 @@ var WORLD_WATER = [
   async function brMuseumQid(g) {
     var cache = {};
     try { cache = JSON.parse(localStorage.getItem('gallery-ledger-museum-q') || '{}'); } catch (e) { /* no cache */ }
-    var ck = norm(g.museum).toLowerCase();
+    var ck = normKey(g.museum), legacyKey = norm(g.museum).toLowerCase();
     if (cache[ck]) return cache[ck];
+    if (cache[legacyKey]) return cache[legacyKey]; // saved by an older version
     var found = await wdGet({ action: 'wbsearchentities', search: g.museum, language: 'en', uselang: 'en', type: 'item', limit: '8' });
     var ids = (found.search || []).map(function (x) { return x.id; });
     if (!ids.length) return '';
@@ -4739,10 +4749,12 @@ var WORLD_WATER = [
   }
   async function brAdd(w, btn) {
     btn.disabled = true; btn.textContent = 'Adding\u2026';
-    var g = br.g, same = allItems.filter(function (i) { return norm(i.museum).toLowerCase() === norm(g.museum).toLowerCase() && typeof i.lat === 'number'; })[0];
+    var g = br.g, same = allItems.filter(function (i) { return normKey(i.museum) === normKey(g.museum) && typeof i.lat === 'number'; })[0];
     var rec = { id: newId(), no: nextNo(), createdAt: Date.now(), title: w.title.slice(0, 200), artist: w.artist.slice(0, 120), year: w.year, medium: '', movements: [], status: 'want', dateSeen: '',
       museum: g.museum, city: g.city || '', country: g.country || '', notes: '' };
     if (same) { rec.lat = same.lat; rec.lng = same.lng; }
+    var wq = /Q\d+$/.exec(String(w.id || ''));
+    if (wq) rec.wikidataId = wq[0];
     try {
       var d = await wikiLookup(w.title, w.artist);
       if (d) {
@@ -4805,7 +4817,7 @@ var WORLD_WATER = [
 
   /* ----- visit plan: the works still to see at one museum ----- */
   var plan = { key: null, complete: null, done: {}, start: 0, museum: '', city: '', country: '' };
-  function museumKey(it) { return norm(it.museum).toLowerCase() + '|' + norm(it.city).toLowerCase(); }
+  function museumKey(it) { return normKey(it.museum) + '|' + normKey(it.city); }
   function openPlan(key) {
     plan.key = key; plan.complete = null; plan.done = {}; plan.start = Date.now();
     var f = items.find(function (i) { return museumKey(i) === key; }) || {};
@@ -5138,7 +5150,7 @@ var WORLD_WATER = [
   function resetDraft(it) {
     revokePreviews();
     var ids = it ? photoList(it) : [];
-    draft = { photos: ids.map(function (id) { return { id: id }; }), origIds: ids.slice(), autoCoords: null };
+    draft = { photos: ids.map(function (id) { return { id: id }; }), origIds: ids.slice(), autoCoords: null, wikidataId: qidOf(it), wikidataTitle: it ? norm(it.title) : '' };
   }
   function draftSrc(ph) { return ph.preview || photoUrl(ph.id); }
   function renderPhoto() {
@@ -5294,7 +5306,7 @@ var WORLD_WATER = [
     /* capture the museum now, so changing it later cannot affect these photos */
     var ctx = visitCtx();
     var museum = ctx ? ctx.museum : '';
-    var place = ctx && (norm(ctx.city) || norm(ctx.country)) ? { city: norm(ctx.city), country: norm(ctx.country) } : museum ? items.concat(drafts).find(function (i) { return norm(i.museum).toLowerCase() === museum.toLowerCase() && (norm(i.city) || norm(i.country)); }) : null;
+    var place = ctx && (norm(ctx.city) || norm(ctx.country)) ? { city: norm(ctx.city), country: norm(ctx.country) } : museum ? items.concat(drafts).find(function (i) { return normKey(i.museum) === normKey(museum) && (norm(i.city) || norm(i.country)); }) : null;
     if (!place && museum) place = lookupPlace(museum);
     var now = Date.now();
     // The iPhone photo picker can hand over the same choice twice if its button is tapped more than once; ignore a repeat that arrives within a few seconds.
@@ -5858,10 +5870,12 @@ var WORLD_WATER = [
     if (draftSubject) it.subject = draftSubject;
     if (yearEstSrc && it.year === yearEstVal) it.yearEst = yearEstSrc;
     if (draftFav) it.favorite = true;
-    var museumKey = it.museum.toLowerCase();
-    if (it.museum && existing && hasCoords(existing) && norm(existing.museum).toLowerCase() === museumKey) {
+    // The Wikidata id stays only while the title is still the one it was found for; a new title means it may be another work.
+    if (draft.wikidataId && normKey(title) && normKey(title) === normKey(draft.wikidataTitle)) it.wikidataId = draft.wikidataId;
+    var museumNorm = normKey(it.museum);
+    if (it.museum && existing && hasCoords(existing) && normKey(existing.museum) === museumNorm) {
       it.lat = existing.lat; it.lng = existing.lng;
-    } else if (it.museum && draft.autoCoords && draft.autoCoords.museum === museumKey) {
+    } else if (it.museum && draft.autoCoords && draft.autoCoords.museum === museumNorm) {
       it.lat = draft.autoCoords.lat; it.lng = draft.autoCoords.lng;
     } else if (it.museum) {
       withPin(it, it.museum);
@@ -6418,6 +6432,7 @@ var WORLD_WATER = [
       b.addEventListener('click', function () {
         $('f-title').value = w[1]; $('f-title').dispatchEvent(new Event('input', { bubbles: true }));
         RECOG.qid = w[0]; RECOG.qidTitle = norm(w[1]);
+        if (/^Q\d+$/.test(w[0] || '')) { draft.wikidataId = w[0]; draft.wikidataTitle = norm(w[1]); }
         $('f-artist').value = /^Q\d+$/.test(w[2] || '') ? '' : (w[2] || ''); $('f-artist').dispatchEvent(new Event('input', { bubbles: true }));
         out.hidden = true;
         $('autofillNote').textContent = 'Found it. Filling in the rest\u2026';
@@ -6520,6 +6535,7 @@ var WORLD_WATER = [
         return;
       }
       var filled = 0;
+      if (/^Q\d+$/.test(norm(data.wikidataId))) { draft.wikidataId = norm(data.wikidataId); draft.wikidataTitle = norm($('f-title').value); }
       var map = { artist: 'f-artist', year: 'f-year', medium: 'f-medium', museum: 'f-museum', city: 'f-city', country: 'f-country' };
       Object.keys(map).forEach(function (k) {
         var v = norm(data[k]).slice(0, 120);
@@ -6538,7 +6554,7 @@ var WORLD_WATER = [
       syncMediumSelect();
       var la = Number(data.lat), lo = Number(data.lng);
       if (data.lat != null && data.lng != null && isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 && !(la === 0 && lo === 0)) {
-        draft.autoCoords = { lat: la, lng: lo, museum: norm($('f-museum').value).toLowerCase() };
+        draft.autoCoords = { lat: la, lng: lo, museum: normKey($('f-museum').value) };
       }
       if (data.subject && SUBJECTS.indexOf(data.subject) >= 0 && !draftSubject) { draftSubject = data.subject; renderSubject(); filled++; }
       var newTitle = norm(data.title).slice(0, 160);
@@ -6815,7 +6831,7 @@ var WORLD_WATER = [
         if (v && (!norm(next[k]) || (k === 'year' && next.yearEst))) { next[k] = v; if (k === 'year') delete next.yearEst; filled++; }
       });
       if (filled) {
-        if (norm(next.museum) && norm(next.museum).toLowerCase() !== norm(d.museum).toLowerCase()) { delete next.lat; delete next.lng; withPin(next, next.museum); }
+        if (norm(next.museum) && normKey(next.museum) !== normKey(d.museum)) { delete next.lat; delete next.lng; withPin(next, next.museum); }
         await saveItem(next);
       }
       toast(filled ? 'Filled in from the label. Check it in Drafts.' : 'Photo saved. Nothing new on that label.');
@@ -6994,13 +7010,13 @@ var WORLD_WATER = [
     }
     var top = function (field, title, kind) {
       var m = {}, shown = {};
-      items.forEach(function (i) { var raw = norm(i[field]), k = raw.toLowerCase(); if (!k) return; m[k] = (m[k] || 0) + 1; if (!shown[k]) shown[k] = raw; });
+      items.forEach(function (i) { var raw = norm(i[field]), k = normKey(raw); if (!k) return; m[k] = (m[k] || 0) + 1; if (!shown[k]) shown[k] = raw; });
       var list = Object.keys(m).sort(function (a, b) { return m[b] - m[a] || (shown[a] < shown[b] ? -1 : 1); }).slice(0, 5);
       if (!list.length) return;
       var most = m[list[0]];
       var sec = el('section', { class: 'pf-sec' }, el('h3', { text: title }));
       list.forEach(function (k) {
-        var lead = kind === 'pic' ? pic(function (i) { return norm(i[field]).toLowerCase() === k; }) : null;
+        var lead = kind === 'pic' ? pic(function (i) { return normKey(i[field]) === k; }) : null;
         sec.append(el('div', { class: 'pf-row pf-rich' + (lead ? ' pic' : '') }, lead,
           el('span', { class: 'pf-name' }, el('span', { text: shown[k] }), el('span', { class: 'pf-meter' }, el('i', { style: 'width:' + Math.round(m[k] / most * 100) + '%' }))),
           el('em', { text: String(m[k]) })));
@@ -7673,7 +7689,7 @@ var WORLD_WATER = [
     if (!need.length || !aiOn()) return;
     var groups = {};
     need.forEach(function (it) {
-      var k = [norm(it.museum), norm(it.city), norm(it.country)].join('|').toLowerCase();
+      var k = [it.museum, it.city, it.country].map(normKey).join('|');
       if (!groups[k]) groups[k] = { key: k, museum: norm(it.museum), city: norm(it.city), country: norm(it.country), items: [] };
       groups[k].items.push(it);
     });
@@ -7994,9 +8010,12 @@ var WORLD_WATER = [
     $('backupFallback').hidden = true;
     $('importBtn').disabled = true;
     // Untitled works are told apart by when they were added, which a backup keeps, so importing twice does not double them.
-    var key = function (x) { return norm(x.title) ? [x.title, x.artist, x.year].map(norm).join('|').toLowerCase() : typeof x.createdAt === 'number' ? 'untitled|' + x.createdAt : ''; };
-    var have = {};
-    allItems.forEach(function (x) { if (key(x)) have[key(x)] = true; });
+    var key = function (x) { return norm(x.title) ? [x.title, x.artist, x.year].map(normKey).join('|') : typeof x.createdAt === 'number' ? 'untitled|' + x.createdAt : ''; };
+    // A Wikidata id is checked first. Only a work with no id is matched by title, artist and year (and an id-less work already here also counts, since older works have none).
+    var haveQ = {}, haveText = {}, haveTextNoId = {};
+    var remember = function (x) { var q = qidOf(x), k = key(x); if (q) haveQ[q] = true; if (k) { haveText[k] = true; if (!q) haveTextNoId[k] = true; } };
+    var alreadyHave = function (x) { var q = qidOf(x), k = key(x); if (q) return !!haveQ[q] || (!!k && !!haveTextNoId[k]); return !!k && !!haveText[k]; };
+    allItems.forEach(remember);
     var no = nextNo(), added = 0, addedDrafts = 0, skipped = 0, photosLost = 0, bad = 0, addedMov = 0, badFiles = 0, goodFiles = 0;
     var seenParts = {}, expectedParts = 0;
     try {
@@ -8013,7 +8032,7 @@ var WORLD_WATER = [
           rows[i] = null; // let the phone free this work's photo text as soon as it is saved
           if (!p) { bad++; continue; }
           // Check "already here" first: a work with no title is matched by when it was added, and a details-only backup has no photos for it.
-          if (key(p) && have[key(p)]) { skipped++; continue; }
+          if (alreadyHave(p)) { skipped++; continue; }
           if (!norm(p.title) && !(Array.isArray(p.photos) ? p.photos.length : p.photo)) { bad++; continue; }
           var it = {
             id: newId(), no: p.draft === true ? 0 : no++, createdAt: typeof p.createdAt === 'number' ? p.createdAt : Date.now(),
@@ -8026,6 +8045,7 @@ var WORLD_WATER = [
           if (SUBJECTS.indexOf(p.subject) >= 0) it.subject = p.subject;
           if (p.favorite === true) it.favorite = true;
           if (p.frame === 1 || p.frame === 2 || p.frame === 3) it.frame = p.frame;
+          if (qidOf(p)) it.wikidataId = qidOf(p);
           if (p.draft === true) it.draft = true;
           if (p.example === true) it.example = true;
           if (typeof p.lat === 'number' && typeof p.lng === 'number' && isFinite(p.lat) && isFinite(p.lng)) { it.lat = p.lat; it.lng = p.lng; }
@@ -8040,7 +8060,7 @@ var WORLD_WATER = [
           }
           if (newIds.length) { it.photoId = newIds[0]; it.photoIds = newIds; }
           await saveItem(it);
-          have[key(it)] = true;
+          remember(it);
           if (it.draft) addedDrafts++; else added++;
         }
         rows = null;
@@ -8286,7 +8306,7 @@ var WORLD_WATER = [
     var creatorId = wdIds(e, 'P170')[0];
     var genreIds = wdIds(e, 'P136');
     var more = await wdEntities(matIds.concat(mvIds, genreIds, museumId ? [museumId] : []));
-    var data = { title: wdLabel(e), artist: best.names[0] || '', year: wdYear(e), confidence: 'high' };
+    var data = { title: wdLabel(e), artist: best.names[0] || '', year: wdYear(e), confidence: 'high', wikidataId: /^Q\d+$/.test(e.id || '') ? e.id : (qid || '') };
     data.medium = wdMedium(matIds.map(function (id) { return wdLabel(more[id]); }));
     var mvLabels = mvIds.map(function (id) { return wdLabel(more[id]); });
     if (!mvLabels.length && creatorId && linked[creatorId]) {
