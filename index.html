@@ -1718,7 +1718,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 19:20</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 19:45</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -1820,10 +1820,43 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </label>
       <div class="pickrow museumsug yearsug" id="yearSug" hidden></div>
       <p class="yearest" id="yearEst" hidden></p>
+    </div>
+
+    <div class="wp-card">
       <label class="wp-row" for="f-museum"><span class="k">Museum</span>
         <input type="text" id="f-museum" placeholder="Add museum" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words">
       </label>
       <div class="pickrow museumsug" id="museumSug" hidden></div>
+      <label class="wp-row" for="f-location" id="locRow"><span class="k">Location</span>
+        <input type="text" id="f-location" placeholder="New York, United States" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words">
+      </label>
+      <div hidden><input type="text" id="f-city" tabindex="-1"><input type="text" id="f-country" tabindex="-1"></div>
+      <label class="wp-row" for="f-room"><span class="k">Room</span>
+        <input type="text" id="f-room" placeholder="Room 12" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words">
+      </label>
+    </div>
+
+    <div class="wp-card">
+      <div class="wp-row wp-stack" id="medInline"><span class="k">Medium</span><div id="medInlineBox"></div></div>
+      <button type="button" class="wp-row wp-valrow" id="medRow" hidden aria-haspopup="dialog"><span class="k">Medium</span><span class="val" id="medVal"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <button type="button" class="wp-row wp-valrow" id="mvValRow" aria-haspopup="dialog" hidden><span class="k">Movement</span><span class="val" id="mvVal"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <div class="wp-row wp-stack mvfield" id="mvField">
+        <span class="k">Movement</span>
+        <div class="pickrow" id="mvRow" role="group" aria-label="Art movement">
+          <span id="mvChips" class="mvchips"></span>
+          <button type="button" class="pick more" id="mvBtn" aria-haspopup="dialog">+ Add movement</button>
+        </div>
+      </div>
+      <button type="button" class="wp-row wp-valrow" id="subValRow" aria-haspopup="dialog"><span class="k">Subject</span><span class="val" id="subVal"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <label class="wp-row" for="f-dims"><span class="k">Dimensions</span>
+        <input type="text" id="f-dims" placeholder="73 × 92 cm" autocomplete="off" autocorrect="off" spellcheck="false">
+      </label>
+    </div>
+
+    <div class="wp-card">
+      <label class="wp-row wp-stack" for="f-notes"><span class="k">Notes</span>
+        <textarea id="f-notes" rows="3" placeholder="What stood out, when it is on view"></textarea>
+      </label>
     </div>
 
     <fieldset class="wp-status" hidden>
@@ -1831,43 +1864,6 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       <label class="opt"><input type="radio" name="status" value="want" checked><span>To see</span></label>
       <label class="opt"><input type="radio" name="status" value="seen"><span>Seen</span></label>
     </fieldset>
-
-    <div class="wp-more">
-      <button type="button" class="wp-moretoggle" id="moreToggle" aria-expanded="false" aria-controls="moreBox"><span>More details <small id="moreHint">medium, movement, subject</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div class="wp-morebox" id="moreBox" hidden>
-        <div class="wp-row wp-stack" id="medInline"><span class="k">Medium</span><div id="medInlineBox"></div></div>
-        <button type="button" class="wp-row wp-valrow" id="medRow" hidden aria-haspopup="dialog"><span class="k">Medium</span><span class="val" id="medVal"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
-        <button type="button" class="wp-row wp-valrow" id="mvValRow" aria-haspopup="dialog" hidden><span class="k">Movement</span><span class="val" id="mvVal"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
-        <div class="wp-row wp-stack mvfield" id="mvField">
-          <span class="k">Movement</span>
-          <div class="pickrow" id="mvRow" role="group" aria-label="Art movement">
-            <span id="mvChips" class="mvchips"></span>
-            <button type="button" class="pick more" id="mvBtn" aria-haspopup="dialog">+ Add movement</button>
-          </div>
-        </div>
-        <button type="button" class="wp-row wp-valrow" id="subValRow" aria-haspopup="dialog"><span class="k">Subject</span><span class="val" id="subVal"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
-      </div>
-    </div>
-
-    <div class="wp-more" id="extraWrap">
-      <button type="button" class="wp-moretoggle" id="extraToggle" aria-expanded="false" aria-controls="extraBox"><span>Extra details <small id="extraHint">location, dimensions, notes</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
-      <div class="wp-morebox" id="extraBox" hidden>
-        <label class="wp-row" for="f-location" id="locRow"><span class="k">Location</span>
-          <input type="text" id="f-location" placeholder="New York, United States" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words">
-        </label>
-        <div hidden><input type="text" id="f-city" tabindex="-1"><input type="text" id="f-country" tabindex="-1"></div>
-        <label class="wp-row" for="f-dims"><span class="k">Dimensions</span>
-          <input type="text" id="f-dims" placeholder="73 × 92 cm" autocomplete="off" autocorrect="off" spellcheck="false">
-        </label>
-        <label class="wp-row" for="f-room"><span class="k">Room</span>
-          <input type="text" id="f-room" placeholder="Room 12" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words">
-        </label>
-        <label class="wp-row wp-stack" for="f-notes"><span class="k">Notes</span>
-          <textarea id="f-notes" rows="3" placeholder="What stood out, which room, when it is on view"></textarea>
-        </label>
-      </div>
-    </div>
-
     <div class="sheet-foot" id="sheetFoot"></div>
   </form>
 </div>
@@ -4006,7 +4002,7 @@ var WORLD_WATER = [
   $('medRow').addEventListener('click', openMedSheet);
   $('medsDone').addEventListener('click', closeMedSheet);
   $('medSheet').addEventListener('mousedown', function (e) { if (e.target === $('medSheet')) closeMedSheet(); });
-  $('f-medium').addEventListener('input', function () { $('medVal').textContent = norm($('f-medium').value) || 'Add medium'; $('medVal').classList.toggle('empty', !norm($('f-medium').value)); updateComplete(); moreSummary(); scheduleSave(); });
+  $('f-medium').addEventListener('input', function () { $('medVal').textContent = norm($('f-medium').value) || 'Add medium'; $('medVal').classList.toggle('empty', !norm($('f-medium').value)); updateComplete(); scheduleSave(); });
   $('f-medium').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); closeMedSheet(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('medSheet').hidden) { e.stopPropagation(); closeMedSheet(); } }, true);
   $('f-medium').addEventListener('change', function () { syncMediumSelect(); });
@@ -5626,16 +5622,15 @@ var WORLD_WATER = [
   // Everything still missing, each with what tapping it does.
   function needItems() {
     // Medium, movement and location live in More details, so open it first.
-    var reveal = function () { if ($('moreBox').hidden) setMore(true); };
-    var go = function (id, inMore) { return function () { if (inMore) reveal(); var f = $(id); if (f) f.focus(); }; };
+    var go = function (id) { return function () { var f = $(id); if (f) f.focus(); }; };
     var out = [];
     if (!(draft && draft.photos || []).length) out.push({ label: 'Photo', go: function () { $('photoInput').click(); } });
     if (!norm($('f-title').value)) out.push({ label: 'Title', go: go('f-title') });
     if (!norm($('f-artist').value)) out.push({ label: 'Artist', go: go('f-artist') });
     if (!norm($('f-year').value)) out.push({ label: 'Year', go: go('f-year') });
-    if (!norm($('f-medium').value)) out.push({ label: 'Medium', go: function () { reveal(); if (!$('medRow').hidden) openMedSheet(); else go('f-medium')(); } });
-    if (!(draftMov || []).length) out.push({ label: 'Art movement', go: function () { reveal(); openMvSheet(); } });
-    if (!draftSubject) out.push({ label: 'Subject', go: function () { reveal(); renderSubject(); $('subSheet').hidden = false; } });
+    if (!norm($('f-medium').value)) out.push({ label: 'Medium', go: function () { if (!$('medRow').hidden) openMedSheet(); else go('f-medium')(); } });
+    if (!(draftMov || []).length) out.push({ label: 'Art movement', go: function () { openMvSheet(); } });
+    if (!draftSubject) out.push({ label: 'Subject', go: function () { renderSubject(); $('subSheet').hidden = false; } });
     if (!norm($('f-museum').value)) out.push({ label: 'Museum', go: go('f-museum') });
     return out;
   }
@@ -5679,7 +5674,7 @@ var WORLD_WATER = [
     SUBJECTS.forEach(function (n) {
       row.append(el('button', { type: 'button', class: 'pick', 'aria-pressed': String(draftSubject === n), onclick: function () {
         draftSubject = draftSubject === n ? '' : n;
-        renderSubject(); moreSummary(); scheduleSave();
+        renderSubject(); scheduleSave();
       } }, n));
     });
   }
@@ -5688,27 +5683,8 @@ var WORLD_WATER = [
   $('subsDone').addEventListener('click', closeSubSheet);
   $('subSheet').addEventListener('mousedown', function (e) { if (e.target === $('subSheet')) closeSubSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('subSheet').hidden) { e.stopPropagation(); closeSubSheet(); } }, true);
-  function moreSummary() {
-    var bits = [norm($('f-medium').value), draftSubject].concat(draftMov.slice(0, 2)).filter(Boolean);
-    $('moreHint').textContent = bits.length ? bits.join(' \u00b7 ') : 'medium, movement, subject';
-    var ex = [norm($('f-city').value), norm($('f-dims').value), norm($('f-room').value), norm($('f-notes').value) ? 'notes' : ''].filter(Boolean);
-    $('extraHint').textContent = ex.length ? ex.join(' \u00b7 ') : 'location, dimensions, notes';
-  }
-  function setMore(open) {
-    $('moreHint').hidden = open;
-    $('moreBox').hidden = !open;
-    $('moreToggle').setAttribute('aria-expanded', String(open));
-  }
-  $('moreToggle').addEventListener('click', function () { setMore($('moreBox').hidden); });
-  // Extra details: things that are nice to keep but never count as missing.
-  function setExtra(open) {
-    $('extraHint').hidden = open;
-    $('extraBox').hidden = !open;
-    $('extraToggle').setAttribute('aria-expanded', String(open));
-  }
-  $('extraToggle').addEventListener('click', function () { setExtra($('extraBox').hidden); });
-  $('form').addEventListener('input', function () { updateComplete(); moreSummary(); scheduleSave(); });
-  $('form').addEventListener('change', function () { updateComplete(); moreSummary(); scheduleSave(); });
+  $('form').addEventListener('input', function () { updateComplete(); scheduleSave(); });
+  $('form').addEventListener('change', function () { updateComplete(); scheduleSave(); });
   $('f-year').addEventListener('input', renderMvSuggest);
   $('f-year').addEventListener('focus', function () { yearFocused = true; renderYearSug(); });
   $('f-year').addEventListener('input', renderYearSug);
@@ -5909,9 +5885,6 @@ var WORLD_WATER = [
     syncAutofill();
     orderSuggest();
     $('f-del').hidden = !editingId; syncMoreBtn();
-    setMore(false);
-    setExtra(false);
-    moreSummary();
     setSaveState('');
     wizStep = null;
     renderFoot();
@@ -6444,13 +6417,13 @@ var WORLD_WATER = [
       if (data.lat != null && data.lng != null && isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 && !(la === 0 && lo === 0)) {
         draft.autoCoords = { lat: la, lng: lo, museum: norm($('f-museum').value).toLowerCase() };
       }
-      if (data.subject && SUBJECTS.indexOf(data.subject) >= 0 && !draftSubject) { draftSubject = data.subject; renderSubject(); moreSummary(); filled++; }
+      if (data.subject && SUBJECTS.indexOf(data.subject) >= 0 && !draftSubject) { draftSubject = data.subject; renderSubject(); filled++; }
       var newTitle = norm(data.title).slice(0, 160);
       var oldTitle = norm($('f-title').value);
       if (newTitle && newTitle.toLowerCase() !== oldTitle.toLowerCase()) { $('f-title').value = newTitle; if (!oldTitle) filled++; } // a title you already typed being tidied up is not a new field
       note.textContent = filled ? 'Filled ' + filled + (filled === 1 ? ' field.' : ' fields.') + ' Check them over.' + (sampleFn.wiki ? ' Source: Wikidata.' : '') : 'Nothing new to fill in.';
       syncPlaceUI();
-      if (filled) { moreSummary(); scheduleSave(); }
+      if (filled) { scheduleSave(); }
     } catch (err) {
       var code = err && err.code;
       if (code === 'not_granted' || code === 'sampling_disabled' || code === 'not_declared' || code === 'capability_disabled' || code === 'capability_removed') {
@@ -6677,8 +6650,7 @@ var WORLD_WATER = [
         // A year read from the label replaces one that was only estimated from the artist or movement.
         if (v && (!norm(input.value) || (k === 'year' && yearEstSrc && norm(input.value) === yearEstVal))) { input.value = v; if (k === 'year') { yearEstSrc = ''; syncYearEst(); } filled++; }
       });
-      syncMediumSelect(); moreSummary();
-      note.textContent = filled ? 'Filled ' + filled + (filled === 1 ? ' field' : ' fields') + ' from the label. Check them over.' : 'Nothing new on that label.';
+      syncMediumSelect();       note.textContent = filled ? 'Filled ' + filled + (filled === 1 ? ' field' : ' fields') + ' from the label. Check them over.' : 'Nothing new on that label.';
       if (filled) scheduleSave();
       // With a title in place, the usual lookup can fill in the rest (movement, subject, museum).
       if (filled && norm($('f-title').value) && !$('autofillRow').hidden && !$('autofillBtn').disabled) { note.textContent = 'Read the label. Filling in the rest\u2026'; $('autofillBtn').click(); }
