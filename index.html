@@ -827,6 +827,11 @@ body.is-empty .top { margin-bottom: 18px; }
 .buildline { margin: 18px 0 4px; text-align: center; font-size: 12px; color: var(--muted); }
 .backup .backup-last { margin: 0 0 12px; color: var(--muted); }
 .backup .backup-last.due { color: var(--ink); }
+.st-box { margin-top: 12px; padding-top: 24px; border-top: 1px solid var(--line); max-width: 560px; }
+.st-box h2 { font-family: var(--font-display); font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+.st-box p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
+.st-box .st-used { color: var(--ink); }
+.st-box .st-warn { color: var(--ink); }
 .stats { margin-top: 20px; padding: 12px 0; }
 .stat .n { font-size: 24px; }
 button.stat { font: inherit; color: inherit; background: none; border: 0; border-radius: 8px; cursor: pointer; }
@@ -1705,6 +1710,11 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     <button type="button" class="morerow" id="noPhotoBtn">Add a work without a photo</button>
     <button type="button" class="morerow" id="tourBtn">How it works</button>
     <button type="button" class="morerow" id="recogRemoveBtn" hidden>Remove the recognition download</button>
+    <section class="st-box" aria-labelledby="storageTitle">
+      <h2 id="storageTitle">Storage</h2>
+      <p class="st-used" id="storageUsed" role="status">Checking…</p>
+      <p class="st-warn" id="storageWarn" hidden>Your phone may clear this app's storage if space runs low—keep backups current (and add this app to your Home Screen).</p>
+    </section>
     <section class="backup" aria-labelledby="backupTitle">
       <h2 id="backupTitle">Backup</h2>
       <p>Save a copy of your works and photos to keep somewhere safe, or restore one you saved before.</p>
@@ -1736,7 +1746,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 21:29</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 21:58</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -7098,8 +7108,30 @@ var WORLD_WATER = [
     $('settingsBtn').hidden = name !== 'profile'; $('setBack').hidden = name === 'profile';
     $('moreTitle').textContent = name === 'settings' ? 'Settings' : (name === 'pick' ? 'Choose a work' : 'Profile');
     $('settingsBody').scrollTop = 0; $('profileBody').scrollTop = 0; $('pickBody').scrollTop = 0;
+    if (name === 'settings') refreshStorageInfo();
   }
   function showSettings(on) { showPane(on ? 'settings' : 'profile'); }
+  // Storage readout: how much space the app uses, and whether the phone has promised not to clear it.
+  function formatBytes(n) {
+    if (!(n >= 0)) return '';
+    if (n >= 1024 * 1024 * 1024) return (n / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    var mb = n / (1024 * 1024);
+    return (mb >= 10 ? Math.round(mb) : mb.toFixed(1)) + ' MB';
+  }
+  async function refreshStorageInfo() {
+    var used = $('storageUsed'), warn = $('storageWarn');
+    var stor = navigator.storage;
+    try {
+      if (stor && stor.estimate) {
+        var est = await stor.estimate();
+        used.textContent = 'Storage used: ' + formatBytes(est.usage || 0);
+      } else { used.textContent = 'Storage used: not available on this phone.'; }
+    } catch (e) { used.textContent = 'Storage used: not available right now.'; }
+    try {
+      var kept = !!(stor && stor.persisted) && await stor.persisted();
+      warn.hidden = kept;
+    } catch (e) { warn.hidden = false; }
+  }
   function openSettings() { showSettings(true); }
   function closeSettings() { showSettings(false); }
   $('settingsBtn').addEventListener('click', openSettings);
