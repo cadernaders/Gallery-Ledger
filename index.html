@@ -1468,6 +1468,11 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .pf-frame:active { opacity: .7; }
 .pf-portrait { margin: 0 auto; max-width: 30ch; text-align: center; font-family: var(--font-display); font-style: italic; font-size: 17px; line-height: 1.4; color: var(--muted); text-wrap: balance; }
 .pf-pick { display: grid; gap: 0; align-content: start; }
+.pf-pick { min-height: min(56vh, 460px); }
+@supports (height: 1dvh) { .pf-pick { min-height: min(56dvh, 460px); } }
+.pf-findwrap { position: sticky; top: 0; z-index: 2; padding: 2px 0 10px; background: var(--surface); }
+.pf-find { display: block; width: 100%; height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.pf-find:focus { outline: none; border-color: var(--muted); }
 .pf-prow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
 .pf-prow .pf-pn { flex: 1; min-width: 0; font-size: 16px; }
 .pf-prow .pf-pn small { display: block; font-size: 13px; color: var(--muted); }
@@ -1706,7 +1711,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 17:20</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 17:40</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button></div>
   </div>
@@ -6788,14 +6793,29 @@ var WORLD_WATER = [
     var body = $('pickBody'); body.replaceChildren();
     var pool = items.filter(function (i) { return photoList(i).length; });
     var cur = items.filter(function (i) { return i.frame === n; })[0];
-    if (cur) body.append(el('button', { type: 'button', class: 'pf-prow clear', onclick: function () { setFrame(null); } }, el('span', { class: 'pf-pic' }), el('span', { class: 'pf-pn', text: 'Empty this frame' })));
-    if (!pool.length) body.append(el('p', { class: 'pf-empty', text: 'Add a photo to a work and you can place it in a frame.' }));
     pool.sort(function (a, b) { return (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || String(a.title || '').localeCompare(String(b.title || '')); });
-    pool.forEach(function (i) {
-      body.append(el('button', { type: 'button', class: 'pf-prow' + (cur && cur.id === i.id ? ' on' : ''), onclick: function () { setFrame(i); } },
-        el('span', { class: 'pf-pic' }, el('img', { src: thumbUrl(photoList(i)[0]), alt: '', loading: 'lazy' })),
-        el('span', { class: 'pf-pn' }, el('span', { text: i.title || 'Untitled' }), norm(i.artist) ? el('small', { text: norm(i.artist) }) : null)));
-    });
+    var list = el('div', { class: 'pf-plist' });
+    var find = el('input', { type: 'search', class: 'pf-find', placeholder: 'Search your works', 'aria-label': 'Search your works', enterkeyhint: 'search', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false' });
+    function fill() {
+      var words = norm(find.value).toLowerCase().split(/\s+/).filter(Boolean);
+      list.replaceChildren();
+      if (cur && !words.length) list.append(el('button', { type: 'button', class: 'pf-prow clear', onclick: function () { setFrame(null); } }, el('span', { class: 'pf-pic' }), el('span', { class: 'pf-pn', text: 'Empty this frame' })));
+      var shown = pool.filter(function (i) {
+        var hay = [i.title, i.artist, i.museum, i.city, i.year, i.medium, movList(i).join(' ')].map(norm).join(' ').toLowerCase();
+        return words.every(function (w) { return hay.indexOf(w) >= 0; });
+      });
+      if (!pool.length) list.append(el('p', { class: 'pf-empty', text: 'Add a photo to a work and you can place it in a frame.' }));
+      else if (!shown.length) list.append(el('p', { class: 'pf-empty', text: 'No works match that.' }));
+      shown.forEach(function (i) {
+        list.append(el('button', { type: 'button', class: 'pf-prow' + (cur && cur.id === i.id ? ' on' : ''), onclick: function () { setFrame(i); } },
+          el('span', { class: 'pf-pic' }, el('img', { src: thumbUrl(photoList(i)[0]), alt: '', loading: 'lazy' })),
+          el('span', { class: 'pf-pn' }, el('span', { text: i.title || 'Untitled' }), norm(i.artist) ? el('small', { text: norm(i.artist) }) : null)));
+      });
+    }
+    find.addEventListener('input', fill);
+    if (pool.length) body.append(el('div', { class: 'pf-findwrap' }, find));
+    body.append(list);
+    fill();
     showPane('pick');
   }
   async function setFrame(it) {
