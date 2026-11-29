@@ -664,6 +664,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mv-key li i { width: 10px; height: 10px; border-radius: 50%; flex: none; background: hsl(var(--h) 52% var(--mv-l)); }
 .mv-key li span { font-weight: 400; color: var(--muted); }
 /* The key floats over the top of the timeline without taking any room, so turning it on or off never moves the works. */
+.mv-key li { transition: opacity .25s ease; }
+.mv-key.follow li:not(.vis):not(.on) { opacity: .55; }
 .mv-keywrap { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 12; height: 42px; }
 .tlhead > .mv-keywrap { margin-bottom: -42px !important; }
 .mv-keywrap > .mv-key { position: static !important; margin: 0 !important; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; height: 42px; box-sizing: border-box; padding: 0 14px; align-items: center; gap: 16px; max-height: none; scrollbar-width: none; }
@@ -1839,7 +1841,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 11:05</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 11:40</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -3392,6 +3394,51 @@ var WORLD_WATER = [
   }
 
   // Makes one movement stand out on the timeline: its line grows and the others, and the works outside it, step back.
+  /* The key follows the timeline: scroll down and it glides right, scroll up and it glides left, keeping the movements
+     on screen in view. It stays put while a movement is pinned (tapped), and while a finger is on the key itself. */
+  var keyFollow = { raf: 0, anim: 0, holdY: null, vis: '' };
+  function keyFollowRun() {
+    keyFollow.raf = 0;
+    var list = document.querySelector('.mv-key');
+    if (!list || ui.mvfocus) return;
+    var max = list.scrollWidth - list.clientWidth;
+    if (max < 4) return; /* everything fits: nothing to move */
+    if (keyFollow.holdY !== null) { if (Math.abs(window.scrollY - keyFollow.holdY) < 30) return; keyFollow.holdY = null; }
+    var wrap = list.parentNode, top = (wrap ? wrap.getBoundingClientRect().bottom : 0) + 2;
+    var tb = $('tabbar'), bottom = tb && !tb.hidden ? tb.getBoundingClientRect().top : window.innerHeight;
+    var seen = {}, any = false, items = document.querySelectorAll('.tl .tl-item');
+    for (var i = 0; i < items.length; i++) {
+      var r = items[i].getBoundingClientRect();
+      if (r.bottom < top) continue;
+      if (r.top > bottom) break;
+      (items[i].getAttribute('data-mvs') || '').split('|').forEach(function (n) { if (n) { seen[n] = true; any = true; } });
+    }
+    var lis = list.querySelectorAll('li'), first = null, sig = '';
+    for (var k = 0; k < lis.length; k++) {
+      var on = !!seen[lis[k].getAttribute('data-mv')];
+      if (on) { sig += k + ','; if (first === null) first = lis[k]; }
+      lis[k].classList.toggle('vis', on);
+    }
+    list.classList.toggle('follow', any);
+    if (!first) return; /* nothing chosen is on screen: leave the key where it is */
+    var target = Math.max(0, Math.min(max, first.offsetLeft - list.offsetLeft - 14 - (first === lis[0] ? 14 : 0)));
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm) { list.scrollLeft = target; return; }
+    cancelAnimationFrame(keyFollow.anim);
+    var step = function () {
+      var cur = list.scrollLeft, d = target - cur;
+      if (Math.abs(d) < 0.6) { list.scrollLeft = target; return; }
+      list.scrollLeft = cur + d * 0.16;
+      keyFollow.anim = requestAnimationFrame(step);
+    };
+    keyFollow.anim = requestAnimationFrame(step);
+  }
+  function keyFollowSoon() { if (!keyFollow.raf) keyFollow.raf = requestAnimationFrame(keyFollowRun); }
+  window.addEventListener('scroll', keyFollowSoon, { passive: true });
+  document.addEventListener('touchstart', function (e) {
+    if (e.target.closest && e.target.closest('.mv-key')) { keyFollow.holdY = window.scrollY; cancelAnimationFrame(keyFollow.anim); }
+  }, { passive: true });
+
   function focusMovement(name) {
     var t = document.querySelector('.tl');
     if (!t) return;
@@ -3576,6 +3623,7 @@ var WORLD_WATER = [
       keyList.addEventListener('scroll', keyFade, { passive: true });
       if (window.ResizeObserver) new ResizeObserver(keyFade).observe(keyList);
       requestAnimationFrame(keyFade);
+      setTimeout(keyFollowSoon, 60);
       holder.append(keyWrap);
     }
     var panelEl = null;
