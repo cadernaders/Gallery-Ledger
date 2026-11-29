@@ -242,6 +242,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .notice-btns { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .emptybox { margin-top: 14px; padding: 14px; border: 1px solid var(--danger); border-radius: 8px; }
 .emptybox p { color: var(--ink); }
+.bx-choice { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 10px; max-width: 360px; }
+.bx-choice[hidden] { display: none; }
+.bx-choice p { margin: 0; }
+.bx-choice p:first-child { color: var(--ink); }
+.bx-choice .btn { width: 100%; }
 .backup-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .backup > .backup-row { display: grid; grid-template-columns: 1fr 1fr; max-width: 360px; }
 .backup > .backup-row .btn { width: 100%; }
@@ -1707,9 +1712,15 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       <div class="backup-row">
         <button type="button" class="btn" id="exportBtn">Export backup</button>
         <button type="button" class="btn" id="importBtn">Import backup</button>
-        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <input type="file" id="importFile" accept=".json,application/json" multiple hidden>
         <button type="button" class="btn" id="saveBackupBtn" hidden>Save backup file</button>
         <button type="button" class="btn danger" id="emptyBtn" hidden>Empty ledger</button>
+      </div>
+      <div class="bx-choice" id="exportChoice" hidden>
+        <p>What would you like to save?</p>
+        <button type="button" class="btn primary" id="exportFull">Full backup (with photos)</button>
+        <button type="button" class="btn" id="exportLite">Details only (no photos)</button>
+        <p>A full backup with lots of photos is saved as several files of about 150 MB each.</p>
       </div>
       <div class="emptybox" id="emptyBox" hidden>
         <p id="emptyMsg"></p>
@@ -1725,7 +1736,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 20:10</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 20:11</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -7820,36 +7831,64 @@ var WORLD_WATER = [
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new Blob([bytes], { type: m[1] });
   }
-  async function buildBackup(withPhotos) {
-    var failed = 0, rows = [], works = 0, draftCount = 0;
+  /* A backup is built as a list of pieces and each file is made with new Blob(pieces), so the whole thing is never one giant
+     text string in memory. Each finished work is turned into a Blob straight away (the phone can keep those out of memory).
+     A full backup starts a new file after about 150 MB: every file is a complete backup file on its own ("Backup 2 of 3"). */
+  var BACKUP_CHUNK_BYTES = 150 * 1024 * 1024;
+  async function buildBackup(withPhotos, chunkBytes, onProgress) {
+    var limit = chunkBytes || BACKUP_CHUNK_BYTES;
+    var failed = 0, works = 0, draftCount = 0;
+    var exportedAt = JSON.stringify(new Date().toISOString());
+    var movs = JSON.stringify(customMovs.map(function (c) { return { name: c.name, s: c.s, e: c.e, h: c.h, media: cleanMedia(c.media) }; }));
+    var files = [], cur = null;
+    function add(piece) { cur.parts.push(piece); cur.size += typeof piece === 'string' ? piece.length : piece.size; }
+    function startFile() {
+      cur = { parts: [], size: 0, rows: 0 };
+      files.push(cur);
+      add('{"app":"gallery-ledger","version":1,"exportedAt":' + exportedAt + ',"part":' + files.length + ',"movements":' + (files.length === 1 ? movs : '[]') + ',"paintings":[');
+    }
+    startFile();
     for (var i = 0; i < allItems.length; i++) {
       var it = Object.assign({}, allItems[i]);
       delete it.id;
       if (allItems[i].draft) { it.draft = true; draftCount++; } else works++;
       var pids = photoList(allItems[i]);
+      var photoPieces = null;
       if (pids.length) {
         if (withPhotos) {
-          it.photos = [];
+          photoPieces = [];
           for (var k = 0; k < pids.length; k++) {
             try {
               var r = await fetch(photoUrl(pids[k]));
               if (!r.ok) throw new Error('fetch');
-              var b = await r.blob();
-              it.photos.push({ type: b.type || 'image/jpeg', data: await blobToDataUrl(b) });
+              var pb = await r.blob();
+              var url = await blobToDataUrl(pb);
+              // A data address holds only letters, digits and a few symbols, so it can go into the file as it is.
+              photoPieces.push(new Blob(['{"type":' + JSON.stringify(pb.type || 'image/jpeg') + ',"data":"', url, '"}']));
             } catch (e) { failed++; }
           }
         }
         delete it.photoId;
         delete it.photoIds;
       }
-      rows.push(it);
+      var text = JSON.stringify(it), row;
+      if (photoPieces) {
+        var rp = [text.slice(0, -1) + ',"photos":['];
+        photoPieces.forEach(function (pc, n) { if (n) rp.push(','); rp.push(pc); });
+        rp.push(']}');
+        row = new Blob(rp);
+      } else row = new Blob([text]);
+      if (cur.rows > 0 && cur.size + row.size > limit) startFile();
+      if (cur.rows > 0) add(',');
+      add(row);
+      cur.rows++;
+      if (onProgress && (i % 5 === 4 || i === allItems.length - 1)) onProgress(i + 1, allItems.length);
     }
-    var out = {
-      app: 'gallery-ledger', version: 1, exportedAt: new Date().toISOString(),
-      movements: customMovs.map(function (c) { return { name: c.name, s: c.s, e: c.e, h: c.h, media: cleanMedia(c.media) }; }),
-      paintings: rows
-    };
-    return { json: JSON.stringify(out), count: rows.length, works: works, drafts: draftCount, failed: failed };
+    var blobs = files.map(function (f) {
+      f.parts.push('],"parts":' + files.length + '}');
+      return new Blob(f.parts, { type: 'application/json' });
+    });
+    return { files: blobs, count: allItems.length, works: works, drafts: draftCount, failed: failed, withPhotos: !!withPhotos };
   }
   function backupCounts(works, drafts) {
     return works + (works === 1 ? ' finished work' : ' finished works') + ' and ' + drafts + (drafts === 1 ? ' draft' : ' drafts');
@@ -7859,42 +7898,60 @@ var WORLD_WATER = [
     $('backupFallback').hidden = false;
     $('backupNote').textContent = why;
   }
-  $('exportBtn').addEventListener('click', async function () {
+  function backupName(lite, n, total) {
+    var d = new Date();
+    return 'gallery-ledger-' + (lite ? 'details-' : 'backup-') + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') +
+      (total > 1 ? '-part-' + n + '-of-' + total : '') + '.json';
+  }
+  function backupSavedNote(b, total) {
+    return 'Backup ready: ' + backupCounts(b.works, b.drafts) +
+      (b.withPhotos ? (b.failed ? '. ' + b.failed + (b.failed === 1 ? ' photo' : ' photos') + ' could not be included' : ', with their photos') : ', details only, no photos') +
+      (total > 1 ? '. It is split into ' + total + ' files (Backup 1 of ' + total + ' and so on). Keep them together; when you import, pick all of them at once' : '') + '.';
+  }
+  async function runExport(withPhotos) {
     var btn = $('exportBtn'), note = $('backupNote');
     btn.disabled = true;
+    $('exportChoice').hidden = true;
     $('backupFallback').hidden = true;
     $('saveBackupBtn').hidden = true;
-    note.textContent = 'Preparing your backup\u2026';
+    note.textContent = 'Preparing your backup…';
     try {
-      var d = new Date();
-      var name = 'gallery-ledger-backup-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
       if (!allItems.length) { note.textContent = 'There is nothing to back up yet.'; return; }
-      if (downloadsApi) {
-        var b = await buildBackup(true);
-        try {
-          await downloadsApi.save({ filename: name, data: b.json });
-          markBackedUp(b.works);
-          note.textContent = 'Backup ready: ' + backupCounts(b.works, b.drafts) +
-            (b.failed ? '. ' + b.failed + (b.failed === 1 ? ' photo' : ' photos') + ' could not be included.' : ', with their photos.');
-        } catch (err) {
-          if (err && err.code === 'declined') note.textContent = 'Cancelled. Nothing was saved.';
-          else if (err && err.code === 'needtap' && err.file) {
-            pendingBackup = { file: err.file, count: b.works, works: b.works, drafts: b.drafts };
-            $('saveBackupBtn').hidden = false;
-            note.textContent = 'Your backup is ready (' + backupCounts(b.works, b.drafts) + '). Tap Save backup file, then choose Save to Files.';
-          }
-          else { var t = await buildBackup(false); showBackupText(t.json, 'Saving a file did not work here. Copy this text into a note instead. It holds your work details but not the photos.'); }
+      if (!downloadsApi) {
+        var t2 = await buildBackup(false, Infinity);
+        showBackupText(await t2.files[0].text(), 'Saving a file is not available here. Copy this text into a note instead. It holds your work details but not the photos.');
+        return;
+      }
+      var b = await buildBackup(withPhotos, withPhotos ? BACKUP_CHUNK_BYTES : Infinity, function (done, all) {
+        note.textContent = 'Preparing your backup… ' + done + ' of ' + all + ' works';
+      });
+      var total = b.files.length;
+      var list = b.files.map(function (blob, i) { return { filename: backupName(!withPhotos, i + 1, total), blob: blob }; });
+      try {
+        await downloadsApi.save({ files: list, filename: list[0].filename, data: list[0].blob });
+        markBackedUp(b.works, !withPhotos);
+        note.textContent = backupSavedNote(b, total);
+      } catch (err) {
+        if (err && err.code === 'declined') note.textContent = 'Cancelled. Nothing was saved.';
+        else if (err && err.code === 'needtap' && err.files) {
+          pendingBackup = { files: err.files, count: b.works, works: b.works, drafts: b.drafts, lite: !withPhotos, total: total };
+          $('saveBackupBtn').hidden = false;
+          note.textContent = 'Your backup is ready (' + backupCounts(b.works, b.drafts) + (total > 1 ? ', in ' + total + ' files' : '') + '). Tap Save backup file, then choose Save to Files.';
         }
-      } else {
-        var t2 = await buildBackup(false);
-        showBackupText(t2.json, 'Saving a file is not available here. Copy this text into a note instead. It holds your work details but not the photos.');
+        else {
+          var t = await buildBackup(false, Infinity);
+          showBackupText(await t.files[0].text(), 'Saving a file did not work here. Copy this text into a note instead. It holds your work details but not the photos.');
+        }
       }
     } catch (e) {
       note.textContent = 'Could not make a backup just now. Try again.';
     } finally {
       btn.disabled = false;
     }
-  });
+  }
+  $('exportBtn').addEventListener('click', function () { $('exportChoice').hidden = !$('exportChoice').hidden; });
+  $('exportFull').addEventListener('click', function () { runExport(true); });
+  $('exportLite').addEventListener('click', function () { runExport(false); });
   $('copyBackup').addEventListener('click', async function () {
     var ta = $('backupText');
     try { await navigator.clipboard.writeText(ta.value); $('backupNote').textContent = 'Copied.'; }
@@ -7927,78 +7984,92 @@ var WORLD_WATER = [
   });
   $('importBtn').addEventListener('click', function () { $('importFile').click(); });
   $('importFile').addEventListener('change', async function (e) {
-    var file = e.target.files && e.target.files[0];
+    /* Several files can be picked at once (the parts of a split backup, or a mix). Copy the list first: clearing the field empties it. */
+    var picked = Array.prototype.slice.call(e.target.files || []);
     e.target.value = '';
-    if (!file) return;
+    if (!picked.length) return;
+    picked.sort(function (x, y) { return x.name.localeCompare(y.name, undefined, { numeric: true }); });
     var note = $('backupNote');
     $('backupFallback').hidden = true;
-    var data;
-    try { data = JSON.parse(await file.text()); } catch (err) { data = null; }
-    if (!data || data.app !== 'gallery-ledger' || !Array.isArray(data.paintings)) {
-      note.textContent = 'That file does not look like a Gallery Ledger backup.';
-      return;
-    }
     $('importBtn').disabled = true;
-    note.textContent = 'Importing\u2026';
     // Untitled works are told apart by when they were added, which a backup keeps, so importing twice does not double them.
     var key = function (x) { return norm(x.title) ? [x.title, x.artist, x.year].map(norm).join('|').toLowerCase() : typeof x.createdAt === 'number' ? 'untitled|' + x.createdAt : ''; };
     var have = {};
     allItems.forEach(function (x) { if (key(x)) have[key(x)] = true; });
-    var no = nextNo(), added = 0, addedDrafts = 0, skipped = 0, photosLost = 0, bad = 0;
+    var no = nextNo(), added = 0, addedDrafts = 0, skipped = 0, photosLost = 0, bad = 0, addedMov = 0, badFiles = 0, goodFiles = 0;
+    var seenParts = {}, expectedParts = 0;
     try {
-      var rows = data.paintings.slice(0, 3000);
-      for (var i = 0; i < rows.length; i++) {
-        var p = rows[i];
-        if (!p || (!norm(p.title) && !(Array.isArray(p.photos) ? p.photos.length : p.photo))) { bad++; continue; }
-        if (key(p) && have[key(p)]) { skipped++; continue; }
-        var it = {
-          id: newId(), no: p.draft === true ? 0 : no++, createdAt: typeof p.createdAt === 'number' ? p.createdAt : Date.now(),
-          title: norm(p.title).slice(0, 200), artist: norm(p.artist).slice(0, 120), year: norm(p.year).slice(0, 40),
-          medium: norm(p.medium).slice(0, 120), status: p.status === 'seen' ? 'seen' : 'want',
-          dateSeen: norm(p.dateSeen).slice(0, 20), museum: norm(p.museum).slice(0, 160), city: norm(p.city).slice(0, 120),
-          country: norm(p.country).slice(0, 120), dims: norm(p.dims).slice(0, 80), room: norm(p.room).slice(0, 80), notes: norm(p.notes).slice(0, 4000),
-          movements: movList(p).map(norm).filter(Boolean).slice(0, 10)
-        };
-        if (SUBJECTS.indexOf(p.subject) >= 0) it.subject = p.subject;
-        if (p.favorite === true) it.favorite = true;
-        if (p.frame === 1 || p.frame === 2 || p.frame === 3) it.frame = p.frame;
-        if (p.draft === true) it.draft = true;
-        if (p.example === true) it.example = true;
-        if (typeof p.lat === 'number' && typeof p.lng === 'number' && isFinite(p.lat) && isFinite(p.lng)) { it.lat = p.lat; it.lng = p.lng; }
-        var pics = Array.isArray(p.photos) ? p.photos : (p.photo ? [p.photo] : []);
-        var newIds = [];
-        for (var q = 0; q < Math.min(pics.length, 12); q++) {
-          var pic = pics[q];
-          if (!pic || typeof pic.data !== 'string' || !/^data:image\//.test(pic.data)) continue;
-          if (assets) {
-            try { var up = await assets.upload(dataUrlToBlob(pic.data)); newIds.push(up.id); } catch (err) { photosLost++; }
-          } else photosLost++;
+      for (var fi = 0; fi < picked.length; fi++) {
+        note.textContent = 'Importing' + (picked.length > 1 ? ' file ' + (fi + 1) + ' of ' + picked.length : '') + '…';
+        var data;
+        try { data = JSON.parse(await picked[fi].text()); } catch (err) { data = null; }
+        if (!data || data.app !== 'gallery-ledger' || !Array.isArray(data.paintings)) { badFiles++; continue; }
+        goodFiles++;
+        if (isFinite(+data.parts) && +data.parts > 1) { expectedParts = Math.max(expectedParts, +data.parts); if (isFinite(+data.part)) seenParts[+data.part] = true; }
+        var rows = data.paintings.slice(0, 3000);
+        for (var i = 0; i < rows.length; i++) {
+          var p = rows[i];
+          rows[i] = null; // let the phone free this work's photo text as soon as it is saved
+          if (!p || (!norm(p.title) && !(Array.isArray(p.photos) ? p.photos.length : p.photo))) { bad++; continue; }
+          if (key(p) && have[key(p)]) { skipped++; continue; }
+          var it = {
+            id: newId(), no: p.draft === true ? 0 : no++, createdAt: typeof p.createdAt === 'number' ? p.createdAt : Date.now(),
+            title: norm(p.title).slice(0, 200), artist: norm(p.artist).slice(0, 120), year: norm(p.year).slice(0, 40),
+            medium: norm(p.medium).slice(0, 120), status: p.status === 'seen' ? 'seen' : 'want',
+            dateSeen: norm(p.dateSeen).slice(0, 20), museum: norm(p.museum).slice(0, 160), city: norm(p.city).slice(0, 120),
+            country: norm(p.country).slice(0, 120), dims: norm(p.dims).slice(0, 80), room: norm(p.room).slice(0, 80), notes: norm(p.notes).slice(0, 4000),
+            movements: movList(p).map(norm).filter(Boolean).slice(0, 10)
+          };
+          if (SUBJECTS.indexOf(p.subject) >= 0) it.subject = p.subject;
+          if (p.favorite === true) it.favorite = true;
+          if (p.frame === 1 || p.frame === 2 || p.frame === 3) it.frame = p.frame;
+          if (p.draft === true) it.draft = true;
+          if (p.example === true) it.example = true;
+          if (typeof p.lat === 'number' && typeof p.lng === 'number' && isFinite(p.lat) && isFinite(p.lng)) { it.lat = p.lat; it.lng = p.lng; }
+          var pics = Array.isArray(p.photos) ? p.photos : (p.photo ? [p.photo] : []);
+          var newIds = [];
+          for (var q = 0; q < Math.min(pics.length, 12); q++) {
+            var pic = pics[q];
+            if (!pic || typeof pic.data !== 'string' || !/^data:image\//.test(pic.data)) continue;
+            if (assets) {
+              try { var up = await assets.upload(dataUrlToBlob(pic.data)); newIds.push(up.id); } catch (err) { photosLost++; }
+            } else photosLost++;
+          }
+          if (newIds.length) { it.photoId = newIds[0]; it.photoIds = newIds; }
+          await saveItem(it);
+          have[key(it)] = true;
+          if (it.draft) addedDrafts++; else added++;
         }
-        if (newIds.length) { it.photoId = newIds[0]; it.photoIds = newIds; }
-        await saveItem(it);
-        have[key(it)] = true;
-        if (it.draft) addedDrafts++; else added++;
-      }
-      var addedMov = 0;
-      var movs = Array.isArray(data.movements) ? data.movements.slice(0, 100) : [];
-      for (var j = 0; j < movs.length; j++) {
-        var m = movs[j];
-        var nm = m && norm(m.name).slice(0, 60);
-        if (!nm || !isFinite(+m.s) || !isFinite(+m.e)) continue;
-        if (allMovements().some(function (x) { return x.name.toLowerCase() === nm.toLowerCase(); })) continue;
-        var rec = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: nm, s: +m.s, e: +m.e, h: newMovementHue() };
-        rec.media = cleanMedia(m.media);
-        if (mcoll) { var dd = Object.assign({}, rec); delete dd.id; await mcoll.doc(rec.id).set(dd); }
-        customMovs = customMovs.concat([rec]);
-        addedMov++;
+        rows = null;
+        var movs = Array.isArray(data.movements) ? data.movements.slice(0, 100) : [];
+        for (var j = 0; j < movs.length; j++) {
+          var m = movs[j];
+          var nm = m && norm(m.name).slice(0, 60);
+          if (!nm || !isFinite(+m.s) || !isFinite(+m.e)) continue;
+          if (allMovements().some(function (x) { return x.name.toLowerCase() === nm.toLowerCase(); })) continue;
+          var rec = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: nm, s: +m.s, e: +m.e, h: newMovementHue() };
+          rec.media = cleanMedia(m.media);
+          if (mcoll) { var dd = Object.assign({}, rec); delete dd.id; await mcoll.doc(rec.id).set(dd); }
+          customMovs = customMovs.concat([rec]);
+          addedMov++;
+        }
+        data = null;
       }
       if (addedMov && !mcoll) saveCustomMovs();
       render();
+      var missing = [];
+      for (var n = 1; n <= expectedParts; n++) if (!seenParts[n]) missing.push(n);
+      if (!goodFiles) {
+        note.textContent = picked.length > 1 ? 'Those files do not look like Gallery Ledger backups.' : 'That file does not look like a Gallery Ledger backup.';
+        return;
+      }
       note.textContent = 'Imported ' + (added || !addedDrafts ? added + (added === 1 ? ' work' : ' works') : '') + (added && addedDrafts ? ' and ' : '') + (addedDrafts ? addedDrafts + (addedDrafts === 1 ? ' draft' : ' drafts') : '') +
         (skipped ? ', skipped ' + skipped + ' already here' : '') +
         (addedMov ? ', added ' + addedMov + (addedMov === 1 ? ' movement' : ' movements') : '') +
         (photosLost ? '. ' + photosLost + (photosLost === 1 ? ' photo' : ' photos') + ' could not be restored' : '') +
-        (bad ? '. ' + bad + ' unreadable ' + (bad === 1 ? 'entry was' : 'entries were') + ' ignored' : '') + '.';
+        (bad ? '. ' + bad + ' unreadable ' + (bad === 1 ? 'entry was' : 'entries were') + ' ignored' : '') +
+        (badFiles ? '. ' + badFiles + (badFiles === 1 ? ' file was' : ' files were') + ' not a Gallery Ledger backup and ' + (badFiles === 1 ? 'was' : 'were') + ' left out' : '') +
+        (missing.length ? '. This backup came in ' + expectedParts + ' parts and ' + (missing.length === 1 ? 'part ' + missing[0] + ' was' : 'parts ' + missing.join(', ') + ' were') + ' not in this pick. If you have not imported ' + (missing.length === 1 ? 'it' : 'them') + ' yet, do that too; works already here are skipped' : '') + '.';
     } catch (err) {
       render();
       note.textContent = 'The import stopped part way (' + added + ' added). You may have view-only access. Try again.';
@@ -8010,7 +8081,7 @@ var WORLD_WATER = [
   /* ---------- backup bookkeeping ---------- */
   var BK_KEY = 'gallery-ledger-last-backup', pendingBackup = null;
   function lastBackup() { try { var v = JSON.parse(localStorage.getItem(BK_KEY) || 'null'); return v && typeof v.t === 'number' ? v : null; } catch (e) { return null; } }
-  function markBackedUp(count) { try { localStorage.setItem(BK_KEY, JSON.stringify({ t: Date.now(), count: count })); } catch (e) { /* just not remembered */ } updateBackupStatus(); }
+  function markBackedUp(count, lite) { try { localStorage.setItem(BK_KEY, JSON.stringify({ t: Date.now(), count: count, lite: lite === true })); } catch (e) { /* just not remembered */ } updateBackupStatus(); }
   function ago(t) {
     var d = Math.floor((Date.now() - t) / 86400000);
     return d < 1 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago';
@@ -8023,7 +8094,7 @@ var WORLD_WATER = [
     if (!last) { text = 'You have not saved a backup yet.'; due = n >= 3; }
     else {
       var added = items.filter(function (x) { return typeof x.createdAt === 'number' && x.createdAt > last.t; }).length;
-      text = 'Last backup: ' + ago(last.t) + ', ' + last.count + (last.count === 1 ? ' work' : ' works') + (added ? '. ' + added + (added === 1 ? ' work' : ' works') + ' added since.' : '.');
+      text = 'Last backup: ' + ago(last.t) + ', ' + last.count + (last.count === 1 ? ' work' : ' works') + (last.lite ? ' (details only, no photos)' : '') + (added ? '. ' + added + (added === 1 ? ' work' : ' works') + ' added since.' : '.');
       due = added >= 10 || Date.now() - last.t > 30 * 86400000;
     }
     el.textContent = text;
@@ -8034,27 +8105,31 @@ var WORLD_WATER = [
   $('saveBackupBtn').addEventListener('click', async function () {
     if (!pendingBackup) return;
     try {
-      await navigator.share({ files: [pendingBackup.file] });
-      markBackedUp(pendingBackup.count);
-      $('backupNote').textContent = 'Backup saved: ' + backupCounts(pendingBackup.works, pendingBackup.drafts) + ', with their photos.';
+      await navigator.share({ files: pendingBackup.files });
+      markBackedUp(pendingBackup.count, pendingBackup.lite);
+      $('backupNote').textContent = 'Backup saved: ' + backupCounts(pendingBackup.works, pendingBackup.drafts) + (pendingBackup.lite ? ', details only, no photos.' : ', with their photos.');
       pendingBackup = null; $('saveBackupBtn').hidden = true;
     } catch (e) { $('backupNote').textContent = e && e.name === 'AbortError' ? 'Cancelled. Nothing was saved.' : 'Saving did not work. Try again.'; }
   });
   function websiteDownloads() {
     return {
       save: async function (o) {
-        var file = new File([o.data], o.filename, { type: o.type || 'application/json' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ files: [file] }); return; }
+        var list = o.files || [{ filename: o.filename, blob: o.data }];
+        var files = list.map(function (f) { return new File([f.blob], f.filename, { type: o.type || 'application/json' }); });
+        if (navigator.canShare && navigator.canShare({ files: files })) {
+          try { await navigator.share({ files: files }); return; }
           catch (e) {
             if (e && e.name === 'AbortError') { var d = new Error('declined'); d.code = 'declined'; throw d; }
-            if (e && e.name === 'NotAllowedError') { var n = new Error('needtap'); n.code = 'needtap'; n.file = file; throw n; }
+            if (e && e.name === 'NotAllowedError') { var n = new Error('needtap'); n.code = 'needtap'; n.files = files; throw n; }
             throw e;
           }
         }
-        var url = URL.createObjectURL(file), a = document.createElement('a');
-        a.href = url; a.download = o.filename; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        for (var i = 0; i < files.length; i++) {
+          var url = URL.createObjectURL(files[i]), a = document.createElement('a');
+          a.href = url; a.download = files[i].name; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function (u) { URL.revokeObjectURL(u); }.bind(null, url), 60000);
+          if (i < files.length - 1) await new Promise(function (r) { setTimeout(r, 500); });
+        }
       }
     };
   }
