@@ -165,6 +165,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Notices and empty states */
 .notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 14px; margin-bottom: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 14px; }
+/* rs-: the notice shown when the saved works cannot be read */
+.rs-banner { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 50; display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--danger); border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 14px; line-height: 1.35; box-shadow: 0 6px 20px rgba(40, 30, 20, .18); }
+.rs-banner[hidden] { display: none; }
+.rs-banner p { margin: 0; }
+.rs-banner .rs-note { color: var(--danger); font-size: 13px; }
+.rs-banner .rs-note:empty { display: none; }
 .empty { padding: 36px 20px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; display: grid; gap: 8px; justify-items: center; }
 .empty-h { font-family: var(--font-display); font-size: 26px; font-weight: 500; text-wrap: balance; }
 .empty-p { color: var(--muted); max-width: 42ch; }
@@ -1139,6 +1145,7 @@ body.is-empty #stats { display: none; }
 .wp-state:empty { display: none; }
 .wp-state[data-s="saved"]::before, .wp-state[data-s="draft"]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #3f7d6b; }
 .wp-state[data-s="error"], .wp-state[data-s="title"] { color: var(--danger); }
+.wp-state[data-s="full"], .wp-state[data-s="locked"] { color: var(--danger); white-space: normal; font-size: 12px; line-height: 1.25; }
 .wp-state.quiet { opacity: .0; }
 .workpage .foot-row { display: flex; align-items: flex-end; gap: 10px; width: 100%; max-width: 528px; }
 .workpage .foot-row .headbtns .iconact { width: 44px; height: 44px; border-radius: 22px; box-shadow: 0 2px 8px rgba(0, 0, 0, .1); }
@@ -1718,7 +1725,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 20:05</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 19:33</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -2077,6 +2084,11 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
   <div class="placardbtns"><button type="button" class="btn primary" id="placardGo">Scan placard</button><button type="button" class="btn" id="placardNo">Not now</button></div>
   <input type="file" id="placardCam" accept="image/*" capture="environment" class="fileghost" tabindex="-1" aria-hidden="true">
 </div>
+<div class="rs-banner" id="rescueBanner" role="alert" hidden>
+  <p id="rescueMsg"></p>
+  <button type="button" class="btn primary" id="rescueBtn">Download the rescue text</button>
+  <p class="rs-note" id="rescueNote" role="status"></p>
+</div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -2375,20 +2387,73 @@ var WORLD_WATER = [
   }
 
   /* ---------- storage ---------- */
+  var STORAGE_FULL_MSG = "Couldn't save. Your phone's storage for the app is full. Export a backup.";
+  var STORAGE_LOCKED_MSG = "Couldn't save. Your saved works couldn't be read, so saving is paused. See the notice at the top.";
+  var lsLocked = true;   // no write is allowed until the saved works have been read successfully
+  var lsFailWhy = '';    // why the last lsWrite said no: 'locked' or 'storage'
+  var rescueText = null; // the raw saved text that could not be read, kept for the download
+  // "Nothing saved yet" gives an empty list and opens writing. Saved text that cannot be read keeps writing locked, so it is never overwritten.
   function lsRead() {
-    try { var r = localStorage.getItem(LS_KEY); return r ? JSON.parse(r) : []; } catch (e) { return []; }
+    var raw;
+    try { raw = localStorage.getItem(LS_KEY); } catch (e) { lsRescue(null); return []; }
+    if (raw === null || raw === '') { lsLocked = false; return []; }
+    var list = null;
+    try { list = JSON.parse(raw); } catch (e) { list = null; }
+    if (!Array.isArray(list)) { lsRescue(raw); return []; }
+    lsLocked = false;
+    return list;
   }
+  function lsRescue(raw) {
+    lsLocked = true;
+    rescueText = raw;
+    if (raw !== null) {
+      try {
+        // Reuse a copy of the same text, so an unreadable store does not fill the phone with copies on every launch.
+        var have = '';
+        for (var i = 0; i < localStorage.length && !have; i++) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf(LS_KEY + '-rescue-') === 0 && localStorage.getItem(k) === raw) have = k;
+        }
+        if (!have) localStorage.setItem(LS_KEY + '-rescue-' + Date.now(), raw);
+      } catch (e) { /* no room for the copy; the text is still held for the download */ }
+    }
+    $('rescueMsg').textContent = raw !== null
+      ? "Your saved works couldn't be read, so saving is paused to protect them. A copy of the raw text is kept in the app. Download it and keep it safe."
+      : "Your saved works couldn't be read from this phone's storage, so saving is paused. Nothing has been changed. Close the app and open it again to try once more.";
+    $('rescueBtn').hidden = raw === null;
+    $('rescueBanner').hidden = false;
+  }
+  $('rescueBtn').addEventListener('click', async function () {
+    var note = $('rescueNote');
+    note.textContent = '';
+    try { await websiteDownloads().save({ filename: 'gallery-ledger-paintings-rescue-' + Date.now() + '.txt', data: rescueText, type: 'text/plain' }); }
+    catch (e) { if (!(e && (e.name === 'AbortError' || e.code === 'declined'))) note.textContent = "Couldn't start the download. Try again."; }
+  });
+  // Returns true when the list was stored, false when it was not (storage full, unavailable, or still locked).
   function lsWrite(list) {
-    try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch (e) { /* storage unavailable */ }
+    if (lsLocked) { lsFailWhy = 'locked'; return false; }
+    try { localStorage.setItem(LS_KEY, JSON.stringify(list)); return true; }
+    catch (e) { lsFailWhy = 'storage'; return false; }
   }
+  // Shows the error in the autosave status area (and as a toast, for pages that have no status area), then returns an error for the caller to throw so nothing reports success.
+  function storageFailed() {
+    setSaveState(lsFailWhy === 'locked' ? 'locked' : 'full');
+    toast(lsFailWhy === 'locked' ? STORAGE_LOCKED_MSG : STORAGE_FULL_MSG);
+    var err = new Error('storage');
+    err.code = 'storage';
+    return err;
+  }
+  // The "view-only access" wording is for the hosted mode. When the phone's own storage refused, storageFailed has already shown the real reason, so stay quiet.
+  function failToast(e, msg) { if (!(e && e.code === 'storage')) toast(msg); }
   async function saveItem(it) {
     var data = Object.assign({}, it);
     delete data.id;
     if (coll) {
       await coll.doc(it.id).set(data);
     } else {
+      var before = allItems;
       setAll(allItems.filter(function (x) { return x.id !== it.id; }).concat([it]));
-      lsWrite(allItems);
+      if (!lsWrite(allItems)) { setAll(before); render(); throw storageFailed(); }
       render();
     }
   }
@@ -2396,8 +2461,9 @@ var WORLD_WATER = [
     if (coll) {
       await coll.doc(id).delete();
     } else {
+      var before = allItems;
       setAll(allItems.filter(function (x) { return x.id !== id; }));
-      lsWrite(allItems);
+      if (!lsWrite(allItems)) { setAll(before); render(); throw storageFailed(); }
       render();
     }
   }
@@ -4420,6 +4486,7 @@ var WORLD_WATER = [
     return key && SAMPLE_PHOTOS[key] ? dataUrlToBlob(SAMPLE_PHOTOS[key]) : null;
   }
   async function addSamples() {
+    if (lsLocked) return; // the saved works could not be read: add nothing, and do not use up the one-time seeding
     try {
       for (var w = 0; w < 50 && !assets; w++) await new Promise(function (r) { setTimeout(r, 100); });
       try { localStorage.setItem('gallery-ledger-seeded', '1'); } catch (e) { /* it may seed again next time */ }
@@ -4678,7 +4745,7 @@ var WORLD_WATER = [
       }
     } catch (e) { /* the basics are enough */ }
     try { await saveItem(rec); btn.textContent = 'Added \u2713'; toast('Added to To see'); }
-    catch (e) { btn.disabled = false; btn.textContent = 'Add'; toast('Could not save. You may have view-only access.'); }
+    catch (e) { btn.disabled = false; btn.textContent = 'Add'; failToast(e, 'Could not save. You may have view-only access.'); }
   }
   async function brLoad(reset) {
     if (br.busy && !reset) return;
@@ -4749,7 +4816,7 @@ var WORLD_WATER = [
     var next = Object.assign({}, it, seenNow ? { status: 'want', dateSeen: '' } : { status: 'seen', dateSeen: today() });
     if (!seenNow) plan.done[it.id] = true;
     try { await saveItem(next); }
-    catch (e) { if (!seenNow) delete plan.done[it.id]; toast('Could not save. You may have view-only access.'); }
+    catch (e) { if (!seenNow) delete plan.done[it.id]; failToast(e, 'Could not save. You may have view-only access.'); }
   }
   function confetti() {
     var colors = ['#b5472b', '#d9a441', '#3f7d6b', '#4a6fa5', '#c9788f'];
@@ -4971,7 +5038,7 @@ var WORLD_WATER = [
     var next = Object.assign({}, it);
     if (it.favorite) delete next.favorite; else next.favorite = true;
     try { await saveItem(next); toast(next.favorite ? 'Added to favorites' : 'Removed from favorites'); return next; }
-    catch (e) { toast('Could not save. You may have view-only access.'); return null; }
+    catch (e) { failToast(e, 'Could not save. You may have view-only access.'); return null; }
   }
   var draftFav = false;
   function syncFormFav() {
@@ -5011,7 +5078,7 @@ var WORLD_WATER = [
       : { status: 'seen', dateSeen: it.lastSeen || today() });
     try {
       await saveItem(next);
-    } catch (e) { toast('Could not save. You may have view-only access.'); }
+    } catch (e) { failToast(e, 'Could not save. You may have view-only access.'); }
   }
   // Turns the placeholder entries into ordinary works in your ledger.
   async function keepExamples() {
@@ -5023,7 +5090,7 @@ var WORLD_WATER = [
         await saveItem(next);
       }
       toast('Added to your ledger');
-    } catch (e) { toast('Could not keep the examples. You may have view-only access.'); }
+    } catch (e) { failToast(e, 'Could not keep the examples. You may have view-only access.'); }
   }
   async function removeExamples() {
     var ex = items.filter(function (i) { return i.example; });
@@ -5708,7 +5775,7 @@ var WORLD_WATER = [
     var box = $('saveState');
     clearTimeout(stateTimer);
     box.dataset.s = s || '';
-    box.textContent = { saving: 'Saving…', saved: 'Saved', draft: 'Saved to Drafts', title: 'Add a title to save', error: 'Not saved' }[s] || '';
+    box.textContent = { saving: 'Saving…', saved: 'Saved', draft: 'Saved to Drafts', title: 'Add a title to save', error: 'Not saved', full: STORAGE_FULL_MSG, locked: STORAGE_LOCKED_MSG }[s] || '';
     if (s === 'saved' || s === 'draft') stateTimer = setTimeout(function () { if (box.dataset.s === s) box.classList.add('quiet'); }, 2500);
     box.classList.remove('quiet');
   }
@@ -5810,6 +5877,8 @@ var WORLD_WATER = [
         }
       }
     } catch (err) {
+      // A full or locked phone store has already put its own message in the status area.
+      if (err && err.code === 'storage') return;
       setSaveState('error');
       if (!err || err.message !== 'stop') toast('Could not save. You may have view-only access.');
     }
@@ -5931,7 +6000,7 @@ var WORLD_WATER = [
     clearTimeout(saveTimer); dirty = false;
     if (saving) await saveWait;
     try { await removeItem(editingId); sheetCreated = false; closeSheet(true); toast('Deleted'); }
-    catch (e) { toast('Could not delete. You may have view-only access.'); }
+    catch (e) { failToast(e, 'Could not delete. You may have view-only access.'); }
   }
 
   var delMode = 'delete';
@@ -5957,7 +6026,7 @@ var WORLD_WATER = [
     clearTimeout(saveTimer); dirty = false;
     if (saving) await saveWait;
     try { await removeItem(rec.id); }
-    catch (e) { toast('Could not delete. You may have view-only access.'); return; }
+    catch (e) { failToast(e, 'Could not delete. You may have view-only access.'); return; }
     sheetCreated = false; lastSaved = null;
     if (!(finQueue.length && openNextDraft())) {
       closeSheet(true);
@@ -6844,7 +6913,7 @@ var WORLD_WATER = [
       var old = items.filter(function (i) { return i.frame === n || (it && i.id === it.id && i.frame); });
       for (var k = 0; k < old.length; k++) { var o = Object.assign({}, old[k]); delete o.frame; await saveItem(o); }
       if (it) { var next = Object.assign({}, items.filter(function (i) { return i.id === it.id; })[0] || it); next.frame = n; await saveItem(next); }
-    } catch (e) { toast('Could not save. You may have view-only access.'); }
+    } catch (e) { failToast(e, 'Could not save. You may have view-only access.'); }
     renderProfile(); showPane('profile');
   }
   // Profile: the totals and favourites of the whole ledger, at the top of the Profile sheet (which also holds the settings and the backup).
@@ -7939,7 +8008,7 @@ var WORLD_WATER = [
   function websiteDownloads() {
     return {
       save: async function (o) {
-        var file = new File([o.data], o.filename, { type: 'application/json' });
+        var file = new File([o.data], o.filename, { type: o.type || 'application/json' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try { await navigator.share({ files: [file] }); return; }
           catch (e) {
