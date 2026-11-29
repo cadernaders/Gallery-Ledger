@@ -1419,7 +1419,7 @@ body.plan-open .fabscrim { z-index: 24; }
 .hv-btn { transition: opacity .15s ease; }
 .hv-btn.swap-out { opacity: 0; }
 .hv-btn.swap-in { animation: swapin .28s cubic-bezier(.2, .7, .3, 1) both; }
-.vp-hint { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.vp-hint { margin-left: 8px; font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; } /* on the same line as Show key, so the panel never grows */
 .hv-btn:active, .hv-btn[aria-expanded="true"] { color: var(--ink); }
 body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .viewpanel { left: auto; bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 72px); right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -1824,7 +1824,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 09:25</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 09:45</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -5259,7 +5259,7 @@ var WORLD_WATER = [
         ui.mvopen = true; render();
         window.scrollTo({ top: keepY, left: 0, behavior: 'instant' });
       });
-      var kr = el('button', { type: 'button', class: 'vp-row', role: 'switch', 'aria-pressed': String(!!ui.mvkey), 'aria-checked': String(!!ui.mvkey) }, el('span', null, 'Show key', (ui.mvkey && !nSel) ? el('small', { class: 'vp-hint', text: 'No movements selected' }) : null), el('span', { class: 'vp-switch' }));
+      var kr = el('button', { type: 'button', class: 'vp-row', role: 'switch', 'aria-pressed': String(!!ui.mvkey), 'aria-checked': String(!!ui.mvkey) }, el('span', null, 'Show key', (ui.mvkey && !nSel) ? el('small', { class: 'vp-hint', text: 'none selected' }) : null), el('span', { class: 'vp-switch' }));
       kr.addEventListener('click', function () {
         ui.mvkey = !ui.mvkey;
         try { localStorage.setItem('gallery-ledger-mvkey', ui.mvkey ? '1' : '0'); } catch (e) { /* remembering is optional */ }
