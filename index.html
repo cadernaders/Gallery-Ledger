@@ -109,10 +109,13 @@ body {
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.5;
+}
+/* The page scrolls inside #scroller, not the document: with nothing for the iPhone to scroll, opening the keyboard cannot push the page (or the search field) around. */
+html, body { height: 100%; overflow: hidden; }
+#scroller { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none;
   padding-block: 22px 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .wrap { max-width: 960px; margin: 0 auto; }
 h1, h2, h3, p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -979,8 +982,8 @@ body.in-timeline .viewopts { margin-bottom: 10px; }
 .scrub { position: fixed; right: max(0px, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 17; width: 36px; touch-action: none; user-select: none; -webkit-user-select: none; background: none; }
 .scrub, .scrub.idle { pointer-events: none; }
 /* The page's own scroll indicator would sit beside ours, so hide it while our handle is in use. */
-html, body { scrollbar-width: none; -ms-overflow-style: none; }
-html::-webkit-scrollbar, body::-webkit-scrollbar, #main::-webkit-scrollbar { display: none; width: 0; height: 0; }
+html, body, #scroller { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, #scroller::-webkit-scrollbar, #main::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .scrub-thumb { position: fixed; top: 0; will-change: transform; right: 2px; z-index: 18; width: 11px; height: 64px; opacity: 0; pointer-events: none; transition: opacity .3s ease; touch-action: none; }
 .scrub-thumb::after { content: ""; position: absolute; inset: 0; background: var(--muted); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 64'%3E%3Cg transform='matrix%281 0 0 -1 0 64%29'%3E%3Cpath d='M5.9 1.3Q7 0 8.1 1.3C8.5 9 9.9 20 10.2 28C10.3 32 9.5 35.5 9.1 38H4.9C4.5 35.5 3.7 32 3.8 28C4.1 20 5.5 9 5.9 1.3Z'/%3E%3Crect x='4.5' y='39.6' width='5' height='9' rx='1.2'/%3E%3Cpath d='M3.8 50.2H10.2C11.8 54 11.2 58.5 7 63.6C2.8 58.5 2.2 54 3.8 50.2Z'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 64'%3E%3Cg transform='matrix%281 0 0 -1 0 64%29'%3E%3Cpath d='M5.9 1.3Q7 0 8.1 1.3C8.5 9 9.9 20 10.2 28C10.3 32 9.5 35.5 9.1 38H4.9C4.5 35.5 3.7 32 3.8 28C4.1 20 5.5 9 5.9 1.3Z'/%3E%3Crect x='4.5' y='39.6' width='5' height='9' rx='1.2'/%3E%3Cpath d='M3.8 50.2H10.2C11.8 54 11.2 58.5 7 63.6C2.8 58.5 2.2 54 3.8 50.2Z'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; transition: background-color .12s ease; }
 /* An invisible, wider target around the brush makes it easy to grab, without blocking taps on the page. */
@@ -1542,7 +1545,6 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 .tabbar:has(#q:focus) .searchwrap.nb-sw { box-shadow: 0 0 0 6px color-mix(in srgb, var(--surface) 93%, transparent), 0 4px 18px 6px rgba(40, 30, 20, .13); } /* the capsule while typing is part of the field itself (a 6px ring), so it moves with it and can never drift or flash */
 .tabbar.kb-up .tabs { clip-path: none; }
 .tabbar.kb-up .tabs > .nb-main, .tabbar.kb-up .tabs > .nb-pages { visibility: hidden; }
-html.typing, html.typing body, html.sfocus, html.sfocus body { overflow: hidden; } /* sfocus: set the instant a finger lands on the search field, before the keyboard, so the iPhone has no page scroll to move when it opens */ /* so the iPhone has nothing to scroll while the keyboard opens */
  /* the field floats over the page above the keyboard, so it gets a soft lift */
 .tabbar:has(#q:focus) .searchwrap.nb-sw:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 0 6px color-mix(in srgb, var(--surface) 93%, transparent), 0 4px 18px 6px rgba(40, 30, 20, .13); }
 /* No iPhone tap flash around the bar (the bar handles taps for all its buttons, so iOS highlights all of it); each icon dims softly while pressed instead. */
@@ -1558,6 +1560,7 @@ html.typing, html.typing body, html.sfocus, html.sfocus body { overflow: hidden;
 
 <div class="nv-band" id="topBand" aria-hidden="true"></div>
 
+<div id="scroller">
 <div class="wrap">
   <header class="top">
     <div class="top-text" id="topText"><h1 id="pageTitle">Gallery Ledger</h1><p class="pagesub" id="pageSub"></p></div>
@@ -1624,6 +1627,7 @@ html.typing, html.typing body, html.sfocus, html.sfocus body { overflow: hidden;
   </div>
   <main id="main" aria-live="polite"></main>
 
+</div>
 </div>
 
 <button type="button" id="addBtn" hidden aria-hidden="true" tabindex="-1">Add Artwork</button>
@@ -1856,7 +1860,7 @@ html.typing, html.typing body, html.sfocus, html.sfocus body { overflow: hidden;
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 08:10</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 08:40</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -2109,6 +2113,7 @@ var WORLD_WATER = [
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
+  var SC = $('scroller'); // the page scrolls in here, not in the window
   /* Soft open and close. Every full-screen layer, sheet and pop-up is listed here, and each one then fades (sheets also slide)
      whenever the code shows or hides it, so no call site needs its own animation. A NEW overlay, sheet or viewer must be added
      to SOFT_LAYERS (and get its fade from the .overlay / .viewer rules in the CSS). Reading .hidden answers at once; only the
@@ -2251,10 +2256,10 @@ var WORLD_WATER = [
   // Scrolling the page also closes the list (a few pixels of drift do not count).
   (function () {
     var y0 = 0;
-    $('navBtn').addEventListener('click', function () { y0 = window.scrollY; });
-    window.addEventListener('scroll', function () {
+    $('navBtn').addEventListener('click', function () { y0 = SC.scrollTop; });
+    SC.addEventListener('scroll', function () {
       if (!$('tabbar').classList.contains('nb-pages-open')) return;
-      if (Math.abs(window.scrollY - y0) > 8) setNav(false);
+      if (Math.abs(SC.scrollTop - y0) > 8) setNav(false);
     }, { passive: true });
   })();
   try { var cv = parseInt(localStorage.getItem('gallery-ledger-cols'), 10); if (cv >= 1 && cv <= 8) ui.cols = cv; } catch (e) { /* remembered setting unavailable */ }
@@ -2626,11 +2631,8 @@ var WORLD_WATER = [
     window.visualViewport.addEventListener('resize', liftBar);
     window.visualViewport.addEventListener('scroll', liftBar);
     $('q').addEventListener('blur', function () { setTimeout(liftBar, 0); });
-    // A finger on the field: page to the top and frozen right now, before the iPhone opens the keyboard and scrolls the page to 'reveal' the field.
-    $('q').addEventListener('touchstart', function () { window.scrollTo(0, 0); document.documentElement.classList.add('sfocus'); }, { passive: true });
-    $('q').addEventListener('blur', function () { document.documentElement.classList.remove('sfocus'); });
   }
-  $('filtersBtn').addEventListener('click', function () { ui.fopen = !ui.fopen; renderFilters(); if (ui.fopen) window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('filtersBtn').addEventListener('click', function () { ui.fopen = !ui.fopen; renderFilters(); if (ui.fopen) SC.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('fMoreBtn').addEventListener('click', function () { var open = ui.fmore || ($('fMoreBtn').getAttribute('aria-expanded') === 'true'); ui.fmore = !open; render(); });
   $('favFilter').addEventListener('click', function () { ui.fav = !ui.fav; render(); });
   $('needFilter').addEventListener('click', function () { ui.fneed = !ui.fneed; render(); });
@@ -3072,8 +3074,8 @@ var WORLD_WATER = [
     c.classList.toggle('away', hide);
     updateStick();
   }
-  window.addEventListener('scroll', function () {
-    var y = Math.max(0, window.scrollY), dy = y - lastScrollY;
+  SC.addEventListener('scroll', function () {
+    var y = Math.max(0, SC.scrollTop), dy = y - lastScrollY;
     lastScrollY = y;
     if (scrubHold) return;
     if (y < 90 || ui.fopen || document.activeElement === $('q')) { setBar(false); upRun = 0; return; }
@@ -3137,8 +3139,8 @@ var WORLD_WATER = [
   }
   var scrubTrackOk = false;
   function scrubScrollFrac() {
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    return max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
+    var max = SC.scrollHeight - SC.clientHeight;
+    return max > 0 ? Math.max(0, Math.min(1, SC.scrollTop / max)) : 0;
   }
   function markScrub(scrolling) {
     scrubQueued = false;
@@ -3163,7 +3165,7 @@ var WORLD_WATER = [
     // The handle follows the page smoothly, pixel for pixel, instead of hopping from row to row.
     var ty = scrubTrack.top + scrubScrollFrac() * (scrubTrack.bottom - scrubTrack.top - THUMB_H);
     // A page that fits on the screen has nothing to scroll, so it gets no handle.
-    $('scrubThumb').style.display = document.documentElement.scrollHeight - window.innerHeight > 160 ? '' : 'none';
+    $('scrubThumb').style.display = SC.scrollHeight - SC.clientHeight > 160 ? '' : 'none';
     $('scrubThumb').style.transform = 'translate3d(0,' + ty + 'px,0)';
     // While the page scrolls, the handle shows which section you are in, so it is clear what it is for.
     if (false) { // the section label now shows only while dragging
@@ -3184,7 +3186,7 @@ var WORLD_WATER = [
   }
   var scrubBubTimer = null, scrubLabelAt = 0, scrubTrail = null;
   window.addEventListener('resize', function () { scrubTrackOk = false; if (scrubData) markScrub(); });
-  window.addEventListener('scroll', function () { if (scrubData) scrubWake(); if (!scrubQueued && scrubData) { scrubQueued = true; requestAnimationFrame(function () { markScrub(true); }); } }, { passive: true });
+  SC.addEventListener('scroll', function () { if (scrubData) scrubWake(); if (!scrubQueued && scrubData) { scrubQueued = true; requestAnimationFrame(function () { markScrub(true); }); } }, { passive: true });
   (function () {
     var box = $('scrubThumb'), thumb = $('scrubThumb'), bubble = $('scrubBubble'), down = false, grab = 0, lastIdx = -1, hideTimer = null, fadeTimer = null;
     var pendY = null, raf = 0;
@@ -3196,8 +3198,8 @@ var WORLD_WATER = [
       var frac = Math.max(0, Math.min(1, (pendY - scrubTrack.top) / room));
       pendY = null;
       feedEnsure(Math.round(frac * (n - 1)) + 24);
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      window.scrollTo({ top: frac * Math.max(0, max), behavior: 'auto' });
+      var max = SC.scrollHeight - SC.clientHeight;
+      SC.scrollTo({ top: frac * Math.max(0, max), behavior: 'auto' });
       var row = scrubRow();
       var k = row && scrubData.keyOf[row.getAttribute('data-wid')];
       if (k != null) bubble.textContent = scrubData.bubble ? scrubData.bubble(k) : /^\d{3,4}$/.test(k) ? k + 's' : k;
@@ -3449,7 +3451,7 @@ var WORLD_WATER = [
     if (!list || (ui.mvfocus && ui.mvfocus.length)) return;
     var max = list.scrollWidth - list.clientWidth;
     if (max < 4) return; /* everything fits: nothing to move */
-    if (keyFollow.holdY !== null) { if (Math.abs(window.scrollY - keyFollow.holdY) < 30) return; keyFollow.holdY = null; }
+    if (keyFollow.holdY !== null) { if (Math.abs(SC.scrollTop - keyFollow.holdY) < 30) return; keyFollow.holdY = null; }
     var wrap = list.parentNode, top = (wrap ? wrap.getBoundingClientRect().bottom : 0) + 2;
     var tb = $('tabbar'), bottom = tb && !tb.hidden ? tb.getBoundingClientRect().top : window.innerHeight;
     var seen = {}, any = false, items = document.querySelectorAll('.tl .tl-item');
@@ -3459,7 +3461,7 @@ var WORLD_WATER = [
       if (r.top > bottom) break;
       (items[i].getAttribute('data-mvs') || '').split('|').forEach(function (n) { if (n) { seen[n] = true; any = true; } });
     }
-    var y = window.scrollY;
+    var y = SC.scrollTop;
     if (y < 5) keyFollow.dir = -1; else if (y > keyFollow.lastY + 1) keyFollow.dir = 1; else if (y < keyFollow.lastY - 1) keyFollow.dir = -1;
     keyFollow.lastY = y;
     var lis = list.querySelectorAll('li'), first = null, last = null;
@@ -3487,9 +3489,9 @@ var WORLD_WATER = [
     keyFollow.anim = requestAnimationFrame(step);
   }
   function keyFollowSoon() { if (!keyFollow.raf) keyFollow.raf = requestAnimationFrame(keyFollowRun); }
-  window.addEventListener('scroll', keyFollowSoon, { passive: true });
+  SC.addEventListener('scroll', keyFollowSoon, { passive: true });
   document.addEventListener('touchstart', function (e) {
-    if (e.target.closest && e.target.closest('.mv-key')) { keyFollow.holdY = window.scrollY; cancelAnimationFrame(keyFollow.anim); }
+    if (e.target.closest && e.target.closest('.mv-key')) { keyFollow.holdY = SC.scrollTop; cancelAnimationFrame(keyFollow.anim); }
   }, { passive: true });
 
   function focusMovement(names) {
@@ -3656,7 +3658,7 @@ var WORLD_WATER = [
       el('span', { class: 'mv-sumtext' }, 'Movements', (selNames.length ? el('span', { text: ' \u00b7 ' + selNames.length }) : null)),
       (function () { var c = el('span', { class: 'mv-chev', 'aria-hidden': 'true' }); c.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'; return c; })());
     var keyBtn = el('button', { type: 'button', class: 'mv-keybtn', 'aria-pressed': String(!!ui.mvkey), 'aria-label': 'Key', title: ui.mvkey ? 'Hide the key' : 'Show the key',
-      onclick: function () { ui.mvkey = !ui.mvkey; try { localStorage.setItem('gallery-ledger-mvkey', ui.mvkey ? '1' : '0'); } catch (e) { /* remembering is optional */ } var y0 = window.scrollY; render(); window.scrollTo({ top: y0, behavior: 'auto' }); } }, null);
+      onclick: function () { ui.mvkey = !ui.mvkey; try { localStorage.setItem('gallery-ledger-mvkey', ui.mvkey ? '1' : '0'); } catch (e) { /* remembering is optional */ } var y0 = SC.scrollTop; render(); SC.scrollTo({ top: y0, behavior: 'auto' }); } }, null);
     keyBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="7" r="1.6" fill="currentColor" stroke="none"/><path d="M10.5 7H20"/><circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M10.5 12H20"/><circle cx="5.5" cy="17" r="1.6" fill="currentColor" stroke="none"/><path d="M10.5 17H20"/></svg>';
     $('mvSlot').replaceChildren(el('div', { class: 'mv-card mv-bar' + (ui.mvopen ? ' open' : '') }, el('div', { class: 'mv-sumrow' }, summary, keyBtn)));
     var card = el('div', { class: 'mv-card open panelonly' });
@@ -4480,13 +4482,13 @@ var WORLD_WATER = [
     if (!$('moreOverlay').hidden) closeMore();
     tourStep = 0; tourDir = '';
     $('tourPage').hidden = false;
-    document.body.style.overflow = 'hidden';
+    SC.style.overflow = 'hidden';
     renderTour();
   }
   function closeTour() {
     $('tourPage').hidden = true;
     try { localStorage.setItem('gallery-ledger-welcomed', '1'); } catch (e) { /* the tour may show again next time */ }
-    if ($('overlay').hidden && $('planOverlay').hidden) document.body.style.overflow = '';
+    if ($('overlay').hidden && $('planOverlay').hidden) SC.style.overflow = '';
     var seeded = false;
     try { seeded = localStorage.getItem('gallery-ledger-seeded') === '1'; } catch (e) { /* treat as not seeded */ }
     if (!seeded && !allItems.length) addSamples();
@@ -4654,13 +4656,13 @@ var WORLD_WATER = [
     $('brTitle').textContent = g.museum;
     $('brSearch').value = '';
     $('brOverlay').hidden = false;
-    document.body.style.overflow = 'hidden';
+    SC.style.overflow = 'hidden';
     brLoad(true);
   }
   function closeBrowse() {
     br.token++;
     $('brOverlay').hidden = true;
-    if ($('overlay').hidden && $('planOverlay').hidden) document.body.style.overflow = '';
+    if ($('overlay').hidden && $('planOverlay').hidden) SC.style.overflow = '';
   }
   document.addEventListener('DOMContentLoaded', function () {
     $('brDone').addEventListener('click', closeBrowse);
@@ -4680,7 +4682,7 @@ var WORLD_WATER = [
     plan.museum = norm(f.museum); plan.city = norm(f.city); plan.country = norm(f.country);
     $('planOverlay').hidden = false;
     document.body.classList.add('plan-open');
-    document.body.style.overflow = 'hidden';
+    SC.style.overflow = 'hidden';
     renderPlan();
   }
   function closePlan() {
@@ -4688,7 +4690,7 @@ var WORLD_WATER = [
     closePops();
     $('planOverlay').hidden = true;
     document.body.classList.remove('plan-open');
-    if ($('overlay').hidden) document.body.style.overflow = '';
+    if ($('overlay').hidden) SC.style.overflow = '';
   }
   async function togglePlanItem(it) {
     var seenNow = it.status === 'seen';
@@ -4816,9 +4818,9 @@ var WORLD_WATER = [
   // Redrawing the page empties it for a moment, which would throw you back to the top. When only the data changed
   // (a work marked as seen, say) and not the view, filters or sort, stay exactly where you were.
   function render() {
-    var y = window.scrollY, before = feedSig;
+    var y = SC.scrollTop, before = feedSig;
     renderCore();
-    if (y > 0 && feedSig === before && Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'auto' });
+    if (y > 0 && feedSig === before && Math.abs(SC.scrollTop - y) > 1) SC.scrollTo({ top: y, behavior: 'auto' });
   }
   function renderCore() {
     try { localStorage.setItem('gallery-ledger-view', ui.view); } catch (e) { /* the view just won't be remembered */ }
@@ -5430,18 +5432,10 @@ var WORLD_WATER = [
   $('sortCap').addEventListener('click', function () { $('viewFab').click(); });
   // While a bottom sheet is open the page behind stays put, so a swipe can only move the sheet.
   (function () {
-    var ids = ['moreOverlay', 'tlSheet', 'mvSheet', 'medSheet', 'subSheet', 'draftsSheet', 'settingsSheet', 'photosSheet', 'needSheet', 'moreMenu', 'delSheet'], locked = false, lockY = 0;
+    var ids = ['moreOverlay', 'tlSheet', 'mvSheet', 'medSheet', 'subSheet', 'draftsSheet', 'settingsSheet', 'photosSheet', 'needSheet', 'moreMenu', 'delSheet'];
     function sync() {
       var any = ids.some(function (id) { return !$(id).hidden; });
-      var b = document.body;
-      if (any && !locked) {
-        locked = true; lockY = window.pageYOffset || 0;
-        b.style.position = 'fixed'; b.style.top = (-lockY) + 'px'; b.style.left = '0'; b.style.right = '0';
-      } else if (!any && locked) {
-        locked = false;
-        b.style.position = ''; b.style.top = ''; b.style.left = ''; b.style.right = '';
-        window.scrollTo({ top: lockY, left: 0, behavior: 'instant' });
-      }
+      SC.style.overflow = any ? 'hidden' : ''; // the scroller keeps its place, so nothing needs putting back
     }
     if (window.MutationObserver) {
       var mo = new MutationObserver(sync);
@@ -5453,7 +5447,7 @@ var WORLD_WATER = [
   $('tlSheet').addEventListener('mousedown', function (e) { if (e.target === $('tlSheet')) closeTlSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('tlSheet').hidden) { e.stopPropagation(); closeTlSheet(); } }, true);
   $('viewFab').addEventListener('click', function () {
-    if (ui.view === 'timeline') { var keepY = window.pageYOffset; closePops(true); ui.mvopen = true; render(); window.scrollTo({ top: keepY, left: 0, behavior: 'instant' }); return; } /* on the Timeline this button opens the Movements sheet */
+    if (ui.view === 'timeline') { var keepY = SC.scrollTop; closePops(true); ui.mvopen = true; render(); SC.scrollTo({ top: keepY, left: 0, behavior: 'instant' }); return; } /* on the Timeline this button opens the Movements sheet */
     buildViewPanel();
     if (popOpen('viewPanel', 'viewFab')) $('viewPanel').style.top = Math.round($('viewFab').getBoundingClientRect().bottom + 8) + 'px'; /* opens just under the button, wherever the page is scrolled to */
   });
@@ -5854,7 +5848,7 @@ var WORLD_WATER = [
     renderFoot();
     $('overlay').hidden = false;
     $('form').scrollTop = 0;
-    document.body.style.overflow = 'hidden';
+    SC.style.overflow = 'hidden';
     sheetReady = true;
     updateComplete();
   }
@@ -5863,7 +5857,7 @@ var WORLD_WATER = [
     clearTimeout(saveTimer); dirty = false;
     finQueue = [];
     $('overlay').hidden = true;
-    if ($('planOverlay').hidden) document.body.style.overflow = '';
+    if ($('planOverlay').hidden) SC.style.overflow = '';
     revokePreviews();
     draft.photos = [];
     // Back goes to the page you came from (the photo viewer, if that is where Details was opened). Done goes to the main page.
@@ -6733,7 +6727,7 @@ var WORLD_WATER = [
     else if (e.key === 'Escape' && !$('planOverlay').hidden) closePlan();
   });
 
-  $('q').addEventListener('input', function (e) { ui.q = e.target.value; render(); if (window.scrollY > 0) window.scrollTo(0, 0); });
+  $('q').addEventListener('input', function (e) { ui.q = e.target.value; render(); if (SC.scrollTop > 0) SC.scrollTo(0, 0); });
   // Return on a search field puts the keyboard away and keeps the results, as in any iPhone search.
   ['q', 'mvSearch'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }); });
   $('sort').addEventListener('change', function (e) {
@@ -6745,15 +6739,15 @@ var WORLD_WATER = [
   });
   // Tapping the tab you are already on (or double-tapping any tab) glides back to the top of that page.
   function scrollToTopFast() {
-    var y0 = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var y0 = SC.scrollTop;
     if (y0 < 2) return;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { window.scrollTo(0, 0); return; }
+    if (reduce) { SC.scrollTo(0, 0); return; }
     var t0 = null, dur = Math.min(420, 180 + y0 / 12);
     function step(t) {
       if (t0 === null) t0 = t;
       var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      window.scrollTo(0, Math.round(y0 * (1 - e)));
+      SC.scrollTo(0, Math.round(y0 * (1 - e)));
       if (k < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
@@ -6966,7 +6960,7 @@ var WORLD_WATER = [
     showViewerPhoto(true);
     $('viewer').hidden = false;
     vz.open = true;
-    document.body.style.overflow = 'hidden';
+    SC.style.overflow = 'hidden';
     $('viewerClose').focus();
     vLayout();
   }
@@ -6978,7 +6972,7 @@ var WORLD_WATER = [
     img.onload = null;
     img.onerror = null;
     setTimeout(function () { if (!vz.open) img.removeAttribute('src'); }, 200);
-    if ($('overlay').hidden) document.body.style.overflow = '';
+    if ($('overlay').hidden) SC.style.overflow = '';
     if (vz.opener && document.body.contains(vz.opener)) { try { vz.opener.focus(); } catch (e) { /* ignore */ } }
     vz.opener = null;
   }
@@ -7175,7 +7169,7 @@ var WORLD_WATER = [
     if (!st || !document.body.contains(st)) return;
     // The map fills the screen down to the tab bar, leaving the museum picker in view just below it.
     var tb = $('tabbar'), floor = tb && !tb.hidden ? tb.getBoundingClientRect().top : window.innerHeight;
-    var top = st.getBoundingClientRect().top + window.scrollY;
+    var top = st.getBoundingClientRect().top + SC.scrollTop;
     st.style.height = Math.max(320, Math.floor(floor - top - 12 - 64)) + 'px';
     mz.W = st.clientWidth; mz.H = st.clientHeight;
     if (!mz.W || !mz.H) return;
@@ -7202,7 +7196,7 @@ var WORLD_WATER = [
     if (p && mz.selEl) setTimeout(function () {
       var r = mz.selEl.getBoundingClientRect(), tb = $('tabbar');
       var limit = (tb && !tb.hidden ? tb.getBoundingClientRect().top : window.innerHeight) - 16;
-      if (r.top > limit - 140 || r.top < 0) window.scrollBy({ top: r.top - Math.max(80, limit - 360), behavior: 'smooth' });
+      if (r.top > limit - 140 || r.top < 0) SC.scrollBy({ top: r.top - Math.max(80, limit - 360), behavior: 'smooth' });
     }, 60);
   }
   function mapHit(x, y) {
