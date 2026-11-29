@@ -21,7 +21,7 @@ img { max-width: 100%; }
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gallery Ledger">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap">
 </head>
 <body>
@@ -1529,8 +1529,6 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 body.in-gallery .nv-band { display: none; }
 body.in-gallery .overlay { background: var(--scrim); } /* no solid cap over the paintings (the layers that paint their own page, such as #overlay and #planOverlay, have id rules that win over this) */
 .nv-band { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 11; }
-/* nv-edge: a thin plain page-colour strip along the very top edge, always there on every page (the gallery too), under every sheet (z 11) and above the page. The iPhone colours its status bar from whatever it finds at the top edge of the page: with nothing solid there it showed white at launch, took on the grey of the first sheet that dimmed the page, and kept that grey for good after the sheet closed (owner's phone, 30 Nov, 00:28). With this strip the top edge is always plain page colour, and while a sheet is open the sheet's own dimmed top is what it finds. Same colour as the page, so it cannot be seen. It must stay always on, fully opaque and tappable-looking (no pointer-events: none, no opacity or visibility switching): the earlier switched strip did not work. */
-.nv-edge { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--bg); z-index: 11; }
 /* The solid full-screen layers (photo viewer, cropper, tour) also reach past the screen edges: a shadow copy of their own colour above and below, which cannot move their contents. */
 .viewer, .cropper { box-shadow: 0 calc(-1 * var(--bleed)) 0 var(--viewer-bg), 0 var(--bleed) 0 var(--viewer-bg); }
 .tourpage { box-shadow: 0 calc(-1 * var(--bleed)) 0 var(--bg), 0 var(--bleed) 0 var(--bg); }
@@ -1628,8 +1626,6 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 </style>
 
 <div class="nv-band" id="topBand" aria-hidden="true"></div>
-<div class="nv-edge" id="topEdge" aria-hidden="true"></div>
-
 <div id="scroller">
 <div class="wrap">
   <header class="top">
@@ -1762,7 +1758,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 00:30</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 00:36</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
