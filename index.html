@@ -1416,8 +1416,9 @@ body.plan-open .fabscrim { z-index: 24; }
 
 /* The gear on the Profile page opens the Settings sheet. */
 .profsheet .pf-gear { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.profsheet .pf-back { position: absolute; left: 0; top: 14px; }
-.in-settings .profsheet .mvs-head h3 { margin: 0 auto; }
+.profsheet .pf-back { position: absolute; left: 0; top: 13px; }
+.profsheet .pf-gear { position: absolute; right: 0; top: 10px; }
+.profsheet .mvs-head h3 { margin: 0 auto; }
 .profsheet .pf-gear:active { color: var(--ink); }
 .pf-gear.due::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-sizing: content-box; }
 /* pf-: the Profile sheet (stats, then settings and backup). A small dot on the bar's Profile icon means a backup is due. */
@@ -1680,7 +1681,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 12:00</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 12:20</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button></div>
   </div>
