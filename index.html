@@ -1458,6 +1458,21 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .pf-row:last-child { border-bottom: 0; }
 .pf-row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf-row em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pf-mosaic { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.pf-mosaic img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--line); }
+.pf-rich { align-items: center; }
+.pf-rich.pic { grid-template-columns: 44px minmax(0, 1fr) auto; }
+.pf-pic { width: 44px; height: 44px; border-radius: 10px; overflow: hidden; background: var(--line); }
+.pf-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pf-name { display: grid; gap: 7px; min-width: 0; }
+.pf-meter { display: block; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.pf-meter i { display: block; height: 100%; border-radius: 2px; background: var(--muted); opacity: .55; }
+.pf-rich.mv .pf-meter i { background: hsl(var(--h) 52% 50%); opacity: 1; }
+.pf-cent { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; padding-top: 6px; }
+.pf-col { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; align-content: end; gap: 4px; }
+.pf-col b { font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pf-col i { display: block; width: 100%; max-width: 26px; border-radius: 4px 4px 0 0; background: var(--muted); opacity: .5; }
+.pf-col span { font-size: 12px; color: var(--muted); padding-top: 4px; border-top: 2px solid var(--line); width: 100%; text-align: center; }
 .pf-empty { color: var(--muted); text-align: center; padding: 18px 0; }
 /* nv-band: a strip behind the clock on every page except the gallery, where the paintings run clear to the top */
 body.in-gallery .nv-band { display: none; }
@@ -1677,7 +1692,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 13:10</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 14:00</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button></div>
   </div>
@@ -6678,25 +6693,55 @@ var WORLD_WATER = [
       el('div', { class: 'pf-top' }, el('div', {}, el('b', { text: String(total) }), el('span', { text: total === 1 ? 'Work' : 'Works' })),
         el('div', {}, el('b', { text: String(seen) }), el('span', { text: 'Seen' })),
         el('div', {}, el('b', { text: String(total - seen) }), el('span', { text: 'To see' }))));
-    var top = function (field, title) {
+    // A row of paintings first (favourites, then the rest), so the page opens on the art and not on text.
+    var withPic = items.filter(function (i) { return photoList(i).length; });
+    var pics = withPic.filter(function (i) { return i.favorite; }).concat(withPic.filter(function (i) { return !i.favorite; })).slice(0, 5);
+    if (pics.length >= 3) box.insertBefore(el('div', { class: 'pf-mosaic', 'aria-hidden': 'true' }, pics.map(function (i) { return el('img', { src: thumbUrl(photoList(i)[0]), alt: '', loading: 'lazy' }); })), box.firstChild);
+    function pic(match) {
+      var hit = withPic.filter(match).sort(function (a, b) { return (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0); })[0];
+      return el('span', { class: 'pf-pic' }, hit ? el('img', { src: thumbUrl(photoList(hit)[0]), alt: '', loading: 'lazy' }) : null);
+    }
+    var top = function (field, title, kind) {
       var m = {}, shown = {};
       items.forEach(function (i) { var raw = norm(i[field]), k = raw.toLowerCase(); if (!k) return; m[k] = (m[k] || 0) + 1; if (!shown[k]) shown[k] = raw; });
       var list = Object.keys(m).sort(function (a, b) { return m[b] - m[a] || (shown[a] < shown[b] ? -1 : 1); }).slice(0, 5);
       if (!list.length) return;
+      var most = m[list[0]];
       var sec = el('section', { class: 'pf-sec' }, el('h3', { text: title }));
-      list.forEach(function (k) { sec.append(el('div', { class: 'pf-row' }, el('span', { text: shown[k] }), el('em', { text: String(m[k]) }))); });
+      list.forEach(function (k) {
+        var lead = kind === 'pic' ? pic(function (i) { return norm(i[field]).toLowerCase() === k; }) : null;
+        sec.append(el('div', { class: 'pf-row pf-rich' + (lead ? ' pic' : '') }, lead,
+          el('span', { class: 'pf-name' }, el('span', { text: shown[k] }), el('span', { class: 'pf-meter' }, el('i', { style: 'width:' + Math.round(m[k] / most * 100) + '%' }))),
+          el('em', { text: String(m[k]) })));
+      });
       box.append(sec);
     };
-    top('artist', 'Most collected artists');
-    top('museum', 'Museums');
-    top('movement', 'Movements');
+    top('artist', 'Most collected artists', 'pic');
+    top('museum', 'Museums', 'pic');
+    // Movements carry their own timeline colour.
+    var mc = {};
+    items.forEach(function (i) { movList(i).forEach(function (n) { mc[n] = (mc[n] || 0) + 1; }); });
+    var ml = Object.keys(mc).sort(function (a, b) { return mc[b] - mc[a] || (a < b ? -1 : 1); }).slice(0, 5);
+    if (ml.length) {
+      var msec = el('section', { class: 'pf-sec' }, el('h3', { text: 'Movements' }));
+      ml.forEach(function (n) {
+        msec.append(el('div', { class: 'pf-row pf-rich mv', style: '--h:' + mvHue(n) },
+          el('span', { class: 'pf-name' }, el('span', { text: n }), el('span', { class: 'pf-meter' }, el('i', { style: 'width:' + Math.round(mc[n] / mc[ml[0]] * 100) + '%' }))),
+          el('em', { text: String(mc[n]) })));
+      });
+      box.append(msec);
+    }
+    // Centuries as a small ruler of bars, like the ticks on the Timeline.
     var cent = {};
     items.forEach(function (i) { var y = yearNum(i.year); if (y != null && y > 0) { var c = Math.ceil(y / 100); cent[c] = (cent[c] || 0) + 1; } });
     var ck = Object.keys(cent).map(Number).sort(function (a, b) { return a - b; });
     if (ck.length) {
-      var sec = el('section', { class: 'pf-sec' }, el('h3', { text: 'By Century' }));
-      ck.forEach(function (c) { sec.append(el('div', { class: 'pf-row' }, el('span', { text: ordinal(c) + ' Century' }), el('em', { text: String(cent[c]) }))); });
-      box.append(sec);
+      var peak = Math.max.apply(null, ck.map(function (c) { return cent[c]; }));
+      box.append(el('section', { class: 'pf-sec' }, el('h3', { text: 'By Century' }),
+        el('div', { class: 'pf-cent' }, ck.map(function (c) {
+          return el('div', { class: 'pf-col', title: ordinal(c) + ' Century: ' + cent[c] },
+            el('b', { text: String(cent[c]) }), el('i', { style: 'height:' + Math.max(6, Math.round(cent[c] / peak * 64)) + 'px' }), el('span', { text: ordinal(c) }));
+        }))));
     }
   }
   $('profileBtn').addEventListener('click', function () { closePops(); renderProfile(); openMore(); });
