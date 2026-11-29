@@ -1475,8 +1475,6 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .pf-footrow { display: flex; align-items: center; gap: 10px; width: 100%; }
 .pf-footrow .wp-done { flex: 1; width: auto; min-width: 0; }
 .pf-footrow .wp-done:disabled { opacity: .4; }
-.pf-fback { flex: none; display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.pf-fback:active { color: var(--ink); }
 .mvs-foot:has(.pf-footrow:not([hidden])) #moreDone { display: none; }
 .pf-prow.on::after { content: "\2713"; flex: none; color: var(--accent); font-size: 18px; padding-right: 4px; }
 .pf-find { display: block; width: 100%; height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; }
@@ -1719,9 +1717,9 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 18:10</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 18:25</p>
     </div>
-    <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="pf-fback" id="pickBack" aria-label="Back to Profile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button><button type="button" class="btn primary wp-done" id="pickAdd">Add</button></div></div>
+    <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
 </div>
 
@@ -6822,7 +6820,7 @@ var WORLD_WATER = [
       });
       var add = $('pickAdd');
       add.disabled = !pickSel;
-      add.textContent = pickSel === 'none' ? 'Empty frame' : 'Add';
+      add.textContent = pickSel === 'none' ? 'Remove and back' : 'Add and back';
     }
     find.addEventListener('input', fill);
     if (pool.length) body.append(el('div', { class: 'pf-findwrap' }, find));
@@ -6831,7 +6829,6 @@ var WORLD_WATER = [
     showPane('pick');
   }
   $('pickAdd').addEventListener('click', function () { if (pickSel) setFrame(pickSel === 'none' ? null : pickSel); });
-  $('pickBack').addEventListener('click', function () { showPane('profile'); });
   async function setFrame(it) {
     var n = pickSlot;
     try {
