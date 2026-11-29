@@ -1651,7 +1651,7 @@ body.is-empty .nb-view, body.is-empty .nb-prof, body.is-empty .nb-find { display
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 08:45</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 09:05</p>
       </div>
 </div>
 
@@ -2195,7 +2195,8 @@ var WORLD_WATER = [
           var tx = 0, m = /matrix\(([^)]*)\)/.exec(getComputedStyle(pick).transform || '');
           if (m) tx = parseFloat(m[1].split(',')[4]) || 0;
           var ps = pick.querySelector('svg').getBoundingClientRect(), ns = $('navBtn').querySelector('svg').getBoundingClientRect();
-          pick.style.setProperty('--dx', (ns.left - (ps.left - tx)).toFixed(2) + 'px');
+          // Measure from the middles, not the left edges: while a finger is on it the icon is shrunk (press feel), which moves its left edge but not its middle.
+          pick.style.setProperty('--dx', ((ns.left + ns.width / 2) - ((ps.left + ps.width / 2) - tx)).toFixed(2) + 'px');
         } catch (e) { /* keep the percentage slide */ }
       }
       bar.classList.add('nb-pages-closing');
