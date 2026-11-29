@@ -1424,7 +1424,21 @@ body.plan-open .fabscrim { z-index: 24; }
 body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .viewpanel { left: auto; bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 72px); right: max(16px, env(safe-area-inset-right, 0px)); }
 .draftbar-count:empty { display: none; }
-.mv-keyrow { margin: 0 10px 4px; } /* lines Show key up with the movement chips below it */
+.mv-keyrow { width: calc(100% - 20px); box-sizing: border-box; margin: 0 10px 4px; padding-left: 0; padding-right: 0; }
+.mv-pane { margin: 0 10px; }
+.mv-toprow { display: flex; align-items: center; justify-content: space-between; min-height: 36px; font-size: 13px; color: var(--muted); }
+.mv-toprow .link { font-size: 14px; padding: 8px 0; }
+.mv-grp { margin: 14px 0 2px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mv-rowwrap { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.mv-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mv-row > i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: hsl(var(--h) 52% var(--mv-l)); }
+.mv-rn { flex: 1; min-width: 0; font-size: 16px; line-height: 1.25; }
+.mv-rn small { display: block; margin-top: 1px; font-size: 13px; color: var(--muted); }
+.mv-row.empty .mv-rn { opacity: .6; }
+.mv-tick { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); color: transparent; }
+.mv-row[aria-pressed="true"] .mv-tick { background: hsl(var(--h) 52% var(--mv-l)); border-color: hsl(var(--h) 52% var(--mv-l)); color: #fff; }
+.mv-edit { flex: none; min-width: 44px; height: 44px; margin-left: 4px; padding: 0 8px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; }
+.mv-addrow { display: block; margin: 14px 0 6px; padding: 10px 0; font-size: 15px; }
 .drs-empty { margin: 8px 0 18px; color: var(--muted); font-size: 15px; line-height: 1.45; }
 .nb-prof.due::after { content: ''; position: absolute; top: 9px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-sizing: content-box; pointer-events: none; }
 .pf-body { display: grid; gap: 22px; padding-top: 6px; }
@@ -1825,7 +1839,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 10:20</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 11:05</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -3566,35 +3580,37 @@ var WORLD_WATER = [
     }
     var panelEl = null;
     if (ui.mvopen) {
-      var panel = el('div', { class: 'mv-panel' });
-      panel.append(el('p', { class: 'mv-note', text: 'Choose a period, then tap movements to draw them alongside your works.' }));
+      // One list in time order, grouped by period. Tap a row to draw that movement on the timeline.
+      var pane = el('div', { class: 'mv-pane' });
       var eraDefs = [['Ancient', -1e9, 500, 'Before 500'], ['Medieval', 500, 1400, '500\u20131400'], ['Renaissance', 1400, 1780, '1400\u20131780'], ['Modern', 1780, 1960, '1780\u20131960'], ['Contemporary', 1960, 1e9, '1960\u2013now']];
-      var eraList = eraDefs.map(function (g) {
-        return { label: g[0], range: g[3], items: keyItems.filter(function (m) { return m.start >= g[1] && m.start < g[2]; }).sort(function (x, y) { return x.start - y.start; }) };
-      }).filter(function (g) { return g.items.length; });
-      var allEra = { label: 'All', range: 'Every period', all: true, items: keyItems.slice().sort(function (x, y) { return x.start - y.start; }) };
-      var curEra = (ui.mvera === 'All' && allEra.items.length ? allEra : null)
-        || eraList.filter(function (g) { return g.label === ui.mvera; })[0]
-        || eraList.filter(function (g) { return selNames.length && g.items.some(function (m) { return m.name === selNames[0].name; }); })[0]
-        || eraList.slice().sort(function (a, b) { return b.items.length - a.items.length; })[0];
-      if (curEra) {
-        panel.append(fadeWrap(true, el('div', { class: 'mv-eras', role: 'group', 'aria-label': 'Period' }, [allEra].concat(eraList).map(function (g) {
-          var on = g.items.filter(function (m) { return ui.msel[m.name]; }).length;
-          return el('button', { type: 'button', class: 'mv-era', 'aria-pressed': String(g === curEra), onclick: function () { ui.mvera = g.label; render(); } },
-            el('span', { class: 'mv-era-n' }, g.label, on ? el('b', { text: String(on), 'aria-label': on + ' shown' }) : null),
-            el('span', { class: 'mv-era-d', text: g.range }));
-        }))));
-        panel.append(el('div', { class: 'mv-legend', role: 'group', 'aria-label': curEra.label + ' movements' }, curEra.items.map(chipFor)));
-        if (!curEra.all) panel.append(el('div', { class: 'mv-bulk' },
-          el('button', { type: 'button', class: 'link', onclick: function () { curEra.items.forEach(function (m) { ui.msel[m.name] = true; }); saveMsel(); render(); } }, 'Show all'),
-          el('button', { type: 'button', class: 'link', onclick: function () { curEra.items.forEach(function (m) { delete ui.msel[m.name]; if (ui.mv === m.name) ui.mv = null; }); saveMsel(); render(); } }, 'Hide all')));
+      var mvTick = function () { var t = el('span', { class: 'mv-tick', 'aria-hidden': 'true' }); t.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; return t; };
+      var nOn = keyItems.filter(function (m) { return ui.msel[m.name]; }).length, allOn = keyItems.length > 0 && nOn === keyItems.length;
+      if (keyItems.length) {
+        pane.append(el('div', { class: 'mv-toprow' },
+          el('span', { text: nOn ? nOn + ' shown' : 'None shown' }),
+          el('button', { type: 'button', class: 'link', onclick: function () {
+            keyItems.forEach(function (m) { if (allOn) { delete ui.msel[m.name]; if (ui.mv === m.name) ui.mv = null; } else ui.msel[m.name] = true; });
+            saveMsel(); render();
+          } }, allOn ? 'Hide all' : 'Show all')));
+        eraDefs.forEach(function (g) {
+          var items = keyItems.filter(function (m) { return m.start >= g[1] && m.start < g[2]; }).sort(function (x, y) { return x.start - y.start; });
+          if (!items.length) return;
+          pane.append(el('h4', { class: 'mv-grp', text: g[0] + ' \u00b7 ' + g[3] }));
+          items.forEach(function (m) {
+            var row = el('button', { type: 'button', class: 'mv-row' + (m.empty ? ' empty' : ''), style: '--h:' + m.h, 'aria-pressed': String(!!ui.msel[m.name]),
+              title: m.empty ? 'No works fall in these years yet' : null,
+              onclick: function () { if (ui.msel[m.name]) { delete ui.msel[m.name]; if (ui.mv === m.name) ui.mv = null; } else { ui.msel[m.name] = true; ui.mv = m.name; } saveMsel(); ui.mvedit = null; ui.mvconfirm = null; render(); } },
+              el('i'), el('span', { class: 'mv-rn' }, m.name, el('small', { text: m.label + (m.custom ? ' \u00b7 yours' : '') })), mvTick());
+            var wrap = el('div', { class: 'mv-rowwrap' }, row);
+            if (m.custom) wrap.append(el('button', { type: 'button', class: 'mv-edit', 'aria-label': 'Edit ' + m.name, onclick: function () { ui.mvadd = false; ui.mvconfirm = null; ui.mvedit = m.id; render(); } }, 'Edit'));
+            pane.append(wrap);
+          });
+        });
       } else {
-        panel.append(el('p', { class: 'mv-note', text: 'No movements for this medium yet. Add your own below.' }));
+        pane.append(el('p', { class: 'mv-note', text: 'No movements for this medium yet. Add your own below.' }));
       }
-      var foot = el('div', { class: 'mv-foot' });
-      foot.append(el('button', { type: 'button', class: 'link mv-add', onclick: function () { ui.mvedit = null; ui.mvconfirm = null; ui.mvadd = true; render(); } }, '+ Add movement'));
-      panel.append(foot);
-      panelEl = panel;
+      pane.append(el('button', { type: 'button', class: 'link mv-addrow', onclick: function () { ui.mvedit = null; ui.mvconfirm = null; ui.mvadd = true; render(); } }, '+ Add movement'));
+      panelEl = pane;
     }
     var editRec = ui.mvedit ? customMovs.filter(function (c) { return c.id === ui.mvedit; })[0] : null;
     var sel = keyItems.filter(function (m) { return m.name === ui.mv && ui.msel[m.name]; })[0];
@@ -3633,10 +3649,26 @@ var WORLD_WATER = [
         render();
       });
       sheetBody.append(keyRow);
-      if (panelEl) { card.append(panelEl); sheetBody.append(card); }
-      if (editRec) sheetBody.append(movementAddForm(editRec));
-      else if (ui.mvadd) sheetBody.append(movementAddForm(null));
-      if (noteBox) sheetBody.append(noteBox);
+      if (editRec || ui.mvadd) {
+        // Adding or editing replaces the list, so the form is never hidden at the bottom of a long scroll.
+        sheetBody.append(movementAddForm(editRec));
+        if (editRec) {
+          sheetBody.append(ui.mvconfirm === editRec.id
+            ? el('div', { class: 'mv-actions' },
+                el('span', { text: 'Remove ' + editRec.name + '? Works keep the label.' }),
+                el('button', { type: 'button', class: 'link', onclick: async function () {
+                  var gone = allMovements().filter(function (x) { return x.id === editRec.id; })[0];
+                  ui.mvconfirm = null; ui.mvedit = null; ui.mv = null; delete ui.msel[editRec.name]; saveMsel();
+                  if (gone) await removeCustomMovement(gone);
+                  toast('Removed ' + editRec.name);
+                } }, 'Remove'),
+                el('button', { type: 'button', class: 'link', onclick: function () { ui.mvconfirm = null; render(); } }, 'Keep'))
+            : el('div', { class: 'mv-actions' }, el('button', { type: 'button', class: 'link', onclick: function () { ui.mvconfirm = editRec.id; render(); } }, 'Remove movement')));
+        }
+      } else {
+        sheetBody.append(keyRow);
+        if (panelEl) sheetBody.append(panelEl);
+      }
       $('tlSheet').hidden = false;
       sheetBody.scrollTop = keepTop;
     } else {
