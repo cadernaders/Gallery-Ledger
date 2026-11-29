@@ -851,9 +851,9 @@ button.stat[aria-pressed="true"] .l { color: var(--accent); font-weight: 600; }
 body.is-empty .actions { display: none; }
 .top { align-items: center; margin-bottom: 0; }
 .tabbar { background: transparent; border-top: 0; box-shadow: none; } /* trial: no white bar; each button sits on its own small white pill (the block below) */
-.tabbar .tabs::before { content: ""; position: absolute; left: 10px; right: 10px; top: calc(50% + var(--nb-drop, 3px) - 26px); height: 52px; border-radius: 26px; background: color-mix(in srgb, var(--surface) 93%, transparent); box-shadow: 0 4px 18px rgba(40, 30, 20, .13); pointer-events: none; z-index: -1; } /* one floating capsule behind all five buttons, so paintings run on underneath and around it */
-.tabbar .tabs::before { transition: opacity .2s ease; }
-.tabbar.nb-search-open .tabs::before, .tabbar.typing .tabs::before { opacity: 0; } /* the open search field is its own pill, so the capsule steps aside */
+.tabbar::before { content: ""; position: absolute; left: 10px; right: 10px; bottom: calc(max(env(safe-area-inset-bottom, 0px), 6px) + 2px - var(--nb-drop, 3px)); height: 52px; border-radius: 26px; background: color-mix(in srgb, var(--surface) 93%, transparent); box-shadow: 0 4px 18px rgba(40, 30, 20, .13); pointer-events: none; z-index: -1; transition: opacity .2s ease; } /* one floating capsule behind all five buttons, so paintings run on underneath and around it */
+.tabbar .tabs { clip-path: inset(calc(50% + var(--nb-drop, 3px) - 26px) 10px calc(50% - var(--nb-drop, 3px) - 26px) 10px round 26px); } /* buttons that slide away disappear at the capsule's edge instead of flying out over the page */
+.tabbar.nb-search-open::before, .tabbar.typing::before { opacity: 0; } /* the open search field is its own pill, so the capsule steps aside */
 .tab[aria-pressed="true"] svg { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 10px; box-sizing: content-box; padding: 3px 12px; margin: -3px -12px; }
 
 
@@ -1853,7 +1853,7 @@ html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 02:05</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 02:30</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
