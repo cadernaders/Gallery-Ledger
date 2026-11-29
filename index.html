@@ -1458,8 +1458,21 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .pf-row:last-child { border-bottom: 0; }
 .pf-row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf-row em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pf-mosaic { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.pf-mosaic img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--line); }
+.pf-tri { display: grid; grid-template-columns: repeat(2, 92px); justify-content: center; gap: 12px 14px; padding: 4px 0 0; }
+.pf-frame { position: relative; display: grid; place-items: center; width: 92px; height: 112px; padding: 6px; border: 1.5px solid var(--muted); border-radius: 3px; background: transparent; cursor: pointer; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+.pf-frame::after { content: ''; position: absolute; inset: 3px; border: 1px solid var(--line); border-radius: 1px; pointer-events: none; }
+.pf-frame.f1 { grid-column: 1 / -1; justify-self: center; }
+.pf-frame img { position: absolute; inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); object-fit: contain; }
+.pf-frame.full { border-color: var(--ink); }
+.pf-plus { font-size: 28px; font-weight: 300; line-height: 1; color: var(--muted); }
+.pf-frame:active { opacity: .7; }
+.pf-portrait { margin: 0 auto; max-width: 30ch; text-align: center; font-family: var(--font-display); font-style: italic; font-size: 17px; line-height: 1.4; color: var(--muted); text-wrap: balance; }
+.pf-pick { display: grid; gap: 0; align-content: start; }
+.pf-prow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
+.pf-prow .pf-pn { flex: 1; min-width: 0; font-size: 16px; }
+.pf-prow .pf-pn small { display: block; font-size: 13px; color: var(--muted); }
+.pf-prow.clear .pf-pn { color: var(--muted); }
+.pf-prow.on .pf-pn > span { color: var(--accent); }
 .pf-rich { align-items: center; }
 .pf-rich.pic { grid-template-columns: 44px minmax(0, 1fr) auto; }
 .pf-pic { width: 44px; height: 44px; border-radius: 10px; overflow: hidden; background: var(--line); }
@@ -1661,6 +1674,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       <button type="button" class="pf-gear" id="settingsBtn" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.9a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5h0a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
     </div>
     <div class="mvs-body pf-body" id="profileBody"></div>
+    <div class="mvs-body pf-pick" id="pickBody" hidden></div>
     <div class="mvs-body" id="settingsBody" hidden>
     <label class="morerow switchrow" id="placardOfferRow" hidden><span>Offer to scan the museum label after a photo</span><input type="checkbox" id="placardOffer"></label>
     <label class="morerow switchrow" id="draftsRow"><span>Save new photos to Drafts<small>Turn off to add photos straight to your gallery.</small></span><input type="checkbox" id="draftsOnBox"></label>
@@ -1692,7 +1706,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 14:00</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 14:40</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button></div>
   </div>
@@ -6683,6 +6697,52 @@ var WORLD_WATER = [
   function closeMore() {
     $('moreOverlay').hidden = true;
   }
+  // A short sentence about your taste, built from your own works (no AI): most common movement, century, city and artist.
+  function portraitLine() {
+    function best(keyOf) {
+      var m = {}, shown = {};
+      items.forEach(function (i) { keyOf(i).forEach(function (raw) { var t = norm(raw), k = t.toLowerCase(); if (!k) return; m[k] = (m[k] || 0) + 1; if (!shown[k]) shown[k] = t; }); });
+      var ks = Object.keys(m).sort(function (a, b) { return m[b] - m[a] || (shown[a] < shown[b] ? -1 : 1); });
+      return ks.length && m[ks[0]] >= 2 && (ks.length === 1 || m[ks[1]] < m[ks[0]]) ? shown[ks[0]] : '';
+    }
+    var mov = best(function (i) { return movList(i); });
+    var cent = best(function (i) { var y = yearNum(i.year); return y != null && y > 0 ? [String(Math.ceil(y / 100))] : []; });
+    var city = best(function (i) { return [i.city]; });
+    var artist = best(function (i) { return [i.artist]; });
+    var one = '';
+    if (mov && cent) one = 'You lean towards ' + mov + ', with most of your works from the ' + ordinal(parseInt(cent, 10)) + ' century.';
+    else if (mov) one = 'You lean towards ' + mov + '.';
+    else if (cent) one = 'Most of your works are from the ' + ordinal(parseInt(cent, 10)) + ' century.';
+    var two = city ? 'Most of them are in ' + city + '.' : (artist ? artist + ' is the artist you come back to most.' : '');
+    if (!one && two) { return city ? 'Most of your works are in ' + city + '.' : two; }
+    return [one, two].filter(Boolean).join(' ');
+  }
+  // Choosing a work for a frame swaps in inside the Profile sheet (like Settings), so sheets never stack.
+  var pickSlot = 0;
+  function openPick(n) {
+    pickSlot = n;
+    var body = $('pickBody'); body.replaceChildren();
+    var pool = items.filter(function (i) { return photoList(i).length; });
+    var cur = items.filter(function (i) { return i.frame === n; })[0];
+    if (cur) body.append(el('button', { type: 'button', class: 'pf-prow clear', onclick: function () { setFrame(null); } }, el('span', { class: 'pf-pic' }), el('span', { class: 'pf-pn', text: 'Empty this frame' })));
+    if (!pool.length) body.append(el('p', { class: 'pf-empty', text: 'Add a photo to a work and you can place it in a frame.' }));
+    pool.sort(function (a, b) { return (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || String(a.title || '').localeCompare(String(b.title || '')); });
+    pool.forEach(function (i) {
+      body.append(el('button', { type: 'button', class: 'pf-prow' + (cur && cur.id === i.id ? ' on' : ''), onclick: function () { setFrame(i); } },
+        el('span', { class: 'pf-pic' }, el('img', { src: thumbUrl(photoList(i)[0]), alt: '', loading: 'lazy' })),
+        el('span', { class: 'pf-pn' }, el('span', { text: i.title || 'Untitled' }), norm(i.artist) ? el('small', { text: norm(i.artist) }) : null)));
+    });
+    showPane('pick');
+  }
+  async function setFrame(it) {
+    var n = pickSlot;
+    try {
+      var old = items.filter(function (i) { return i.frame === n || (it && i.id === it.id && i.frame); });
+      for (var k = 0; k < old.length; k++) { var o = Object.assign({}, old[k]); delete o.frame; await saveItem(o); }
+      if (it) { var next = Object.assign({}, items.filter(function (i) { return i.id === it.id; })[0] || it); next.frame = n; await saveItem(next); }
+    } catch (e) { toast('Could not save. You may have view-only access.'); }
+    renderProfile(); showPane('profile');
+  }
   // Profile: the totals and favourites of the whole ledger, at the top of the Profile sheet (which also holds the settings and the backup).
   function renderProfile() {
     var box = $('profileBody');
@@ -6693,10 +6753,19 @@ var WORLD_WATER = [
       el('div', { class: 'pf-top' }, el('div', {}, el('b', { text: String(total) }), el('span', { text: total === 1 ? 'Work' : 'Works' })),
         el('div', {}, el('b', { text: String(seen) }), el('span', { text: 'Seen' })),
         el('div', {}, el('b', { text: String(total - seen) }), el('span', { text: 'To see' }))));
-    // A row of paintings first (favourites, then the rest), so the page opens on the art and not on text.
     var withPic = items.filter(function (i) { return photoList(i).length; });
-    var pics = withPic.filter(function (i) { return i.favorite; }).concat(withPic.filter(function (i) { return !i.favorite; })).slice(0, 5);
-    if (pics.length >= 3) box.insertBefore(el('div', { class: 'pf-mosaic', 'aria-hidden': 'true' }, pics.map(function (i) { return el('img', { src: thumbUrl(photoList(i)[0]), alt: '', loading: 'lazy' }); })), box.firstChild);
+    // Three frames in a triangle for your three favourite works: one above, two below.
+    var tri = el('div', { class: 'pf-tri' });
+    [1, 2, 3].forEach(function (n) {
+      var hit = items.filter(function (i) { return i.frame === n && photoList(i).length; })[0];
+      tri.append(el('button', { type: 'button', class: 'pf-frame f' + n + (hit ? ' full' : ''),
+        'aria-label': hit ? 'Frame ' + n + ': ' + (hit.title || 'Untitled') + '. Change' : 'Empty frame ' + n + '. Choose a work',
+        onclick: function () { openPick(n); } },
+        hit ? el('img', { src: thumbUrl(photoList(hit)[0]), alt: '' }) : el('span', { class: 'pf-plus', 'aria-hidden': 'true' }, '+')));
+    });
+    box.insertBefore(tri, box.firstChild);
+    var line = portraitLine();
+    if (line) box.insertBefore(el('p', { class: 'pf-portrait', text: line }), tri.nextSibling);
     function pic(match) {
       var hit = withPic.filter(match).sort(function (a, b) { return (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0); })[0];
       return el('span', { class: 'pf-pic' }, hit ? el('img', { src: thumbUrl(photoList(hit)[0]), alt: '', loading: 'lazy' }) : null);
@@ -6747,13 +6816,14 @@ var WORLD_WATER = [
   $('profileBtn').addEventListener('click', function () { closePops(); renderProfile(); openMore(); });
   // Settings swaps in inside the Profile sheet (like the Movements form), with Back returning to Profile; Done closes both.
   function settingsOpen() { return $('moreOverlay').classList.contains('in-settings'); }
-  function showSettings(on) {
-    $('moreOverlay').classList.toggle('in-settings', on);
-    $('profileBody').hidden = on; $('settingsBody').hidden = !on;
-    $('settingsBtn').hidden = on; $('setBack').hidden = !on;
-    $('moreTitle').textContent = on ? 'Settings' : 'Profile';
-    $('settingsBody').scrollTop = 0; $('profileBody').scrollTop = 0;
+  function showPane(name) {
+    $('moreOverlay').classList.toggle('in-settings', name !== 'profile');
+    $('profileBody').hidden = name !== 'profile'; $('settingsBody').hidden = name !== 'settings'; $('pickBody').hidden = name !== 'pick';
+    $('settingsBtn').hidden = name !== 'profile'; $('setBack').hidden = name === 'profile';
+    $('moreTitle').textContent = name === 'settings' ? 'Settings' : (name === 'pick' ? 'Choose a work' : 'Profile');
+    $('settingsBody').scrollTop = 0; $('profileBody').scrollTop = 0; $('pickBody').scrollTop = 0;
   }
+  function showSettings(on) { showPane(on ? 'settings' : 'profile'); }
   function openSettings() { showSettings(true); }
   function closeSettings() { showSettings(false); }
   $('settingsBtn').addEventListener('click', openSettings);
@@ -7672,6 +7742,7 @@ var WORLD_WATER = [
         };
         if (SUBJECTS.indexOf(p.subject) >= 0) it.subject = p.subject;
         if (p.favorite === true) it.favorite = true;
+        if (p.frame === 1 || p.frame === 2 || p.frame === 3) it.frame = p.frame;
         if (p.example === true) it.example = true;
         if (typeof p.lat === 'number' && typeof p.lng === 'number' && isFinite(p.lat) && isFinite(p.lng)) { it.lat = p.lat; it.lng = p.lng; }
         var pics = Array.isArray(p.photos) ? p.photos : (p.photo ? [p.photo] : []);
