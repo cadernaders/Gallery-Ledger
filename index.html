@@ -1706,7 +1706,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 16:10</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 16:40</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button></div>
   </div>
@@ -6699,28 +6699,37 @@ var WORLD_WATER = [
   }
   // Each of the three frames has its own line-drawn ornament, and the frame is sized to fit its painting exactly.
   var FRAME_WIRE = 0;
-  function frameMargin(n) { return n === 1 ? 15 : 13; }
+  function frameMargin(n) { return n === 1 ? 18 : 13; }
   function frameSvg(n, w, h) {
     var d = '', extra = '';
     function r(x) { return Math.round(x * 10) / 10; }
-    if (n === 1) { // a gilt frame: gently waving edges, a boss in each corner, a small oval in the middle of each side, a beaded inner edge
-      var c = 14, hw = w / 2, hh = h / 2;
-      d = 'M1 ' + c + 'Q1 1 ' + c + ' 1'
-        + 'C' + (c + 6) + ' 1 ' + (c + 6) + ' 4.5 ' + (c + 12) + ' 4.5L' + r(hw - 12) + ' 4.5C' + r(hw - 7) + ' 4.5 ' + r(hw - 6) + ' 1.2 ' + r(hw) + ' 1.2C' + r(hw + 6) + ' 1.2 ' + r(hw + 7) + ' 4.5 ' + r(hw + 12) + ' 4.5L' + r(w - c - 12) + ' 4.5C' + r(w - c - 6) + ' 4.5 ' + r(w - c - 6) + ' 1 ' + r(w - c) + ' 1'
-        + 'Q' + r(w - 1) + ' 1 ' + r(w - 1) + ' ' + c
-        + 'C' + r(w - 1) + ' ' + (c + 6) + ' ' + r(w - 4.5) + ' ' + (c + 6) + ' ' + r(w - 4.5) + ' ' + (c + 12) + 'L' + r(w - 4.5) + ' ' + r(hh - 12) + 'C' + r(w - 4.5) + ' ' + r(hh - 7) + ' ' + r(w - 1.2) + ' ' + r(hh - 6) + ' ' + r(w - 1.2) + ' ' + r(hh) + 'C' + r(w - 1.2) + ' ' + r(hh + 6) + ' ' + r(w - 4.5) + ' ' + r(hh + 7) + ' ' + r(w - 4.5) + ' ' + r(hh + 12) + 'L' + r(w - 4.5) + ' ' + r(h - c - 12) + 'C' + r(w - 4.5) + ' ' + r(h - c - 6) + ' ' + r(w - 1) + ' ' + r(h - c - 6) + ' ' + r(w - 1) + ' ' + r(h - c)
-        + 'Q' + r(w - 1) + ' ' + r(h - 1) + ' ' + r(w - c) + ' ' + r(h - 1)
-        + 'C' + r(w - c - 6) + ' ' + r(h - 1) + ' ' + r(w - c - 6) + ' ' + r(h - 4.5) + ' ' + r(w - c - 12) + ' ' + r(h - 4.5) + 'L' + r(hw + 12) + ' ' + r(h - 4.5) + 'C' + r(hw + 7) + ' ' + r(h - 4.5) + ' ' + r(hw + 6) + ' ' + r(h - 1.2) + ' ' + r(hw) + ' ' + r(h - 1.2) + 'C' + r(hw - 6) + ' ' + r(h - 1.2) + ' ' + r(hw - 7) + ' ' + r(h - 4.5) + ' ' + r(hw - 12) + ' ' + r(h - 4.5) + 'L' + (c + 12) + ' ' + r(h - 4.5) + 'C' + (c + 6) + ' ' + r(h - 4.5) + ' ' + (c + 6) + ' ' + r(h - 1) + ' ' + c + ' ' + r(h - 1)
-        + 'Q1 ' + r(h - 1) + ' 1 ' + r(h - c)
-        + 'C1 ' + r(h - c - 6) + ' 4.5 ' + r(h - c - 6) + ' 4.5 ' + r(h - c - 12) + 'L4.5 ' + r(hh + 12) + 'C4.5 ' + r(hh + 7) + ' 1.2 ' + r(hh + 6) + ' 1.2 ' + r(hh) + 'C1.2 ' + r(hh - 6) + ' 4.5 ' + r(hh - 7) + ' 4.5 ' + r(hh - 12) + 'L4.5 ' + (c + 12) + 'C4.5 ' + (c + 6) + ' 1 ' + (c + 6) + ' 1 ' + c + 'Z';
-      // the inner moulding, running between the corner bosses
-      extra = '<path d="M' + (c + 1) + ' 9.5H' + r(w - c - 1) + 'M' + r(w - 9.5) + ' ' + (c + 1) + 'V' + r(h - c - 1) + 'M' + r(w - c - 1) + ' ' + r(h - 9.5) + 'H' + (c + 1) + 'M9.5 ' + r(h - c - 1) + 'V' + (c + 1) + '"/>';
-      var beads = '';
-      var brow = function (len, at, horiz) { var cnt = Math.max(3, Math.round(len / 4.2)), st = len / cnt; for (var q = 0; q <= cnt; q++) { var t = 12.5 + st * q; beads += horiz ? '<circle cx="' + r(t) + '" cy="' + r(at) + '" r=".75"/>' : '<circle cx="' + r(at) + '" cy="' + r(t) + '" r=".75"/>'; } };
-      brow(w - 25, 12.8, true); brow(w - 25, h - 12.8, true); brow(h - 25, 12.8, false); brow(h - 25, w - 12.8, false);
-      extra += '<g fill="currentColor" stroke="none">' + beads + '</g>';
-      [[7.8, 7.8, -45], [w - 7.8, 7.8, 45], [w - 7.8, h - 7.8, -45], [7.8, h - 7.8, 45]].forEach(function (o) { extra += '<ellipse cx="' + r(o[0]) + '" cy="' + r(o[1]) + '" rx="2.8" ry="4.4" transform="rotate(' + o[2] + ' ' + r(o[0]) + ' ' + r(o[1]) + ')"/>'; });
-      [[hw, 6.4, 0], [hw, h - 6.4, 0], [6.4, hh, 90], [w - 6.4, hh, 90]].forEach(function (o) { extra += '<ellipse cx="' + r(o[0]) + '" cy="' + r(o[1]) + '" rx="2.6" ry="1.4" transform="rotate(' + o[2] + ' ' + r(o[0]) + ' ' + r(o[1]) + ')"/>'; });
+    if (n === 1) { // the owner's hand-drawn frame: waving edges, a knob in the middle of each side, an egg in each corner, a bold inner rectangle
+      var b = 4.8, A = 3.2, cr = 10, st = 1.4;
+      var kOf = function (L) { return Math.max(2, 2 * Math.round(L / 100)); };
+      var Lt = w - 2 * cr, Ls = h - 2 * cr, kt = kOf(Lt), ks = kOf(Ls);
+      var dd = function (t, L, k) { return b - A * Math.cos(2 * Math.PI * k * t / L); };
+      var o = '', t, pt;
+      o = 'M' + r(cr) + ' ' + r(dd(0, Lt, kt));
+      for (t = st; t < Lt; t += st) o += 'L' + r(cr + t) + ' ' + r(dd(t, Lt, kt));
+      o += 'L' + r(w - cr) + ' ' + r(dd(Lt, Lt, kt));
+      o += 'Q' + r(w - b + A) + ' ' + r(b - A) + ' ' + r(w - dd(0, Ls, ks)) + ' ' + r(cr);
+      for (t = st; t < Ls; t += st) o += 'L' + r(w - dd(t, Ls, ks)) + ' ' + r(cr + t);
+      o += 'L' + r(w - dd(Ls, Ls, ks)) + ' ' + r(h - cr);
+      o += 'Q' + r(w - b + A) + ' ' + r(h - b + A) + ' ' + r(w - cr) + ' ' + r(h - dd(0, Lt, kt));
+      for (t = st; t < Lt; t += st) o += 'L' + r(w - cr - t) + ' ' + r(h - dd(t, Lt, kt));
+      o += 'L' + r(cr) + ' ' + r(h - dd(Lt, Lt, kt));
+      o += 'Q' + r(b - A) + ' ' + r(h - b + A) + ' ' + r(dd(0, Ls, ks)) + ' ' + r(h - cr);
+      for (t = st; t < Ls; t += st) o += 'L' + r(dd(t, Ls, ks)) + ' ' + r(h - cr - t);
+      o += 'L' + r(dd(Ls, Ls, ks)) + ' ' + r(cr);
+      o += 'Q' + r(b - A) + ' ' + r(b - A) + ' ' + r(cr) + ' ' + r(dd(0, Lt, kt)) + 'Z';
+      d = o;
+      var cr1 = b - A;
+      extra = '<g stroke-width="1.8">'
+        + '<rect x="13.5" y="13.5" width="' + r(w - 27) + '" height="' + r(h - 27) + '" stroke-linejoin="miter"/>'
+        + '<g fill="currentColor" stroke="none"><circle cx="' + r(w / 2) + '" cy="' + r(cr1) + '" r="2.3"/><circle cx="' + r(w / 2) + '" cy="' + r(h - cr1) + '" r="2.3"/><circle cx="' + r(cr1) + '" cy="' + r(h / 2) + '" r="2.3"/><circle cx="' + r(w - cr1) + '" cy="' + r(h / 2) + '" r="2.3"/></g>';
+      [[8.5, 8.5, -45], [w - 8.5, 8.5, 45], [w - 8.5, h - 8.5, -45], [8.5, h - 8.5, 45]].forEach(function (e) { extra += '<ellipse cx="' + r(e[0]) + '" cy="' + r(e[1]) + '" rx="3" ry="4.8" transform="rotate(' + e[2] + ' ' + r(e[0]) + ' ' + r(e[1]) + ')"/>'; });
+      extra += '</g><rect x="16" y="16" width="' + r(w - 32) + '" height="' + r(h - 32) + '" style="stroke:var(--line)" stroke-width="1.1"/>';
+      d = d; // the outline itself is drawn heavier below
     } else if (n === 2) { // beaded border between two plain lines
       d = 'M1.5 1.5H' + r(w - 1.5) + 'V' + r(h - 1.5) + 'H1.5Z';
       extra = '<rect x="9.5" y="9.5" width="' + r(w - 19) + '" height="' + r(h - 19) + '"/>';
@@ -6740,7 +6749,7 @@ var WORLD_WATER = [
       extra += dia(w / 2, 5) + dia(w / 2, h - 5) + dia(5, h / 2) + dia(w - 5, h / 2);
     }
     var W = FRAME_WIRE, wire = '';
-    return '<svg viewBox="0 0 ' + r(w) + ' ' + r(h + W) + '" width="' + r(w) + '" height="' + r(h + W) + '" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + wire + '<g transform="translate(0 ' + W + ')"><path d="' + d + '"/>' + extra + '</g></svg>';
+    return '<svg viewBox="0 0 ' + r(w) + ' ' + r(h + W) + '" width="' + r(w) + '" height="' + r(h + W) + '" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + wire + '<g transform="translate(0 ' + W + ')"><path d="' + d + '"' + (n === 1 ? ' stroke-width="1.8"' : '') + '/>' + extra + '</g></svg>';
   }
   function layoutFrame(btn, n, nw, nh) {
     var M = frameMargin(n), maxW = n === 1 ? 112 : 92, maxH = n === 1 ? 132 : 112, iw, ih;
