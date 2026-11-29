@@ -1850,7 +1850,7 @@ html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 00:05</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 23:30</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -2607,21 +2607,6 @@ var WORLD_WATER = [
       var typing = document.activeElement === $('q') && v.height < window.screen.height - 150;
       bar.classList.toggle('typing', typing); document.documentElement.classList.toggle('typing', typing);
     };
-    // While the field is being typed in, freeze the page where it is (it stays looking exactly the same), so the iPhone has nothing to scroll when the keyboard opens.
-    var frozenY = null;
-    var freezePage = function () {
-      if (frozenY !== null) return;
-      frozenY = window.scrollY || 0;
-      var b = document.body.style; b.position = 'fixed'; b.top = (-frozenY) + 'px'; b.left = '0'; b.right = '0'; b.width = '100%';
-    };
-    var thawPage = function () {
-      if (frozenY === null) return;
-      var y = frozenY; frozenY = null;
-      var b = document.body.style; b.position = ''; b.top = ''; b.left = ''; b.right = ''; b.width = '';
-      window.scrollTo(0, y);
-    };
-    $('q').addEventListener('focus', freezePage);
-    $('q').addEventListener('blur', thawPage);
     // Dragging the page with the keyboard up puts the keyboard away (as iPhone apps do), so the keyboard and the search bar always move together and never drift apart.
     var dragY = null;
     document.addEventListener('touchstart', function (e) { dragY = (e.touches.length === 1 && !e.target.closest('#tabbar')) ? e.touches[0].clientY : null; }, { passive: true });
