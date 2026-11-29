@@ -1852,7 +1852,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 14:45</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 15:05</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -3724,8 +3724,9 @@ var WORLD_WATER = [
       var kSwitch = el('span', { class: 'vp-switch', role: 'switch', tabindex: '0', 'aria-label': 'Dynamic key', 'aria-checked': String(!!ui.mvkey) });
       kSwitch.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipKey(); } });
       var infoBtn = el('button', { type: 'button', class: 'mv-info', 'aria-label': 'About the Dynamic key', 'aria-expanded': String(!!ui.mvhelp) }, el('span', { text: '?' }));
-      keyRow.append(el('span', { class: 'mv-kl', text: 'Dynamic key' }), infoBtn,
-        (ui.mvkey && !selNames.length) ? el('small', { class: 'vp-hint', text: 'none selected' }) : null, el('span', { class: 'mv-kfill' }), kSwitch);
+      keyRow.append(el('span', { class: 'mv-kl', text: 'Dynamic key' }), infoBtn);
+      if (ui.mvkey && !selNames.length) keyRow.append(el('small', { class: 'vp-hint', text: 'none selected' })); /* append(null) would print the word "null" */
+      keyRow.append(el('span', { class: 'mv-kfill' }), kSwitch);
       keyRow.addEventListener('click', function (e) {
         if (e.target.closest('.mv-info')) { ui.mvhelp = !ui.mvhelp; render(); return; } /* the ? only opens or closes the explanation */
         flipKey();
