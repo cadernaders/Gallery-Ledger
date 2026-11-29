@@ -666,9 +666,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* The key floats over the top of the timeline without taking any room, so turning it on or off never moves the works. */
 .mv-key li { transition: opacity .25s ease; }
 .mv-key.follow li:not(.vis):not(.on) { opacity: .55; }
-.mv-keywrap { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 12; height: 42px; }
-.tlhead > .mv-keywrap { margin-bottom: -42px !important; }
-.mv-keywrap > .mv-key { position: static !important; margin: 0 !important; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; height: 42px; box-sizing: border-box; padding: 0 14px; align-items: center; gap: 16px; max-height: none; scrollbar-width: none; }
+.mv-keywrap { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 12; height: 52px; }
+.tlhead > .mv-keywrap { margin-bottom: -52px !important; }
+.mv-keywrap > .mv-key { position: static !important; margin: 0 !important; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; height: 52px; box-sizing: border-box; padding: 0 14px; align-items: center; gap: 16px; max-height: none; scrollbar-width: none; }
 /* A soft fade on an edge tells you there is more to scroll to on that side. */
 .mv-keywrap::before, .mv-keywrap::after { content: ""; position: absolute; top: 1px; bottom: 1px; width: 34px; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
 .mv-keywrap::before { left: 1px; border-radius: 9px 0 0 9px; background: linear-gradient(to right, var(--surface) 30%, transparent); }
@@ -686,7 +686,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mvs-body { overflow-x: hidden; }
 .hfade.fl::before, .hfade.fr::after { opacity: 1; }
 .mv-key::-webkit-scrollbar { display: none; }
-.mv-key li { flex: none; white-space: nowrap; }
+.mv-key li { flex: none; white-space: nowrap; align-items: flex-start; }
+.mv-key li i { margin-top: 3px; }
+.mv-kt { display: block; line-height: 1.2; }
+.mv-kt small { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; color: var(--muted); letter-spacing: .01em; }
 /* collapsed timeline rows: the dot, year, photo, name and pill share one centre line */
 .tl-body { --pb: 22px; }
 .tl-item:last-child .tl-body { --pb: 6px; }
@@ -1841,7 +1844,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 12:10</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 12:35</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -3426,8 +3429,8 @@ var WORLD_WATER = [
     if (!first) return; /* nothing chosen is on screen: leave the key where it is */
     /* Scrolling down, the newest movement is the last one on screen, so it sits at the right edge; scrolling up, the newest is the first one, at the left edge. */
     var target = keyFollow.dir > 0
-      ? (last.offsetLeft - list.offsetLeft + last.offsetWidth) - list.clientWidth + 14
-      : first.offsetLeft - list.offsetLeft - 14;
+      ? (last.offsetLeft - list.offsetLeft + last.offsetWidth) - list.clientWidth + 30
+      : first.offsetLeft - list.offsetLeft - 30;
     target = Math.max(0, Math.min(max, target));
     var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (calm) { list.scrollLeft = target; return; }
@@ -3612,7 +3615,7 @@ var WORLD_WATER = [
     var holder = el('div', { class: 'tlhead' });
     if (ui.mvkey && selNames.length && !ui.mvopen) {
       var keyList = el('ul', { class: 'mv-key', 'aria-label': 'Movements shown on the timeline' }, selNames.map(function (m) {
-        var li = el('li', { style: '--h:' + m.h, 'data-mv': m.name, title: m.name + ' ' + m.label }, el('i', { 'aria-hidden': 'true' }), m.name);
+        var li = el('li', { style: '--h:' + m.h, 'data-mv': m.name, title: m.name + ' ' + m.label }, el('i', { 'aria-hidden': 'true' }), el('span', { class: 'mv-kt' }, m.name, el('small', { text: m.label })));
         // Tap a movement to highlight it; tap it again (or tap elsewhere) to clear.
         li.addEventListener('click', function () {
           ui.mvfocus = ui.mvfocus === m.name ? null : m.name;
