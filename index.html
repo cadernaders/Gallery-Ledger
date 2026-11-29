@@ -813,10 +813,6 @@ body.is-empty .top { margin-bottom: 18px; }
 .wrap { padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 .top { flex-wrap: nowrap; gap: 12px; }
 .top h1 { font-size: 25px; letter-spacing: -0.01em; white-space: nowrap; }
-.morebtn { display: grid; place-items: center; width: 42px; height: 42px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
-.morebtn:hover { color: var(--ink); }
-.morebtn { position: relative; }
-.morebtn.due::after { content: ''; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent, #9e3a22); }
 .buildline { margin: 18px 0 4px; text-align: center; font-size: 12px; color: var(--muted); }
 .backup .backup-last { margin: 0 0 12px; color: var(--muted); }
 .backup .backup-last.due { color: var(--ink); }
@@ -911,9 +907,7 @@ body.is-empty .actions { display: none; }
 
 /* header add button, quick add in the middle of the tab bar, timeline in the works options */
 .top .btn.primary { flex: none; height: 42px; padding: 0 16px; margin-left: auto; white-space: nowrap; font-size: 15px; }
-.top .morebtn { margin-left: 0; }
 body.is-empty #addBtn { display: none; }
-body.is-empty .top .morebtn { margin-left: auto; }
 .viewopts { justify-content: flex-end; }
 .viewopts select#sort { margin-right: auto; }
 .tabquick { color: var(--ink); }
@@ -930,7 +924,6 @@ body.in-timeline .viewopts { margin-bottom: 10px; }
 .stats { margin-top: 14px; padding: 8px 0; }
 .stat .n { font-size: 20px; }
 .stat .l { margin-top: 4px; font-size: 9.5px; }
-.top .morebtn { flex: none; }
 .top h1 { min-width: 0; }
 @media (max-width: 380px) { .top { gap: 8px; } .top h1 { font-size: 22px; } .top .btn.primary { padding: 0 12px; font-size: 14px; } }
 .viewopts > .filterbtn[data-cap] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 46px; height: 46px; padding: 0; }
@@ -1007,7 +1000,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, #main::-webkit-scrollbar { dis
 @media (max-width: 560px) { #stats .statnote { display: none; } }
 
 /* The title row keeps just the name and the menu. Floating controls sit in the bottom corners. */
-.top .morebtn { margin-left: auto; }
 .fab { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); z-index: 14; width: 56px; height: 56px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 12%, var(--line)); box-shadow: 0 6px 18px rgba(40, 30, 20, .2), 0 1px 3px rgba(40, 30, 20, .15); cursor: pointer; transition: transform .12s ease, box-shadow .12s ease, background-color .12s; -webkit-tap-highlight-color: transparent; }
 .fab:active { transform: scale(.93); }
 .fab[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
@@ -1424,7 +1416,9 @@ body.plan-open .addpop { z-index: 26; bottom: calc(env(safe-area-inset-bottom, 0
 @keyframes popout { to { opacity: 0; transform: translateY(8px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { #main, #main.swap-in { animation: none; transition: none; } }
 
-/* pf-: the Profile sheet */
+/* pf-: the Profile sheet (stats, then settings and backup). A small dot on the bar's Profile icon means a backup is due. */
+.nb-prof.due::after { content: ''; position: absolute; top: 9px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-sizing: content-box; pointer-events: none; }
+.pf-setting { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 26px 0 4px; }
 .pf-body { display: grid; gap: 22px; padding-top: 6px; }
 .pf-top { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
 .pf-top b { display: block; font-family: var(--font-display); font-size: 34px; font-weight: 500; line-height: 1.1; }
@@ -1513,7 +1507,7 @@ body.is-empty .nv-row { display: none; }
 .qbadge[hidden] { display: none; }
 .tabbar { --nb-drop: 3px; padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px); } /* phones without a home indicator still get a little room under the field */ /* how far the icons sit below the middle of the bar; the closed search magnifier uses it too */
 .tabbar .nb-main, .tabbar .nb-pages > .tab { padding: calc(11px + var(--nb-drop)) 0 calc(11px - var(--nb-drop)); }
-body.is-empty .nb-view, body.is-empty .nb-prof, body.is-empty .nb-find { display: none; }
+body.is-empty .nb-view, body.is-empty .nb-find { display: none; } /* Profile stays: it holds the backup and the settings */
 .tabbar.kb-up { padding-bottom: 0; --nb-drop: 0px; } /* with the keyboard up the bar sits right on it: no drop, so the field keeps its gap */
 /* No iPhone tap flash around the bar (the bar handles taps for all its buttons, so iOS highlights all of it); each icon dims softly while pressed instead. */
 .tabbar, .tabbar * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -1531,7 +1525,6 @@ body.is-empty .nb-view, body.is-empty .nb-prof, body.is-empty .nb-find { display
 <div class="wrap">
   <header class="top">
     <div class="top-text" id="topText"><h1 id="pageTitle">Gallery Ledger</h1><p class="pagesub" id="pageSub"></p></div>
-    <button type="button" class="morebtn" id="moreBtn" aria-label="More" title="More"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
   </header>
 
 
@@ -1605,22 +1598,14 @@ body.is-empty .nb-view, body.is-empty .nb-prof, body.is-empty .nb-find { display
   <button type="button" role="menuitem" id="amDrafts"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="13" height="13" rx="2"/><path d="M4 7.5v11a2 2 0 0 0 2 2h11"/></svg><span><b>Drafts</b><i id="amDraftsSub">Photos waiting for their details</i></span></button>
 </div>
 
-<div class="overlay" id="profileOverlay" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
-    <div class="sheet-head more-head">
-      <button type="button" class="wp-back" id="profileDone" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg><span>Back</span></button>
-      <h2 id="profileTitle">Profile</h2>
-    </div>
-    <div class="pf-body" id="profileBody"></div>
-  </div>
-</div>
-
 <div class="overlay" id="moreOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
     <div class="sheet-head more-head">
       <button type="button" class="wp-back" id="moreDone" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg>Back</button>
-      <h2 id="moreTitle">More</h2>
+      <h2 id="moreTitle">Profile</h2>
     </div>
+    <div class="pf-body" id="profileBody"></div>
+    <h3 class="pf-setting">Settings</h3>
     <label class="morerow switchrow" id="placardOfferRow" hidden><span>Offer to scan the museum label after a photo</span><input type="checkbox" id="placardOffer"></label>
     <label class="morerow switchrow" id="draftsRow"><span>Save new photos to Drafts<small>Turn off to add photos straight to your gallery.</small></span><input type="checkbox" id="draftsOnBox"></label>
     <button type="button" class="morerow" id="noPhotoBtn">Add a work without a photo</button>
@@ -1651,7 +1636,7 @@ body.is-empty .nb-view, body.is-empty .nb-prof, body.is-empty .nb-find { display
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 09:05</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 09:40</p>
       </div>
 </div>
 
@@ -2081,7 +2066,7 @@ var WORLD_WATER = [
      whenever the code shows or hides it, so no call site needs its own animation. A NEW overlay, sheet or viewer must be added
      to SOFT_LAYERS (and get its fade from the .overlay / .viewer rules in the CSS). Reading .hidden answers at once; only the
      real hiding waits for the fade (150 ms; keep it equal to the closing time in the CSS motion standard). */
-  var SOFT_LAYERS = ['profileOverlay', 'moreOverlay', 'planOverlay', 'brOverlay', 'overlay', 'tlSheet', 'medSheet', 'subSheet', 'draftsSheet', 'mvSheet', 'moreMenu', 'photosSheet', 'needSheet', 'delSheet', 'viewer', 'cropper'];
+  var SOFT_LAYERS = ['moreOverlay', 'planOverlay', 'brOverlay', 'overlay', 'tlSheet', 'medSheet', 'subSheet', 'draftsSheet', 'mvSheet', 'moreMenu', 'photosSheet', 'needSheet', 'delSheet', 'viewer', 'cropper'];
   (function () {
     var real = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
     SOFT_LAYERS.forEach(function (id) {
@@ -4286,7 +4271,7 @@ var WORLD_WATER = [
         ['Photos wait in Drafts', 'The small number on the Add button keeps count. Tap it to go through them whenever you feel like it.'],
         ['Open a draft', 'Crop the photo, delete it if it didn’t turn out, and add what you know.'],
         ['Tap Add to gallery', 'It moves into your gallery, and your Drafts list comes back, ready for the next one.']
-      ]), el('p', { class: 'ts-note', text: 'Want photos to go straight to your gallery? Switch off “Save new photos to Drafts” in the ⋯ menu.' }));
+      ]), el('p', { class: 'ts-note', text: 'Want photos to go straight to your gallery? Switch off “Save new photos to Drafts” in Profile.' }));
     } },
     { scene: 'autofill', h: 'Let Autofill do the typing', lead: 'Type the title and the artist, then tap Autofill details.', body: function () {
       return el('div', { class: 'tbody' }, tourSteps([
@@ -4303,9 +4288,9 @@ var WORLD_WATER = [
     } },
     { scene: 'safe', h: 'Keep it safe', lead: 'Everything is stored on this phone, so save a copy once in a while.', body: function () {
       var steps = [
-        ['Make a backup', 'Tap ⋯, then Export backup, and choose Save to Files.'],
+        ['Make a backup', 'Open Profile, then tap Export backup, and choose Save to Files.'],
         ['Keep it somewhere safe', 'iCloud Drive works well, or email it to yourself.'],
-        ['Bring it back any time', 'Tap ⋯, then Import backup, and pick the file.']
+        ['Bring it back any time', 'Open Profile, then tap Import backup, and pick the file.']
       ];
       var standalone = false;
       try { standalone = !!window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); } catch (e) { /* show the tip */ }
@@ -4316,7 +4301,6 @@ var WORLD_WATER = [
   var tourStep = 0, tourChecked = false, tourDir = '';
   function openTour() {
     if (!$('moreOverlay').hidden) closeMore();
-    if (!$('profileOverlay').hidden) closeProfile();
     tourStep = 0; tourDir = '';
     $('tourPage').hidden = false;
     document.body.style.overflow = 'hidden';
@@ -5783,7 +5767,7 @@ var WORLD_WATER = [
     if (!rec) return;
     if (rec.draft) deleteDraftWithUndo(rec); else openDelSheet();
   });
-  /* ----- ⋯ menu and Photos sheet ----- */
+  /* ----- Photos sheet ----- */
   function closePhotoMenu() { $('moreMenu').hidden = true; }
   function openPhotoMenu() {
     var n = draft.photos.length, canDel = !$('f-del').hidden;
@@ -6528,7 +6512,7 @@ var WORLD_WATER = [
     $('moreOverlay').hidden = true;
     if ($('overlay').hidden && $('planOverlay').hidden && $('tourPage').hidden) document.body.style.overflow = '';
   }
-  // Profile: the totals and favourites of the whole ledger, in the same sheet look as More.
+  // Profile: the totals and favourites of the whole ledger, at the top of the Profile sheet (which also holds the settings and the backup).
   function renderProfile() {
     var box = $('profileBody');
     box.replaceChildren();
@@ -6560,16 +6544,7 @@ var WORLD_WATER = [
       box.append(sec);
     }
   }
-  function openProfile() { closePops(); renderProfile(); $('profileOverlay').hidden = false; document.body.style.overflow = 'hidden'; }
-  function closeProfile() {
-    $('profileOverlay').hidden = true;
-    if ($('overlay').hidden && $('planOverlay').hidden && $('tourPage').hidden) document.body.style.overflow = '';
-  }
-  $('profileBtn').addEventListener('click', openProfile);
-  $('profileDone').addEventListener('click', closeProfile);
-  $('profileOverlay').addEventListener('click', function (e) { if (e.target === $('profileOverlay')) closeProfile(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('profileOverlay').hidden) closeProfile(); });
-  $('moreBtn').addEventListener('click', openMore);
+  $('profileBtn').addEventListener('click', function () { closePops(); renderProfile(); openMore(); });
   $('moreDone').addEventListener('click', closeMore);
   $('moreOverlay').addEventListener('click', function (e) { if (e.target === $('moreOverlay')) closeMore(); });
   $('closeBtn').addEventListener('click', leaveSheet);
@@ -7536,7 +7511,7 @@ var WORLD_WATER = [
     return d < 1 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago';
   }
   function updateBackupStatus() {
-    var el = $('backupLast'), btn = $('moreBtn');
+    var el = $('backupLast'), btn = $('profileBtn');
     if (!el || !btn) return;
     var last = lastBackup(), n = items.length, due = false, text = '';
     if (!n) { el.textContent = ''; el.className = 'backup-last'; btn.classList.remove('due'); return; }
