@@ -1432,11 +1432,8 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .viewpanel { left: auto; bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 72px); right: max(16px, env(safe-area-inset-right, 0px)); }
 .draftbar-count:empty { display: none; }
 .mv-kl { font-size: inherit; }
-.mv-kfill { flex: 1; }
-.mv-info { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -8px -6px -4px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mv-info span { display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 12px; font-weight: 600; line-height: 1; }
-.mv-info[aria-expanded="true"] { color: var(--accent); }
-.mv-keyhelp { margin: 4px 10px 10px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.mv-kt2 { display: block; min-width: 0; }
+.mv-ksub { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.3; }
 .mv-keyrow { cursor: pointer; width: calc(100% - 20px); box-sizing: border-box; margin: 0 10px 4px; padding-left: 0; padding-right: 0; }
 .mv-pane { margin: 0 10px; }
 .mv-toprow { display: flex; align-items: center; justify-content: space-between; min-height: 36px; font-size: 13px; color: var(--muted); }
@@ -1852,7 +1849,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 15:05</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 15:30</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -3723,15 +3720,10 @@ var WORLD_WATER = [
       };
       var kSwitch = el('span', { class: 'vp-switch', role: 'switch', tabindex: '0', 'aria-label': 'Dynamic key', 'aria-checked': String(!!ui.mvkey) });
       kSwitch.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipKey(); } });
-      var infoBtn = el('button', { type: 'button', class: 'mv-info', 'aria-label': 'About the Dynamic key', 'aria-expanded': String(!!ui.mvhelp) }, el('span', { text: '?' }));
-      keyRow.append(el('span', { class: 'mv-kl', text: 'Dynamic key' }), infoBtn);
-      if (ui.mvkey && !selNames.length) keyRow.append(el('small', { class: 'vp-hint', text: 'none selected' })); /* append(null) would print the word "null" */
-      keyRow.append(el('span', { class: 'mv-kfill' }), kSwitch);
-      keyRow.addEventListener('click', function (e) {
-        if (e.target.closest('.mv-info')) { ui.mvhelp = !ui.mvhelp; render(); return; } /* the ? only opens or closes the explanation */
-        flipKey();
-      });
-      var keyHelp = ui.mvhelp ? el('p', { class: 'mv-keyhelp', text: 'The strip under the title follows the timeline as you scroll, so it always shows the movements you are looking at. Tap a movement in it to highlight it.' }) : null;
+      // One short line under the name says what it does; with nothing chosen yet it says what to do instead (same height either way).
+      var keyNote = (ui.mvkey && !selNames.length) ? 'Choose movements below to fill it' : 'Follows the timeline as you scroll';
+      keyRow.append(el('span', { class: 'mv-kt2' }, el('span', { class: 'mv-kl', text: 'Dynamic key' }), el('small', { class: 'mv-ksub', text: keyNote })), kSwitch);
+      keyRow.addEventListener('click', flipKey);
       if (editRec || ui.mvadd) {
         // Adding or editing replaces the list, so the form is never hidden at the bottom of a long scroll.
         sheetBody.append(movementAddForm(editRec));
@@ -3750,7 +3742,6 @@ var WORLD_WATER = [
         }
       } else {
         sheetBody.append(keyRow);
-        if (keyHelp) sheetBody.append(keyHelp);
         if (panelEl) sheetBody.append(panelEl);
       }
       $('tlSheet').hidden = false;
