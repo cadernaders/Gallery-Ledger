@@ -1706,7 +1706,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 17:05</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 17:20</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button></div>
   </div>
@@ -6725,8 +6725,8 @@ var WORLD_WATER = [
       d = o;
       var cr1 = b - A;
       extra = '<rect x="13.5" y="13.5" width="' + r(w - 27) + '" height="' + r(h - 27) + '" stroke-linejoin="miter"/>';
-      // small circles between the edge and the painting, level with the corner eggs
-      [[w / 2, 8.5], [w / 2, h - 8.5], [8.5, h / 2], [w - 8.5, h / 2]].forEach(function (c) { extra += '<circle cx="' + r(c[0]) + '" cy="' + r(c[1]) + '" r="2.6"/>'; });
+      // small ovals (long way along the edge) between the edge and the painting, level with the corner eggs
+      [[w / 2, 8.5, 90], [w / 2, h - 8.5, 90], [8.5, h / 2, 0], [w - 8.5, h / 2, 0]].forEach(function (c) { extra += '<ellipse cx="' + r(c[0]) + '" cy="' + r(c[1]) + '" rx="2.6" ry="4.2" transform="rotate(' + c[2] + ' ' + r(c[0]) + ' ' + r(c[1]) + ')"/>'; });
       [[8.5, 8.5, -45], [w - 8.5, 8.5, 45], [w - 8.5, h - 8.5, -45], [8.5, h - 8.5, 45]].forEach(function (e) { extra += '<ellipse cx="' + r(e[0]) + '" cy="' + r(e[1]) + '" rx="2.6" ry="4.2" transform="rotate(' + e[2] + ' ' + r(e[0]) + ' ' + r(e[1]) + ')"/>'; });
       extra += '<rect x="16" y="16" width="' + r(w - 32) + '" height="' + r(h - 32) + '" style="stroke:var(--line)"/>';
     } else if (n === 2) { // beaded border between two plain lines
