@@ -1536,6 +1536,9 @@ body.is-empty .nv-row { display: none; }
 body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: none; } /* Profile stays: it holds the backup and the settings */
 .tabbar.typing { background: transparent; box-shadow: none; pointer-events: none; --nb-pad: 6px; } /* typing with the keyboard up: no white bar at all, just the field floating above the keyboard */
 /* With the keyboard up the field is lifted out of the capsule; the capsule's clip would hide it (it vanished once the page got short), so the clip goes and the other buttons stay hidden. */
+/* While the field has the keyboard, the white capsule is gone for good: it used to flash up at the wrong height when the first letters shrank the page (owner's recording). */
+.tabbar:has(#q:focus)::before { opacity: 0; transition: none; }
+.tabbar:has(#q:focus) .searchwrap.nb-sw { box-shadow: 0 6px 18px rgba(40, 30, 20, .14); }
 .tabbar.kb-up .tabs { clip-path: none; }
 .tabbar.kb-up .tabs > .nb-main, .tabbar.kb-up .tabs > .nb-pages { visibility: hidden; }
 html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing to scroll while the keyboard opens */
@@ -1852,7 +1855,7 @@ html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 05:40</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 06:05</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
