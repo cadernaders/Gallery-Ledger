@@ -487,6 +487,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .vback { display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 16px 0 10px; line-height: 1; border-radius: 999px; border: 0; box-shadow: 0 0 0 1px var(--viewer-line); background: var(--viewer-chip); color: var(--viewer-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .vacts { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
 .vacts .vbtn, .vacts .vpill { height: 44px; }
+.vpills { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .viewer-cap h2 { font-family: var(--font-display); font-size: 20px; font-weight: 500; font-style: italic; line-height: 1.15; overflow-wrap: anywhere; }
 .viewer-cap p { font-size: 13px; color: var(--viewer-muted); margin-top: 2px; }
 .stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -1717,7 +1718,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 18:25</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 18:50</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -2054,7 +2055,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     <div class="vinfo">
       <div class="vacts">
         <button type="button" class="vbtn" id="viewerFav" aria-pressed="false" aria-label="Favorite" title="Favorite" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z"/></svg></button>
-        <button type="button" class="vpill" id="viewerDetails" aria-label="Details" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Details</span></button>
+        <div class="vpills"><button type="button" class="vpill" id="viewerChange" aria-label="Change work" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><span>Change</span></button><button type="button" class="vpill" id="viewerDetails" aria-label="Details" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Details</span></button></div>
       </div>
     </div>
   </div>
@@ -6855,7 +6856,7 @@ var WORLD_WATER = [
       var hit = items.filter(function (i) { return i.frame === n && photoList(i).length; })[0];
       var btn = el('button', { type: 'button', class: 'pf-frame f' + n + (hit ? ' full' : ''),
         'aria-label': hit ? 'Frame ' + n + ': ' + (hit.title || 'Untitled') + '. Change' : 'Empty frame ' + n + '. Choose a work',
-        onclick: function () { openPick(n); } });
+        onclick: function () { if (hit) { var vi = viewerItem(hit); vi.slot = n; openViewer(vi); } else openPick(n); } });
       if (hit) {
         var im = el('img', { src: thumbUrl(photoList(hit)[0]), alt: '' });
         btn.append(im);
@@ -7144,6 +7145,8 @@ var WORLD_WATER = [
     vz.baseSub = v.sub || '';
     vz.item = v.it || null;
     $('viewerDetails').hidden = !v.it;
+    vz.slot = v.slot || 0;
+    $('viewerChange').hidden = !v.slot;
     syncViewerFav();
     $('stageMsg').textContent = 'Loading photo…';
     $('stageMsg').hidden = false;
@@ -7284,10 +7287,12 @@ var WORLD_WATER = [
   $('vNext').addEventListener('click', function () { viewerStep(1); });
   $('viewerClose').addEventListener('click', closeViewer);
   $('viewerDetails').addEventListener('click', function () {
-    var it = vz.item, at = vz.idx;
+    var it = vz.item, at = vz.idx, fromFrame = vz.slot;
     closeViewer();
+    if (fromFrame) closeMore();
     if (it) { openSheet(it); backToViewer = { id: it.id, idx: at }; }
   });
+  $('viewerChange').addEventListener('click', function () { var n = vz.slot; closeViewer(); if (n) openPick(n); });
   window.addEventListener('resize', function () { if (vz.open) vLayout(); });
 
   // Tapping a photo inside the edit sheet opens the viewer too, including photos not saved yet.
