@@ -1736,7 +1736,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 20:23</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 20:50</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -4923,7 +4923,7 @@ var WORLD_WATER = [
     $('draftFab').classList.toggle('has-pending', pend.length > 0);
     $('drsCount').textContent = total ? String(total) : '';
     if (!total) return;
-    var offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
+    var offlineNow = !localPhotos && typeof navigator !== 'undefined' && navigator.onLine === false;
     var failedN = pend.filter(function (p) { return p.state === 'failed'; }).length;
     var pendNote = !pend.length ? '' : failedN ? failedN + ' could not be read' : offlineNow ? pend.length + ' waiting for signal' : 'Uploading ' + pend.length + '\u2026';
     bar.append(el('div', { class: 'draftbar-head' },
@@ -5311,7 +5311,7 @@ var WORLD_WATER = [
       queuePut(job);
     });
     render();
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) toast('No signal. Saved on your phone, it will upload when you are back online.');
+    if (!localPhotos && typeof navigator !== 'undefined' && navigator.onLine === false) toast('No signal. Saved on your phone, it will upload when you are back online.');
     var flyN = Math.min(files.length, 3);
     if (!visitCtx() && draftsOn()) setTimeout(function () { flyToDrafts(flyN); }, 450);
     pumpPending();
@@ -5375,7 +5375,8 @@ var WORLD_WATER = [
   }
   function pumpPending() {
     if (pendRunning || !assets || !pending.length) return;
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) { pending.forEach(function (j) { j.state = 'wait'; }); render(); return; }
+    /* On the phone (localPhotos) "upload" is just saving into on-device storage, which needs no signal, so only hold back when photos really go over the network. */
+    if (!localPhotos && typeof navigator !== 'undefined' && navigator.onLine === false) { pending.forEach(function (j) { j.state = 'wait'; }); render(); return; }
     clearTimeout(pendTimer);
     pendRunning = true;
     (async function () {
