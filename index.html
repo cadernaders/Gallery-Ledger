@@ -287,8 +287,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tl-year { font-family: var(--font-display); font-size: 21px; font-weight: 500; line-height: 1.2; text-align: right; padding-top: 3px; font-variant-numeric: lining-nums tabular-nums; }
 .tl-body { position: relative; display: flex; align-items: flex-start; gap: 14px; min-width: 0; padding: 0 0 22px 20px; border-left: 2px solid var(--line); }
 .tl-body { --dt: 5px; }
-/* The Timeline is about your art in context, so every work gets the same small dot in its movement's colour (no seen or to-see marks here). The century dots are larger and grey. */
-.tl-body::before { content: ""; position: absolute; left: -5px; top: calc(var(--dt) + 5px); width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; background: var(--dotc, var(--accent)); }
+/* The Timeline is about your art in context, so every work gets the same small dot in its movement's colour (no seen or to-see marks here). The century dots are a little larger and grey. */
+.tl-body::before { content: ""; position: absolute; left: -6px; top: calc(var(--dt) + 4px); width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; background: var(--dotc, var(--accent)); }
 .tl-item { --dotc: var(--accent); }
 .tl-item[data-mh] { --dotc: hsl(var(--mh) 52% var(--mv-l)); }
 .tl-mv { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; font-size: 12px; color: var(--muted); }
@@ -890,7 +890,7 @@ body.is-empty .actions { display: none; }
 .tl-en { transition: transform .18s ease; transform-origin: left center; }
 .tl-em { transition: opacity .18s ease; }
 .tl-eh::after { transition: transform .18s ease, top .18s ease; }
-.tl-eh::after { content: ""; position: absolute; left: calc(var(--tlh, 0px) - 6px); top: 16px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 4px var(--bg); }
+.tl-eh::after { content: ""; position: absolute; left: calc(var(--tlh, 0px) - 5px); top: 17px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 4px var(--bg); }
 .tl-dec { position: relative; padding: 10px 0 32px calc(var(--tlh, 0px) + 18px) !important; font-size: 12px; }
 .tl-dec::before { content: ""; position: absolute; left: calc(var(--tlh, 0px) - 2px); top: 17px; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 3px var(--bg); }
 .tl-era + .tl-era { margin-top: 8px !important; }
@@ -1845,7 +1845,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 16:15</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 16:40</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
