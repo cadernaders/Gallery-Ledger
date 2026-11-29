@@ -53,7 +53,7 @@ About page (not built; owner chose this wording for it): "Gallery Ledger keeps a
 
 ## How we work
 1. Recommend, build, test, commit, push, then tell the owner in a few plain lines what changed and what could not be tested on their phone.
-2. Bump the version stamp (`Version YYYY-MM-DD HH:MM`, shown at the bottom of Profile as `#buildLine`) on every pushed change so the owner can tell the update arrived.
+2. Bump the version stamp (`Version YYYY-MM-DD HH:MM`, shown at the bottom of Settings as `#buildLine`) on every pushed change so the owner can tell the update arrived.
 3. Always `git pull --rebase origin main` before pushing: the index Action also pushes to `main`.
 4. Commit messages end with the two attribution lines the session asks for.
 5. Test with Playwright at 390 x 800 against a local static server. The sandbox cannot reach Wikidata, Wikipedia, Wikimedia or Hugging Face, so anything that needs them can only be checked on the owner's phone. Playwright's `page.route` does not catch service-worker fetches; use the context's `route`.
