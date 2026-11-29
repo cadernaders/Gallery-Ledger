@@ -851,9 +851,9 @@ button.stat[aria-pressed="true"] .l { color: var(--accent); font-weight: 600; }
 body.is-empty .actions { display: none; }
 .top { align-items: center; margin-bottom: 0; }
 .tabbar { background: transparent; border-top: 0; box-shadow: none; } /* trial: no white bar; each button sits on its own small white pill (the block below) */
-.tabbar::before { content: ""; position: absolute; left: 10px; right: 10px; bottom: calc(max(env(safe-area-inset-bottom, 0px), 6px) + 2px - var(--nb-drop, 3px)); height: 52px; border-radius: 26px; background: color-mix(in srgb, var(--surface) 93%, transparent); box-shadow: 0 4px 18px rgba(40, 30, 20, .13); pointer-events: none; z-index: -1; transition: opacity .2s ease; } /* one floating capsule behind all five buttons, so paintings run on underneath and around it */
-.tabbar .tabs { clip-path: inset(calc(50% + var(--nb-drop, 3px) - 26px) 10px calc(50% - var(--nb-drop, 3px) - 26px) 10px round 26px); } /* buttons that slide away disappear at the capsule's edge instead of flying out over the page */
-/* the capsule stays behind the open search field too (trial) */
+.tabbar::before { content: ""; position: absolute; left: 10px; right: 10px; bottom: calc(var(--nb-pad, 6px) - var(--nb-drop, 3px)); height: 56px; border-radius: 28px; background: color-mix(in srgb, var(--surface) 93%, transparent); box-shadow: 0 4px 18px rgba(40, 30, 20, .13); pointer-events: none; z-index: -1; transition: opacity .2s ease, left .4s cubic-bezier(.4, 0, .2, 1), right .4s cubic-bezier(.4, 0, .2, 1); } /* one floating capsule behind all five buttons, so paintings run on underneath and around it */
+.tabbar .tabs { clip-path: inset(calc(50% + var(--nb-drop, 3px) - 28px) 10px calc(50% - var(--nb-drop, 3px) - 28px) 10px round 28px); } /* buttons that slide away disappear at the capsule's edge instead of flying out over the page */
+.tabbar.nb-search-open::before { left: calc(10% - 28px); right: calc(10% - 28px); } /* with Search open the capsule hugs the field: the same 6px gap on all four sides */
 .tab[aria-pressed="true"] svg { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 10px; box-sizing: content-box; padding: 3px 12px; margin: -3px -12px; }
 
 
@@ -1536,10 +1536,10 @@ body.is-empty .nv-row { display: none; }
 .tabbar .tabquick > svg { width: 40px; height: 31.4px; margin: -2.7px 0; }
 .qbadge { pointer-events: none; position: absolute; top: 4px; left: calc(50% + 13px); min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; border: 2px solid var(--surface); z-index: 3; }
 .qbadge[hidden] { display: none; }
-.tabbar { --nb-drop: 3px; padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px); } /* phones without a home indicator still get a little room under the field */ /* how far the icons sit below the middle of the bar; the closed search magnifier uses it too */
+.tabbar { --nb-drop: 3px; --nb-pad: max(env(safe-area-inset-bottom, 0px), 6px); padding-bottom: var(--nb-pad); } /* phones without a home indicator still get a little room under the field */ /* how far the icons sit below the middle of the bar; the closed search magnifier uses it too */
 .tabbar .nb-main, .tabbar .nb-pages > .tab { padding: calc(11px + var(--nb-drop)) 0 calc(11px - var(--nb-drop)); }
 body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: none; } /* Profile stays: it holds the backup and the settings */
-.tabbar.typing { background: transparent; box-shadow: none; pointer-events: none; padding-bottom: 6px; } /* typing with the keyboard up: no white bar at all, just the field floating above the keyboard */
+.tabbar.typing { background: transparent; box-shadow: none; pointer-events: none; --nb-pad: 6px; } /* typing with the keyboard up: no white bar at all, just the field floating above the keyboard */
 html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing to scroll while the keyboard opens */
 .tabbar.typing .searchwrap.nb-sw { box-shadow: 0 6px 18px rgba(40, 30, 20, .14); } /* the field floats over the page above the keyboard, so it gets a soft lift */
 .tabbar.typing .searchwrap.nb-sw:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 6px 18px rgba(40, 30, 20, .14); }
@@ -1853,7 +1853,7 @@ html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 02:50</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 03:10</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
