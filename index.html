@@ -1856,7 +1856,7 @@ html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 07:10</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 07:30</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -6731,7 +6731,13 @@ var WORLD_WATER = [
     else if (e.key === 'Escape' && !$('planOverlay').hidden) closePlan();
   });
 
-  $('q').addEventListener('input', function (e) { ui.q = e.target.value; render(); if (window.scrollY > 0) window.scrollTo(0, 0); });
+  // Typing puts the results back at the top, but not while the keyboard is up: scrolling the page under an open keyboard made the search field jump (owner's recording). It waits until the keyboard goes away.
+  var topPending = false;
+  $('q').addEventListener('input', function (e) {
+    ui.q = e.target.value; render();
+    if (window.scrollY > 0) { if (document.documentElement.classList.contains('typing')) topPending = true; else window.scrollTo(0, 0); }
+  });
+  $('q').addEventListener('blur', function () { if (topPending) { topPending = false; setTimeout(function () { window.scrollTo(0, 0); }, 60); } });
   // Return on a search field puts the keyboard away and keeps the results, as in any iPhone search.
   ['q', 'mvSearch'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }); });
   $('sort').addEventListener('change', function (e) {
