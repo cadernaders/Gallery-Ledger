@@ -686,8 +686,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mvs-body { overflow-x: hidden; }
 .hfade.fl::before, .hfade.fr::after { opacity: 1; }
 .mv-key::-webkit-scrollbar { display: none; }
-.mv-key li { flex: none; white-space: nowrap; align-items: flex-start; }
-.mv-key li i { margin-top: 3px; }
+.mv-key li { flex: none; white-space: nowrap; align-items: center; }
 .mv-kt { display: block; line-height: 1.2; }
 .mv-kt small { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; color: var(--muted); letter-spacing: .01em; }
 /* collapsed timeline rows: the dot, year, photo, name and pill share one centre line */
@@ -1844,7 +1843,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 12:35</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 13:00</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -3388,9 +3387,11 @@ var WORLD_WATER = [
 
   // A circle takes its first movement's colour, or the selected movement's colour while the work has that movement.
   function tintDots(sel) {
+    var want = Array.isArray(sel) ? sel : (sel ? [sel] : []);
     document.querySelectorAll('.tl-item[data-mvs]').forEach(function (i) {
       var tags = i.getAttribute('data-mvs').split('|');
-      var name = sel && tags.indexOf(sel) !== -1 ? sel : i.getAttribute('data-first');
+      var hit = tags.filter(function (t) { return want.indexOf(t) !== -1; })[0];
+      var name = hit || i.getAttribute('data-first');
       i.style.setProperty('--mh', mvHue(name));
       i.setAttribute('data-mh', name);
     });
@@ -3403,7 +3404,7 @@ var WORLD_WATER = [
   function keyFollowRun() {
     keyFollow.raf = 0;
     var list = document.querySelector('.mv-key');
-    if (!list || ui.mvfocus) return;
+    if (!list || (ui.mvfocus && ui.mvfocus.length)) return;
     var max = list.scrollWidth - list.clientWidth;
     if (max < 4) return; /* everything fits: nothing to move */
     if (keyFollow.holdY !== null) { if (Math.abs(window.scrollY - keyFollow.holdY) < 30) return; keyFollow.holdY = null; }
@@ -3449,16 +3450,21 @@ var WORLD_WATER = [
     if (e.target.closest && e.target.closest('.mv-key')) { keyFollow.holdY = window.scrollY; cancelAnimationFrame(keyFollow.anim); }
   }, { passive: true });
 
-  function focusMovement(name) {
+  function focusMovement(names) {
     var t = document.querySelector('.tl');
     if (!t) return;
     var key = document.querySelector('.mv-key');
-    if (name && !(key && key.querySelector('li[data-mv="' + String(name).replace(/"/g, '') + '"]'))) { name = null; ui.mvfocus = null; }
-    t.classList.toggle('has-focus', !!name);
-    t.querySelectorAll('.mv-line').forEach(function (l) { l.classList.toggle('on', !!name && l.getAttribute('data-mv') === name); });
-    tintDots(name || ui.mv);
-    t.querySelectorAll('.tl-item').forEach(function (i) { i.classList.toggle('mvdim', !!name && (i.getAttribute('data-mvs') || '').split('|').indexOf(name) === -1); });
-    if (key) key.querySelectorAll('li').forEach(function (l) { l.classList.toggle('on', !!name && l.getAttribute('data-mv') === name); });
+    names = (Array.isArray(names) ? names : (names ? [names] : [])).filter(function (n) { return key && key.querySelector('li[data-mv="' + String(n).replace(/"/g, '') + '"]'); });
+    ui.mvfocus = names.length ? names : null;
+    var has = names.length > 0;
+    t.classList.toggle('has-focus', has);
+    t.querySelectorAll('.mv-line').forEach(function (l) { l.classList.toggle('on', names.indexOf(l.getAttribute('data-mv')) !== -1); });
+    tintDots(has ? names : ui.mv);
+    t.querySelectorAll('.tl-item').forEach(function (i) {
+      var tags = (i.getAttribute('data-mvs') || '').split('|');
+      i.classList.toggle('mvdim', has && !tags.some(function (n) { return names.indexOf(n) !== -1; }));
+    });
+    if (key) key.querySelectorAll('li').forEach(function (l) { l.classList.toggle('on', names.indexOf(l.getAttribute('data-mv')) !== -1); });
   }
 
   function ordinal(n) {
@@ -3616,10 +3622,11 @@ var WORLD_WATER = [
     if (ui.mvkey && selNames.length && !ui.mvopen) {
       var keyList = el('ul', { class: 'mv-key', 'aria-label': 'Movements shown on the timeline' }, selNames.map(function (m) {
         var li = el('li', { style: '--h:' + m.h, 'data-mv': m.name, title: m.name + ' ' + m.label }, el('i', { 'aria-hidden': 'true' }), el('span', { class: 'mv-kt' }, m.name, el('small', { text: m.label })));
-        // Tap a movement to highlight it; tap it again (or tap elsewhere) to clear.
+        // Tap movements to highlight them (as many as you like); tap one again to clear it.
         li.addEventListener('click', function () {
-          ui.mvfocus = ui.mvfocus === m.name ? null : m.name;
-          focusMovement(ui.mvfocus);
+          var cur = (ui.mvfocus || []).slice(), at = cur.indexOf(m.name);
+          if (at === -1) cur.push(m.name); else cur.splice(at, 1);
+          focusMovement(cur);
         });
         li.addEventListener('contextmenu', function (e) { e.preventDefault(); });
         return li;
