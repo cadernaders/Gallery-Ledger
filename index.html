@@ -1856,7 +1856,7 @@ html.typing, html.typing body { overflow: hidden; } /* so the iPhone has nothing
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 06:30</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 06:50</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="setDone">Done</button></div>
   </div>
@@ -2597,13 +2597,13 @@ var WORLD_WATER = [
       var off = Math.max(0, Math.round(window.innerHeight - v.height - v.offsetTop));
       var focused = document.activeElement === $('q');
       // Once the keyboard is up, small wobbles (the page shrinking as results drop) must not drop the field: that was the stutter on the first letter.
-      var up = focused && (off > 120 || (kbUp && off > 30));
+      var up = focused && (off > 120 || kbUp); // once up, it stays up until the field loses focus: the iPhone briefly reports a full-height page when the first letter changes the results, and that dropped the field
       var ty = 0;
       if (up) {
         // Where the field's bottom sits with no lift, worked out from layout (not from where it is drawn right now, which changes while it glides).
         var base = bar.querySelector('.tabs').getBoundingClientRect().top + fld.offsetTop + fld.offsetHeight;
         ty = Math.round((v.offsetTop + v.height) - 6 - base);
-        if (ty > 0 || ty < -window.innerHeight * 0.7) ty = kbUp ? lastTy : 0;
+        if (ty > -40 || ty < -window.innerHeight * 0.7) ty = kbUp ? lastTy : 0;
         lastTy = ty;
       } else lastTy = 0;
       if (up !== kbUp) {
@@ -2613,7 +2613,7 @@ var WORLD_WATER = [
       box.style.transform = ty ? 'translateY(' + ty + 'px)' : '';
       bar.classList.toggle('kb-up', up);
       // Keyboard showing for the field, whether the iPhone shrinks the page or just covers it: the white bar goes, the field stays.
-      var typing = focused && (v.height < window.screen.height - 150 || (bar.classList.contains('typing') && v.height < window.screen.height - 60));
+      var typing = focused && (v.height < window.screen.height - 150 || bar.classList.contains('typing'));
       bar.classList.toggle('typing', typing); document.documentElement.classList.toggle('typing', typing);
     };
     // Dragging the page with the keyboard up puts the keyboard away (as iPhone apps do), so the keyboard and the search bar always move together and never drift apart.
