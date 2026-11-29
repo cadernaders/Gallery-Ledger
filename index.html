@@ -1725,7 +1725,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 19:55</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 20:10</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -5191,12 +5191,20 @@ var WORLD_WATER = [
     } else toastUndo(msg, fn);
   }
   var heldIds = {};
+  // Every photo id that a saved work points at right now.
+  function savedPhotoIds() {
+    var used = {};
+    allItems.forEach(function (x) { photoList(x).forEach(function (id) { used[id] = true; }); });
+    return used;
+  }
   function holdAsset(id) {
     if (!id) return;
     heldIds[id] = true;
     setTimeout(function () {
       delete heldIds[id];
       if (draft && draft.photos.some(function (p) { return p.id === id; })) return;
+      // Undo may have put the work back in the meantime: then its photo must stay.
+      if (savedPhotoIds()[id]) return;
       if (draft) draft.origIds = draft.origIds.filter(function (x) { return x !== id; });
       if (assets) { try { Promise.resolve(assets.delete(id)).catch(function () { /* the file stays; nothing points at it */ }); } catch (e) { /* ignore */ } }
     }, 6000);
@@ -5999,8 +6007,27 @@ var WORLD_WATER = [
   async function doDelete() {
     clearTimeout(saveTimer); dirty = false;
     if (saving) await saveWait;
+    var ids = workPhotoIds(editingId);
     try { await removeItem(editingId); sheetCreated = false; closeSheet(true); toast('Deleted'); }
-    catch (e) { failToast(e, 'Could not delete. You may have view-only access.'); }
+    catch (e) { failToast(e, 'Could not delete. You may have view-only access.'); return; }
+    // Only after the record is gone: the photos and their small copies. Nothing can undo this delete.
+    var used = savedPhotoIds();
+    if (assets) {
+      for (var i = 0; i < ids.length; i++) {
+        if (used[ids[i]] || heldIds[ids[i]]) continue;
+        try { await assets.delete(ids[i]); } catch (e2) { /* the file stays; the launch cleanup picks it up */ }
+      }
+    }
+  }
+  // The photo ids of one work, plus any the open edit page still holds for it.
+  function workPhotoIds(id) {
+    var seen = {}, out = [];
+    function add(p) { if (p && !seen[p]) { seen[p] = true; out.push(p); } }
+    var rec = allItems.find(function (x) { return x.id === id; });
+    if (rec) photoList(rec).forEach(add);
+    if (draft && draft.origIds) draft.origIds.forEach(add);
+    if (draft && draft.photos) draft.photos.forEach(function (p) { add(p.id); });
+    return out;
   }
 
   var delMode = 'delete';
@@ -6025,8 +6052,11 @@ var WORLD_WATER = [
   async function deleteDraftWithUndo(rec) {
     clearTimeout(saveTimer); dirty = false;
     if (saving) await saveWait;
+    var ids = workPhotoIds(rec.id);
     try { await removeItem(rec.id); }
     catch (e) { failToast(e, 'Could not delete. You may have view-only access.'); return; }
+    // Keep the photos safe while Undo is possible (the toast lasts 5s, the hold 6s), then they are deleted.
+    ids.forEach(holdAsset);
     sheetCreated = false; lastSaved = null;
     if (!(finQueue.length && openNextDraft())) {
       closeSheet(true);
@@ -8311,6 +8341,7 @@ var WORLD_WATER = [
           return { id: id, url: photoBase + id, sizeBytes: blob.size, contentType: blob.type };
         },
         delete: async function (id) { await tx('readwrite', function (st) { st.delete(id); st.delete(id + '.t'); }); },
+        keys: async function () { var r = await tx('readonly', function (st) { return st.getAllKeys(); }); return r.result || []; },
         /* Photos added before small copies existed get one, a few at a time in the background. */
         backfill: async function (ids) {
           for (var i = 0; i < ids.length; i++) {
@@ -8326,6 +8357,44 @@ var WORLD_WATER = [
         }
       };
     } catch (e) { return null; }
+  }
+
+  /* One-time clean-up at launch: photos (and their small copies) that no work, waiting upload or held photo points at.
+     It does nothing unless the saved works were read successfully and there is at least one: an empty or unreadable list
+     must never make every photo look unused (C2). Photos made in the last hour are left alone (another window, or a
+     photo that is still being saved); the id carries its creation time. */
+  var ORPHAN_GRACE_MS = 36e5;
+  async function cleanupOrphanPhotos(store) {
+    try {
+      if (!store || typeof store.keys !== 'function' || mode !== 'local') return 0;
+      if (lsLocked || !allItems.length) return 0;
+      var keys = await store.keys();
+      // Work out what is in use after the listing, so it is as fresh as it can be.
+      if (lsLocked || !allItems.length) return 0;
+      var used = savedPhotoIds();
+      pending.forEach(function (p) { if (p.up && p.up.id) used[p.up.id] = true; });
+      Object.keys(heldIds).forEach(function (id) { used[id] = true; });
+      if (draft) {
+        (draft.origIds || []).forEach(function (id) { used[id] = true; });
+        (draft.photos || []).forEach(function (p) { if (p && p.id) used[p.id] = true; });
+      }
+      var seen = {}, gone = [];
+      keys.forEach(function (k) {
+        if (typeof k !== 'string') return;
+        var id = k.slice(-2) === '.t' ? k.slice(0, -2) : k;
+        var m = /^p([0-9a-z]{8})[0-9a-z]{1,8}$/.exec(id);
+        if (!m || seen[id]) return;      // not one of ours: leave it alone
+        seen[id] = true;
+        var made = parseInt(m[1], 36);
+        if (!(Date.now() - made > ORPHAN_GRACE_MS)) return;
+        if (!used[id]) gone.push(id);
+      });
+      for (var i = 0; i < gone.length; i++) {
+        if (lsLocked || savedPhotoIds()[gone[i]] || heldIds[gone[i]]) continue;
+        try { await store.delete(gone[i]); } catch (e) { /* tried again next launch */ }
+      }
+      return gone.length;
+    } catch (e) { return 0; }
   }
 
   /* ---------- start ---------- */
@@ -8377,7 +8446,8 @@ var WORLD_WATER = [
       var local = await localPhotoStore();
       if (local) {
         photoBase = '_blob/'; localPhotos = true; assets = local; render(); placeQuickInput(); loadPending(); probeRecog();
-        setTimeout(function () {
+        setTimeout(async function () {
+          await cleanupOrphanPhotos(local);
           var ids = [];
           allItems.forEach(function (x) { photoList(x).forEach(function (id) { ids.push(id); }); });
           local.backfill(ids);
