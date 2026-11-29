@@ -1749,7 +1749,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-29 22:15</p>
+    <p class="buildline" id="buildLine">Version 2026-11-29 22:45</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -2256,16 +2256,13 @@ var WORLD_WATER = [
     // The Wikipedia description feature was removed; clear any saved ones once.
     var stale = list.filter(function (i) { return i.about && !aboutCleaned[i.id]; });
     if (stale.length) setTimeout(function () {
-      stale.forEach(function (i) { aboutCleaned[i.id] = 1; var c = Object.assign({}, i); delete c.about; delete c.aboutUrl; saveItem(c).catch(function () {}); });
+      var cleaned = stale.map(function (i) { aboutCleaned[i.id] = 1; var c = Object.assign({}, i); delete c.about; delete c.aboutUrl; return c; });
+      saveMany(cleaned).catch(function () {});
     }, 0);
     items = list.filter(function (i) { return !i.draft; });
     drafts = list.filter(function (i) { return i.draft; }).sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
   }
   var loaded = false;
-  var loadNote = '';
-  var mode = 'local';
-  var coll = null;
-  var mcoll = null;
   var customMovs = [];
   var draftMov = [];
   var MV_LS = 'gallery-ledger-movements';
@@ -2479,28 +2476,28 @@ var WORLD_WATER = [
   }
   // The "view-only access" wording is for the hosted mode. When the phone's own storage refused, storageFailed has already shown the real reason, so stay quiet.
   function failToast(e, msg) { if (!(e && e.code === 'storage')) toast(msg); }
-  async function saveItem(it) {
-    var data = Object.assign({}, it);
-    delete data.id;
-    if (coll) {
-      await coll.doc(it.id).set(data);
-    } else {
-      var before = allItems;
-      setAll(allItems.filter(function (x) { return x.id !== it.id; }).concat([it]));
-      if (!lsWrite(allItems)) { setAll(before); render(); throw storageFailed(); }
-      render();
-    }
+  // Works live in one place: this phone's own storage. Each of these updates the list in memory, writes it to storage once, and redraws once.
+  // If the phone refuses the write, the list goes back to how it was and the error is thrown.
+  async function saveMany(list) {
+    if (!list || !list.length) return;
+    var byId = {}, order = [];
+    list.forEach(function (x) { if (!byId[x.id]) order.push(x.id); byId[x.id] = x; });
+    var before = allItems;
+    setAll(allItems.filter(function (x) { return !byId[x.id]; }).concat(order.map(function (id) { return byId[id]; })));
+    if (!lsWrite(allItems)) { setAll(before); render(); throw storageFailed(); }
+    render();
   }
-  async function removeItem(id) {
-    if (coll) {
-      await coll.doc(id).delete();
-    } else {
-      var before = allItems;
-      setAll(allItems.filter(function (x) { return x.id !== id; }));
-      if (!lsWrite(allItems)) { setAll(before); render(); throw storageFailed(); }
-      render();
-    }
+  async function removeMany(ids) {
+    if (!ids || !ids.length) return;
+    var gone = {};
+    ids.forEach(function (id) { gone[id] = true; });
+    var before = allItems;
+    setAll(allItems.filter(function (x) { return !gone[x.id]; }));
+    if (!lsWrite(allItems)) { setAll(before); render(); throw storageFailed(); }
+    render();
   }
+  function saveItem(it) { return saveMany([it]); }
+  function removeItem(id) { return removeMany([id]); }
 
   /* ---------- filtering and sorting ---------- */
   // Which century a work belongs to: a number for the common era, 'bce' before it, '' when the year is unknown.
@@ -4411,7 +4408,7 @@ var WORLD_WATER = [
   async function removeCustomMovement(m) {
     customMovs = customMovs.filter(function (c) { return c.name !== m.name; });
     draftMov = draftMov.filter(function (n) { return n !== m.name; });
-    try { if (mcoll && m.id) await mcoll.doc(m.id).delete(); else saveCustomMovs(); } catch (e) { toast('Could not remove it.'); }
+    try { saveCustomMovs(); } catch (e) { toast('Could not remove it.'); }
     renderMvChips(); renderMvList(); render();
   }
 
@@ -4433,9 +4430,8 @@ var WORLD_WATER = [
     if (v.error) return v;
     var rec = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: v.name, s: v.s, e: v.e, media: v.media, h: newMovementHue() };
     try {
-      if (mcoll) { var d = Object.assign({}, rec); delete d.id; await mcoll.doc(rec.id).set(d); }
       customMovs = customMovs.filter(function (c) { return c.id !== rec.id; }).concat([rec]);
-      if (!mcoll) saveCustomMovs();
+      saveCustomMovs();
     } catch (e) { return { error: 'Could not save it. You may have view-only access.' }; }
     return { rec: rec };
   }
@@ -4448,17 +4444,17 @@ var WORLD_WATER = [
     var rec = Object.assign({}, old, { name: v.name, s: v.s, e: v.e, media: v.media });
     delete rec.about;
     try {
-      if (mcoll) { var d = Object.assign({}, rec); delete d.id; await mcoll.doc(id).set(d); }
       customMovs = customMovs.map(function (c) { return c.id === id ? rec : c; });
-      if (!mcoll) saveCustomMovs();
+      saveCustomMovs();
     } catch (e) { return { error: 'Could not save it. You may have view-only access.' }; }
     if (v.name !== old.name) {
       var tagged = allItems.filter(function (it) { return movList(it).indexOf(old.name) !== -1; });
-      for (var i = 0; i < tagged.length; i++) {
-        var next = Object.assign({}, tagged[i], { movements: movList(tagged[i]).map(function (n) { return n === old.name ? v.name : n; }) });
+      var relabelled = tagged.map(function (t) {
+        var next = Object.assign({}, t, { movements: movList(t).map(function (n) { return n === old.name ? v.name : n; }) });
         delete next.movement;
-        try { await saveItem(next); } catch (e) { /* that work keeps the old label */ }
-      }
+        return next;
+      });
+      try { await saveMany(relabelled); } catch (e) { /* the works keep the old label */ }
       draftMov = draftMov.map(function (n) { return n === old.name ? v.name : n; });
     }
     return { rec: rec };
@@ -5024,10 +5020,20 @@ var WORLD_WATER = [
 
   // Redrawing the page empties it for a moment, which would throw you back to the top. When only the data changed
   // (a work marked as seen, say) and not the view, filters or sort, stay exactly where you were.
-  function render() {
+  function renderNow() {
     var y = SC.scrollTop, before = feedSig;
     renderCore();
     if (y > 0 && feedSig === before && Math.abs(SC.scrollTop - y) > 1) SC.scrollTo({ top: y, behavior: 'auto' });
+  }
+  // render() asks for a redraw; the page is drawn at most once per animation frame, however many times it is asked.
+  // While the edit page is open the gallery behind it is not redrawn at all; it is redrawn once when the edit page closes.
+  var renderQueued = false, renderWaiting = false;
+  function render() {
+    if (!$('overlay').hidden) { renderWaiting = true; return; }
+    if (renderQueued) return;
+    if (document.hidden || typeof requestAnimationFrame !== 'function') { renderNow(); return; }
+    renderQueued = true;
+    requestAnimationFrame(function () { renderQueued = false; if ($('overlay').hidden) renderNow(); else renderWaiting = true; });
   }
   function renderCore() {
     try { localStorage.setItem('gallery-ledger-view', ui.view); } catch (e) { /* the view just won't be remembered */ }
@@ -5054,8 +5060,7 @@ var WORLD_WATER = [
       return;
     }
     maybeShowTour();
-    if (loadNote) main.append(el('p', { class: 'notice', text: loadNote }));
-    if (mode === 'local' && !localPhotos) main.append(el('p', { class: 'notice', text: 'Saved in this browser only.' }));
+    if (!localPhotos) main.append(el('p', { class: 'notice', text: 'Saved in this browser only.' }));
 
     var exampleCount = items.filter(function (i) { return i.example; }).length;
     if (exampleCount) {
@@ -5172,20 +5177,20 @@ var WORLD_WATER = [
   async function keepExamples() {
     var ex = items.filter(function (i) { return i.example; });
     try {
-      for (var i = 0; i < ex.length; i++) {
-        var next = Object.assign({}, ex[i]);
-        delete next.example;
-        await saveItem(next);
-      }
+      await saveMany(ex.map(function (e) { var next = Object.assign({}, e); delete next.example; return next; }));
       toast('Added to your ledger');
     } catch (e) { failToast(e, 'Could not keep the examples. You may have view-only access.'); }
   }
   async function removeExamples() {
     var ex = items.filter(function (i) { return i.example; });
     try {
-      for (var i = 0; i < ex.length; i++) {
-        await removeItem(ex[i].id);
-        if (assets) { var ids = photoList(ex[i]); for (var j = 0; j < ids.length; j++) { try { await assets.delete(ids[j]); } catch (e2) { /* the file stays; nothing points at it */ } } }
+      await removeMany(ex.map(function (e) { return e.id; }));
+      // Only after the records are gone: their photos.
+      if (assets) {
+        for (var i = 0; i < ex.length; i++) {
+          var ids = photoList(ex[i]);
+          for (var j = 0; j < ids.length; j++) { try { await assets.delete(ids[j]); } catch (e2) { /* the file stays; nothing points at it */ } }
+        }
       }
       toast('Examples removed');
     } catch (e) { toast('Could not remove examples.'); }
@@ -6066,6 +6071,7 @@ var WORLD_WATER = [
     clearTimeout(saveTimer); dirty = false;
     finQueue = [];
     $('overlay').hidden = true;
+    if (renderWaiting) { renderWaiting = false; render(); }
     if ($('planOverlay').hidden) SC.style.overflow = '';
     revokePreviews();
     draft.photos = [];
@@ -8092,12 +8098,12 @@ var WORLD_WATER = [
   $('emptyYes').addEventListener('click', async function () {
     var all = allItems.slice(), failed = 0;
     $('emptyYes').disabled = true;
+    try { await removeMany(all.map(function (x) { return x.id; })); } catch (e) { failed = all.length; all = []; }
+    // Only after the records are gone: their photos. If the phone refused the delete, nothing was removed and no photo is touched.
     for (var i = 0; i < all.length; i++) {
-      try { await removeItem(all[i].id); } catch (e) { failed++; continue; }
-      if (assets) {
-        var ids = photoList(all[i]);
-        for (var j = 0; j < ids.length; j++) { try { await assets.delete(ids[j]); } catch (e2) { /* the file stays; nothing points at it */ } }
-      }
+      if (!assets) break;
+      var ids = photoList(all[i]);
+      for (var j = 0; j < ids.length; j++) { try { await assets.delete(ids[j]); } catch (e2) { /* the file stays; nothing points at it */ } }
     }
     $('emptyYes').disabled = false;
     $('emptyBox').hidden = true;
@@ -8130,7 +8136,7 @@ var WORLD_WATER = [
       if ((c || x).frame) usedFrame[(c || x).frame] = true;
       if (c) changed.push(c);
     });
-    for (var i = 0; i < changed.length; i++) await saveItem(changed[i]);
+    await saveMany(changed);
   }
   $('importBtn').addEventListener('click', function () { $('importFile').click(); });
   $('importFile').addEventListener('change', async function (e) {
@@ -8151,6 +8157,9 @@ var WORLD_WATER = [
     allItems.forEach(remember);
     var no = nextNo(), added = 0, addedDrafts = 0, skipped = 0, photosLost = 0, bad = 0, addedMov = 0, badFiles = 0, goodFiles = 0;
     var seenParts = {}, expectedParts = 0, overLimit = 0, importedIds = {};
+    // New works are collected and stored together (every 100 works, and at the end of each file), so the phone writes its list a few times, not once per work.
+    var pending = [];
+    var flushPending = async function () { if (pending.length) { var batch = pending; pending = []; await saveMany(batch); } };
     try {
       for (var fi = 0; fi < picked.length; fi++) {
         note.textContent = 'Importing' + (picked.length > 1 ? ' file ' + (fi + 1) + ' of ' + picked.length : '') + '…';
@@ -8182,11 +8191,13 @@ var WORLD_WATER = [
             } else photosLost++;
           }
           if (newIds.length) { it.photoId = newIds[0]; it.photoIds = newIds; }
-          await saveItem(it);
+          pending.push(it);
           remember(it);
           if (it.draft) addedDrafts++; else added++;
+          if (pending.length >= 100) await flushPending();
         }
         rows = null;
+        await flushPending();
         var movs = Array.isArray(data.movements) ? data.movements.slice(0, 100) : [];
         for (var j = 0; j < movs.length; j++) {
           var m = movs[j];
@@ -8195,13 +8206,12 @@ var WORLD_WATER = [
           if (allMovements().some(function (x) { return x.name.toLowerCase() === nm.toLowerCase(); })) continue;
           var rec = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: nm, s: +m.s, e: +m.e, h: newMovementHue() };
           rec.media = cleanMedia(m.media);
-          if (mcoll) { var dd = Object.assign({}, rec); delete dd.id; await mcoll.doc(rec.id).set(dd); }
           customMovs = customMovs.concat([rec]);
           addedMov++;
         }
         data = null;
       }
-      if (addedMov && !mcoll) saveCustomMovs();
+      if (addedMov) saveCustomMovs();
       await fixImportedNumbers(importedIds);
       render();
       var missing = [];
@@ -8472,15 +8482,14 @@ var WORLD_WATER = [
   /* ---------- host services ----------
      Everything the app asks of the place it runs in, asked for in one spot (hostService below).
      Each one is optional. When the host does not offer it, the app quietly hides that feature.
-       db         shared storage:  collection(name).doc(id).set(data) / .delete(), collection(name).onSnapshot(cb, errCb)
-                  without it, works are kept in this browser's localStorage.
        assets     photo storage:   upload(blob, { type }) -> { id },  delete(id);  photos are shown from photoUrl(id)
                   without it, adding photos is hidden.
        sample     asking Claude:   json(prompt, options) -> object,  limits() -> { images }
                   without it, Autofill and Find locations are hidden.
        downloads  saving a file:   save({ filename, data })
                   without it, the backup is shown as text to copy.
-     Moving to a website means supplying these four (or leaving some out); nothing else here is host-specific. */
+     Moving to a website means supplying these three (or leaving some out); nothing else here is host-specific.
+     Works themselves are always kept on this device (localStorage); there is no hosted storage. */
   async function hostService(name, usable) {
     try {
       if (window.claude && window.claude.use) {
@@ -8590,7 +8599,7 @@ var WORLD_WATER = [
   var ORPHAN_GRACE_MS = 36e5;
   async function cleanupOrphanPhotos(store) {
     try {
-      if (!store || typeof store.keys !== 'function' || mode !== 'local') return 0;
+      if (!store || typeof store.keys !== 'function' ) return 0;
       if (lsLocked || !allItems.length) return 0;
       var keys = await store.keys();
       // Work out what is in use after the listing, so it is as fresh as it can be.
@@ -8626,38 +8635,9 @@ var WORLD_WATER = [
     // The typing boxes stop at each field's limit from the FIELDS table, so nothing is cut silently when it is saved.
     FIELDS.forEach(function (f) { var box = f.form && $(f.form); if (box && (box.tagName === 'TEXTAREA' || box.type === 'text')) box.maxLength = f.max; });
     render();
-    var db = await hostService('db', function () { return true; });
-
-    if (db) {
-      mode = 'cloud';
-      coll = db.collection('paintings');
-      mcoll = db.collection('movements');
-      mcoll.onSnapshot(function (snap) {
-        customMovs = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
-        renderMvList(); render();
-      }, function () { /* the built-in movements still work */ });
-      var timer = setTimeout(function () {
-        loaded = true;
-        loadNote = 'Still waiting for your saved works. Check your connection.';
-        render();
-      }, 10000);
-      coll.onSnapshot(function (snap) {
-        if (!snap.metadata.fromCache) { clearTimeout(timer); loadNote = ''; }
-        if (!(snap.metadata.fromCache && snap.empty)) loaded = true;
-        setAll(snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }));
-        render();
-      }, function () {
-        clearTimeout(timer);
-        loaded = true;
-        loadNote = 'Your saved works could not be loaded.';
-        render();
-      });
-    } else {
-      mode = 'local';
-      setAll(lsRead());
-      loaded = true;
-      render();
-    }
+    setAll(lsRead());
+    loaded = true;
+    render();
 
     var s = await hostService('sample', function (x) { return typeof x.json === 'function'; });
     if (s) { sampleFn = s; syncAutofill(); }
