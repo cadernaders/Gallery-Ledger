@@ -1458,7 +1458,7 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .pf-row:last-child { border-bottom: 0; }
 .pf-row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf-row em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pf-tri { display: grid; grid-template-columns: repeat(2, 132px); justify-content: center; align-items: center; justify-items: center; gap: 4px 12px; padding: 0; }
+.pf-tri { display: grid; grid-template-columns: repeat(2, 132px); justify-content: center; align-items: center; justify-items: center; gap: 12px 12px; padding: 4px 0 0; }
 .pf-frame { position: relative; display: block; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 .pf-frame.f1 { grid-column: 1 / -1; }
 .pf-frame.full { color: var(--ink); }
@@ -1706,7 +1706,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 15:40</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 16:10</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button></div>
   </div>
@@ -6698,26 +6698,29 @@ var WORLD_WATER = [
     $('moreOverlay').hidden = true;
   }
   // Each of the three frames has its own line-drawn ornament, and the frame is sized to fit its painting exactly.
-  var FRAME_WIRE = 18;
-  function frameMargin(n) { return n === 1 ? 17 : 13; }
+  var FRAME_WIRE = 0;
+  function frameMargin(n) { return n === 1 ? 15 : 13; }
   function frameSvg(n, w, h) {
     var d = '', extra = '';
     function r(x) { return Math.round(x * 10) / 10; }
-    if (n === 1) { // rococo: rosettes in the corners, a wavy gilt edge, a shell in the middle of each side
-      var a = 2.2;
-      function wave(x0, y0, x1, y1) { // a gentle S-wave from one point to another
-        var L = Math.hypot(x1 - x0, y1 - y0), c = Math.max(1, Math.round(L / 20)), ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = uy, ny = -ux, p = L / c, o = 'M' + r(x0) + ' ' + r(y0);
-        function pt(t, off) { return r(x0 + ux * t + nx * off) + ' ' + r(y0 + uy * t + ny * off); }
-        for (var k = 0; k < c; k++) { var b = p * k; o += 'C' + pt(b + p * .17, a) + ' ' + pt(b + p * .33, a) + ' ' + pt(b + p * .5, 0) + 'C' + pt(b + p * .67, -a) + ' ' + pt(b + p * .83, -a) + ' ' + pt(b + p, 0); }
-        return o;
-      }
-      var e = 13.1, y = 3.5;
-      d = wave(e, y, w - e, y) + wave(w - y, e, w - y, h - e) + wave(w - e, h - y, e, h - y) + wave(y, h - e, y, e);
-      var cs = [[9.5, 9.5], [w - 9.5, 9.5], [w - 9.5, h - 9.5], [9.5, h - 9.5]];
-      cs.forEach(function (c) { extra += '<circle cx="' + r(c[0]) + '" cy="' + r(c[1]) + '" r="7"/><circle cx="' + r(c[0]) + '" cy="' + r(c[1]) + '" r="3.6"/><circle cx="' + r(c[0]) + '" cy="' + r(c[1]) + '" r="1" fill="currentColor" stroke="none"/>'; });
-      [12.5, 15].forEach(function (o) { extra += '<path d="M16.5 ' + o + 'H' + r(w - 16.5) + 'M' + r(w - o) + ' 16.5V' + r(h - 16.5) + 'M' + r(w - 16.5) + ' ' + r(h - o) + 'H16.5M' + o + ' ' + r(h - 16.5) + 'V16.5" stroke-width="' + (o === 12.5 ? 1.3 : .9) + '"/>'; });
-      var fan = 'M-7 0A7 7 0 0 1 7 0M0 0V-7M0 0L-4.95-4.95M0 0L4.95-4.95M-3.2 0A3.2 3.2 0 0 1 3.2 0';
-      [[w / 2, 12.5, 0], [w / 2, h - 12.5, 180], [12.5, h / 2, -90], [w - 12.5, h / 2, 90]].forEach(function (f) { extra += '<path d="' + fan + '" transform="translate(' + r(f[0]) + ' ' + r(f[1]) + ') rotate(' + f[2] + ')"/>'; });
+    if (n === 1) { // a gilt frame: gently waving edges, a boss in each corner, a small oval in the middle of each side, a beaded inner edge
+      var c = 14, hw = w / 2, hh = h / 2;
+      d = 'M1 ' + c + 'Q1 1 ' + c + ' 1'
+        + 'C' + (c + 6) + ' 1 ' + (c + 6) + ' 4.5 ' + (c + 12) + ' 4.5L' + r(hw - 12) + ' 4.5C' + r(hw - 7) + ' 4.5 ' + r(hw - 6) + ' 1.2 ' + r(hw) + ' 1.2C' + r(hw + 6) + ' 1.2 ' + r(hw + 7) + ' 4.5 ' + r(hw + 12) + ' 4.5L' + r(w - c - 12) + ' 4.5C' + r(w - c - 6) + ' 4.5 ' + r(w - c - 6) + ' 1 ' + r(w - c) + ' 1'
+        + 'Q' + r(w - 1) + ' 1 ' + r(w - 1) + ' ' + c
+        + 'C' + r(w - 1) + ' ' + (c + 6) + ' ' + r(w - 4.5) + ' ' + (c + 6) + ' ' + r(w - 4.5) + ' ' + (c + 12) + 'L' + r(w - 4.5) + ' ' + r(hh - 12) + 'C' + r(w - 4.5) + ' ' + r(hh - 7) + ' ' + r(w - 1.2) + ' ' + r(hh - 6) + ' ' + r(w - 1.2) + ' ' + r(hh) + 'C' + r(w - 1.2) + ' ' + r(hh + 6) + ' ' + r(w - 4.5) + ' ' + r(hh + 7) + ' ' + r(w - 4.5) + ' ' + r(hh + 12) + 'L' + r(w - 4.5) + ' ' + r(h - c - 12) + 'C' + r(w - 4.5) + ' ' + r(h - c - 6) + ' ' + r(w - 1) + ' ' + r(h - c - 6) + ' ' + r(w - 1) + ' ' + r(h - c)
+        + 'Q' + r(w - 1) + ' ' + r(h - 1) + ' ' + r(w - c) + ' ' + r(h - 1)
+        + 'C' + r(w - c - 6) + ' ' + r(h - 1) + ' ' + r(w - c - 6) + ' ' + r(h - 4.5) + ' ' + r(w - c - 12) + ' ' + r(h - 4.5) + 'L' + r(hw + 12) + ' ' + r(h - 4.5) + 'C' + r(hw + 7) + ' ' + r(h - 4.5) + ' ' + r(hw + 6) + ' ' + r(h - 1.2) + ' ' + r(hw) + ' ' + r(h - 1.2) + 'C' + r(hw - 6) + ' ' + r(h - 1.2) + ' ' + r(hw - 7) + ' ' + r(h - 4.5) + ' ' + r(hw - 12) + ' ' + r(h - 4.5) + 'L' + (c + 12) + ' ' + r(h - 4.5) + 'C' + (c + 6) + ' ' + r(h - 4.5) + ' ' + (c + 6) + ' ' + r(h - 1) + ' ' + c + ' ' + r(h - 1)
+        + 'Q1 ' + r(h - 1) + ' 1 ' + r(h - c)
+        + 'C1 ' + r(h - c - 6) + ' 4.5 ' + r(h - c - 6) + ' 4.5 ' + r(h - c - 12) + 'L4.5 ' + r(hh + 12) + 'C4.5 ' + r(hh + 7) + ' 1.2 ' + r(hh + 6) + ' 1.2 ' + r(hh) + 'C1.2 ' + r(hh - 6) + ' 4.5 ' + r(hh - 7) + ' 4.5 ' + r(hh - 12) + 'L4.5 ' + (c + 12) + 'C4.5 ' + (c + 6) + ' 1 ' + (c + 6) + ' 1 ' + c + 'Z';
+      // the inner moulding, running between the corner bosses
+      extra = '<path d="M' + (c + 1) + ' 9.5H' + r(w - c - 1) + 'M' + r(w - 9.5) + ' ' + (c + 1) + 'V' + r(h - c - 1) + 'M' + r(w - c - 1) + ' ' + r(h - 9.5) + 'H' + (c + 1) + 'M9.5 ' + r(h - c - 1) + 'V' + (c + 1) + '"/>';
+      var beads = '';
+      var brow = function (len, at, horiz) { var cnt = Math.max(3, Math.round(len / 4.2)), st = len / cnt; for (var q = 0; q <= cnt; q++) { var t = 12.5 + st * q; beads += horiz ? '<circle cx="' + r(t) + '" cy="' + r(at) + '" r=".75"/>' : '<circle cx="' + r(at) + '" cy="' + r(t) + '" r=".75"/>'; } };
+      brow(w - 25, 12.8, true); brow(w - 25, h - 12.8, true); brow(h - 25, 12.8, false); brow(h - 25, w - 12.8, false);
+      extra += '<g fill="currentColor" stroke="none">' + beads + '</g>';
+      [[7.8, 7.8, -45], [w - 7.8, 7.8, 45], [w - 7.8, h - 7.8, -45], [7.8, h - 7.8, 45]].forEach(function (o) { extra += '<ellipse cx="' + r(o[0]) + '" cy="' + r(o[1]) + '" rx="2.8" ry="4.4" transform="rotate(' + o[2] + ' ' + r(o[0]) + ' ' + r(o[1]) + ')"/>'; });
+      [[hw, 6.4, 0], [hw, h - 6.4, 0], [6.4, hh, 90], [w - 6.4, hh, 90]].forEach(function (o) { extra += '<ellipse cx="' + r(o[0]) + '" cy="' + r(o[1]) + '" rx="2.6" ry="1.4" transform="rotate(' + o[2] + ' ' + r(o[0]) + ' ' + r(o[1]) + ')"/>'; });
     } else if (n === 2) { // beaded border between two plain lines
       d = 'M1.5 1.5H' + r(w - 1.5) + 'V' + r(h - 1.5) + 'H1.5Z';
       extra = '<rect x="9.5" y="9.5" width="' + r(w - 19) + '" height="' + r(h - 19) + '"/>';
@@ -6736,9 +6739,7 @@ var WORLD_WATER = [
       var dia = function (x, y) { return '<path d="M' + r(x) + ' ' + r(y - 2.2) + 'l2.2 2.2-2.2 2.2-2.2-2.2z" fill="currentColor" stroke="none"/>'; };
       extra += dia(w / 2, 5) + dia(w / 2, h - 5) + dia(5, h / 2) + dia(w - 5, h / 2);
     }
-    // A nail and a thin wire that the frame hangs from.
-    var W = FRAME_WIRE, x1 = r(w * .2), x2 = r(w * .8), cx = r(w / 2);
-    var wire = '<path d="M' + x1 + ' ' + W + 'L' + cx + ' 4L' + x2 + ' ' + W + '" stroke-width="1"/><circle cx="' + x1 + '" cy="' + (W - 0.5) + '" r="1.7" stroke-width="1"/><circle cx="' + x2 + '" cy="' + (W - 0.5) + '" r="1.7" stroke-width="1"/><circle cx="' + cx + '" cy="3.5" r="2" fill="currentColor" stroke="none"/>';
+    var W = FRAME_WIRE, wire = '';
     return '<svg viewBox="0 0 ' + r(w) + ' ' + r(h + W) + '" width="' + r(w) + '" height="' + r(h + W) + '" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + wire + '<g transform="translate(0 ' + W + ')"><path d="' + d + '"/>' + extra + '</g></svg>';
   }
   function layoutFrame(btn, n, nw, nh) {
