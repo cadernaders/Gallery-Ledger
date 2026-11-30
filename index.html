@@ -1166,8 +1166,8 @@ body.is-empty #stats { display: none; }
 .br-img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: var(--surface-2); display: block; }
 .br-img.none { display: grid; place-items: center; color: var(--muted); font-size: 11px; }
 .br-t { min-width: 0; }
-.br-t strong { display: block; font-family: var(--font-display); font-weight: 500; font-size: 17px; line-height: 1.25; }
-.br-t span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.br-t strong { overflow-wrap: anywhere; display: block; font-family: var(--font-display); font-weight: 500; font-size: 17px; line-height: 1.25; }
+.br-t span { overflow-wrap: anywhere; display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
 .br-tag { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .br-row:not(.have) { cursor: pointer; }
 .br-row:not(.have):active { opacity: .6; }
@@ -1826,7 +1826,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 19:48</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 21:32</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -5204,7 +5204,7 @@ var WORLD_WATER = [
       seen[id] = true;
       var title = b.wLabel && b.wLabel.value;
       if (!title || /^Q\d+$/.test(title)) return;
-      out.push({ id: id, title: title, artist: b.aLabel && !/^Q\d+$/.test(b.aLabel.value) ? b.aLabel.value : '', museum: b.mLabel && !/^Q\d+$/.test(b.mLabel.value) ? b.mLabel.value : '', year: b.year ? b.year.value : '', img: b.img ? b.img.value : '' });
+      out.push({ id: id, title: title, artist: b.aLabel && !/^Q\d+$/.test(b.aLabel.value) ? b.aLabel.value : '', museum: b.mLabel && !/^Q\d+$/.test(b.mLabel.value) && !/^https?:|genid|unknown value/i.test(b.mLabel.value) ? b.mLabel.value : '', year: b.year ? b.year.value : '', img: b.img ? b.img.value : '' });
     });
     return out;
   }
