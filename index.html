@@ -1449,8 +1449,9 @@ body.plan-open .fabscrim { z-index: 24; }
 .vp-hint { margin-left: 8px; font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; } /* on the same line as Show key, so the panel never grows */
 .hv-btn:active, .hv-btn[aria-expanded="true"] { color: var(--ink); }
 body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
-/* The round Filters button sits just left of View options (10px between them, from the .top gap). A small red dot means a filter is on; same dot as the backup-due one on the gear. */
-.hv-filter { margin-left: auto; }
+/* The round Filters button sits at the far right, with View options (sliders / Movements) to its left, 7px between them. A small red dot means a filter is on; same dot as the backup-due one on the gear. */
+.hv-filter { margin-left: -3px; } /* .top has a 10px gap, so -3px leaves 7px between the two buttons, the same as the gap between the Search bubble and the capsule beside it (6.8px at 390 wide) */
+#viewFab { margin-left: auto; }
 .hv-filter.on::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-sizing: content-box; }
 .viewpanel { left: auto; bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 72px); right: max(16px, env(safe-area-inset-right, 0px)); }
 .draftbar-count:empty { display: none; }
@@ -1640,8 +1641,8 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 <div class="wrap">
   <header class="top">
     <div class="top-text" id="topText"><h1 id="pageTitle">Gallery Ledger</h1><p class="pagesub" id="pageSub"></p></div>
-    <button type="button" class="hv-btn hv-filter" id="hdrFilters" aria-label="Filters" aria-haspopup="dialog" aria-expanded="false" aria-controls="filtersSheet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8z"/></svg></button>
     <button type="button" class="hv-btn" id="viewFab" aria-label="View options" aria-expanded="false" aria-controls="viewPanel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    <button type="button" class="hv-btn hv-filter" id="hdrFilters" aria-label="Filters" aria-haspopup="dialog" aria-expanded="false" aria-controls="filtersSheet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8z"/></svg></button>
   </header>
 
 
@@ -1769,7 +1770,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 13:06</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 13:10</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -5688,7 +5689,7 @@ var WORLD_WATER = [
   $('viewFab').addEventListener('click', function () {
     if (ui.view === 'timeline') { var keepY = SC.scrollTop; closePops(true); ui.mvopen = true; render(); SC.scrollTo({ top: keepY, left: 0, behavior: 'instant' }); return; } /* on the Timeline this button opens the Movements sheet */
     buildViewPanel();
-    if (popOpen('viewPanel', 'viewFab')) $('viewPanel').style.top = Math.round($('viewFab').getBoundingClientRect().bottom + 8) + 'px'; /* opens just under the button, wherever the page is scrolled to */
+    if (popOpen('viewPanel', 'viewFab')) { var vfr = $('viewFab').getBoundingClientRect(); $('viewPanel').style.top = Math.round(vfr.bottom + 8) + 'px'; $('viewPanel').style.right = Math.max(16, Math.round(window.innerWidth - vfr.right)) + 'px'; } /* opens just under the button, wherever the page is scrolled to */
   });
   ['qInput', 'qLib'].forEach(function (id) {
     $(id).addEventListener('change', function (e) { var f = e.target.files; quickSave(f, id === 'qLib').then(function () { e.target.value = ''; }); });
