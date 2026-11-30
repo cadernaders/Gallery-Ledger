@@ -265,7 +265,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #viewerFav[aria-pressed="true"] { color: #E3BD6A; border-color: #E3BD6A; }
 .filterbtn { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 40px; width: 44px; box-sizing: border-box; padding: 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .filterbtn[aria-pressed="true"], .filterbtn[aria-expanded="true"] { color: var(--ink); border-color: var(--accent); }
-.fbadge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; display: inline-grid; place-items: center; font-size: 11px; font-weight: 600; border-radius: 999px; background: var(--accent); color: var(--accent-ink); }
 .fchips { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .fchip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--accent); border-radius: 999px; padding: 3px 4px 3px 10px; }
 .fchip button { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; padding: 0 6px; cursor: pointer; }
@@ -839,13 +838,6 @@ button.stat + .stat, .stat + button.stat { border-left: 1px solid var(--line); }
 button.stat[aria-pressed="true"] .n { color: var(--accent); }
 button.stat[aria-pressed="true"] .l { color: var(--accent); font-weight: 600; }
 .controls { margin: 20px 0 14px; }
-.searchwrap > .filterbtn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; background: none; border-radius: 8px; color: var(--muted); }
-.searchwrap > .filterbtn[aria-pressed="true"], .searchwrap > .filterbtn[aria-expanded="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.searchwrap > .filterbtn .fbadge { top: 0; right: 0; }
-.searchwrap > .filterbtn svg { position: static; left: auto; top: auto; transform: none; width: 20px; height: 20px; flex: none; color: inherit; }
-.searchwrap input.search { padding-right: 48px; }
-.searchwrap input.search:not(:placeholder-shown) { padding-right: 84px; }
-.searchwrap .clearbtn { right: 44px; }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: var(--surface); border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 .tabbar .tabs { display: flex; width: 100%; max-width: 560px; margin: 0 auto; }
 .tab { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 15px 0 9px; font: inherit; font-size: 11px; font-weight: 500; color: var(--muted); background: none; border: 0; cursor: pointer; }
@@ -1055,7 +1047,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, #scroller::-webkit-scrollbar, 
 .searchwrap .search::placeholder { color: color-mix(in srgb, var(--ink) 52%, var(--bg)); opacity: 1; }
 .searchwrap svg { color: color-mix(in srgb, var(--ink) 60%, var(--bg)); }
 .searchwrap svg { left: 16px; width: 19px; height: 19px; }
-.searchwrap > .filterbtn { right: 6px; width: 40px; height: 40px; border-radius: 10px; }
 .searchwrap .search:focus { border-color: var(--accent); }
 .controls { margin: 12px 0 10px; }
 /* View row: one quiet line, with the view choices as small icons. */
@@ -1458,6 +1449,9 @@ body.plan-open .fabscrim { z-index: 24; }
 .vp-hint { margin-left: 8px; font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; } /* on the same line as Show key, so the panel never grows */
 .hv-btn:active, .hv-btn[aria-expanded="true"] { color: var(--ink); }
 body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
+/* The round Filters button sits just left of View options (10px between them, from the .top gap). A small red dot means a filter is on; same dot as the backup-due one on the gear. */
+.hv-filter { margin-left: auto; }
+.hv-filter.on::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-sizing: content-box; }
 .viewpanel { left: auto; bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 72px); right: max(16px, env(safe-area-inset-right, 0px)); }
 .draftbar-count:empty { display: none; }
 .mv-kl { font-size: inherit; }
@@ -1606,15 +1600,10 @@ body.is-empty .nv-row { display: none; }
 .searchwrap.nb-sw input.search { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 22px; background: none; box-shadow: none; opacity: 0; transition: opacity .12s ease; }
 .searchwrap.nb-sw input.search:focus { border: 0; box-shadow: none; outline: none; }
 .nb-search-open .searchwrap.nb-sw input.search { opacity: 1; transition: opacity .15s ease; }
-.nb-sw .filterbtn, .nb-sw .clearbtn { opacity: 0; transition: opacity .12s ease; }
-.nb-search-open .nb-sw .filterbtn, .nb-search-open .nb-sw .clearbtn { opacity: 1; transition: opacity .2s ease .24s; }
-.searchwrap.nb-sw input.search, .searchwrap.nb-sw input.search:not(:placeholder-shown) { padding-right: 98px; }
-.searchwrap.nb-sw .clearbtn { right: 47px; width: 44px; height: 44px; } /* both buttons are 44px (Apple's minimum tap size) and side by side without overlapping */
-.searchwrap.nb-sw > .filterbtn { right: 3px; width: 44px; height: 44px; border-radius: 50%; }
-/* A thin line sets the filter apart from the x, so they do not read as a pair of twins. */
-.searchwrap.nb-sw > .filterbtn::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1px; background: var(--line); }
-/* No tinted circle behind the funnel when filters are open: only the funnel's colour changes. */
-.searchwrap.nb-sw > .filterbtn, .searchwrap.nb-sw > .filterbtn[aria-pressed="true"], .searchwrap.nb-sw > .filterbtn[aria-expanded="true"] { background: none; }
+.nb-sw .clearbtn { opacity: 0; transition: opacity .12s ease; }
+.nb-search-open .nb-sw .clearbtn { opacity: 1; transition: opacity .2s ease .24s; }
+.searchwrap.nb-sw input.search, .searchwrap.nb-sw input.search:not(:placeholder-shown) { padding-right: 52px; } /* room for the x at the right end, so long text never runs under it */
+.searchwrap.nb-sw .clearbtn { right: 3px; width: 44px; height: 44px; } /* the x sits at the right end, 44px (Apple's minimum tap size) */
 /* Drafts: a small number on the Add button replaces the floating circle. */
 .fab-drafts { display: none !important; }
 .tabbar .tabquick { color: var(--accent); font-weight: 500; } /* the one red icon: Add is the middle and most important button */
@@ -1642,7 +1631,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 .nb-pages-open .nb-pages > .tab[aria-pressed="true"] svg, .nb-search-open .nb-sw svg { animation: nbpop .24s cubic-bezier(.2, .8, .3, 1); }
 @keyframes nbpop { from { scale: .88; } to { scale: 1; } } /* the separate scale property, so it never overrides the magnifier's own translateY(-50%) centring */
 .nb-sw input.search { -webkit-user-select: text; user-select: text; }
-@media (prefers-reduced-motion: reduce) { .tabbar .tabs::after { transition: none !important; } .nb-pages, .nb-pages > .tab, .nb-main, .nb-find, .nb-sw, .nb-sw svg, .nb-sw input.search, .nb-sw .filterbtn, .nb-sw .clearbtn { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tabbar .tabs::after { transition: none !important; } .nb-pages, .nb-pages > .tab, .nb-main, .nb-find, .nb-sw, .nb-sw svg, .nb-sw input.search, .nb-sw .clearbtn { transition: none !important; animation: none !important; } }
 </style>
 
 <div class="nv-band" id="topBand" aria-hidden="true"></div>
@@ -1651,6 +1640,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 <div class="wrap">
   <header class="top">
     <div class="top-text" id="topText"><h1 id="pageTitle">Gallery Ledger</h1><p class="pagesub" id="pageSub"></p></div>
+    <button type="button" class="hv-btn hv-filter" id="hdrFilters" aria-label="Filters" aria-haspopup="dialog" aria-expanded="false" aria-controls="filtersSheet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8z"/></svg></button>
     <button type="button" class="hv-btn" id="viewFab" aria-label="View options" aria-expanded="false" aria-controls="viewPanel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
   </header>
 
@@ -1779,7 +1769,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 12:45</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 13:06</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -1789,7 +1779,6 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <input type="search" id="q" class="field-input search" enterkeyhint="search" placeholder="Search your collection" aria-label="Search works">
       <button type="button" class="clearbtn nb-x" id="searchClose" aria-label="Clear the search, or close it"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <button type="button" class="filterbtn" id="filtersBtn" aria-expanded="false" aria-controls="filterPanel" aria-label="Filters" title="Filters"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8z"/></svg><span class="fbadge" id="fBadge" hidden>0</span></button>
     </div></div></div></nav>
 
 <div class="tourpage" id="tourPage" hidden role="dialog" aria-modal="true" aria-labelledby="tourH">
@@ -2710,10 +2699,10 @@ var WORLD_WATER = [
     $('needFilter').setAttribute('aria-pressed', String(ui.fneed));
     $('needFilter').disabled = !needN && !ui.fneed;
     $('needCount').textContent = needN ? ' \u00b7 ' + needN : '';
-    $('fBadge').hidden = !n;
-    $('fBadge').textContent = String(n);
-    $('filtersBtn').setAttribute('aria-pressed', String(n > 0));
-    $('filtersBtn').setAttribute('aria-expanded', String(ui.fopen));
+    // The header Filters button: a small red dot while anything is filtered (the same count the sheet and its chips use).
+    $('hdrFilters').classList.toggle('on', n > 0);
+    $('hdrFilters').setAttribute('aria-label', n > 0 ? 'Filters, ' + n + ' on' : 'Filters');
+    $('hdrFilters').setAttribute('aria-expanded', String(ui.fopen));
     $('filtersSheet').hidden = !ui.fopen;
     $('fClear').hidden = !n;
     var chips = $('fChips');
@@ -2725,9 +2714,9 @@ var WORLD_WATER = [
     });
     if (n > 1) chips.append(el('button', { type: 'button', class: 'link', onclick: function () { ui.filter = 'all'; ui.fav = false; ui.fneed = false; ui.fmov = ''; ui.fmed = ''; ui.fsub = ''; ui.fcent = ''; ui.fctry = ''; ui.fmus = ''; ui.fart = ''; render(); } }, 'Clear all'));
     chips.hidden = !n;
-    // The search field covers the bottom bar while you are searching or have the filter panel open.
+    // The search field covers the bottom bar only while you are searching (the Filters sheet no longer opens it).
     var others = n - (ui.filter !== 'all' ? 1 : 0);
-    setSearchShown(ui.sopen || !!ui.q || ui.fopen);
+    setSearchShown(ui.sopen || !!ui.q);
     document.querySelector('.controls').classList.toggle('collapsed', !(others > 0));
   }
   var searchClosingT = null;
@@ -2803,7 +2792,7 @@ var WORLD_WATER = [
   }
   // Filters is a pull-up sheet like Drafts and Profile: it opens over the page and Done closes it.
   function closeFilters() { ui.fopen = false; renderFilters(); }
-  $('filtersBtn').addEventListener('click', function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.fopen = true; renderFilters(); });
+  $('hdrFilters').addEventListener('click', function () { closePops(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); ui.fopen = true; renderFilters(); });
   $('fsDone').addEventListener('click', closeFilters);
   $('filtersSheet').addEventListener('mousedown', function (e) { if (e.target === $('filtersSheet')) closeFilters(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('filtersSheet').hidden) { e.stopPropagation(); closeFilters(); } }, true);
@@ -7284,7 +7273,7 @@ var WORLD_WATER = [
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || pageBusy) { change(); return; }
     pageBusy = true;
-    var fading = [$('main'), $('topText'), $('stats'), $('viewFab')];
+    var fading = [$('main'), $('topText'), $('stats'), $('hdrFilters'), $('viewFab')];
     fading.forEach(function (m) { m.classList.add('swap-out'); });
     setTimeout(function () {
       change();
