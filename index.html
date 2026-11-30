@@ -443,6 +443,35 @@ button.ar-n { cursor: pointer; }
 .ar-n.in .ar-nn, .ar-n.me .ar-nn { color: var(--ink); font-weight: 600; }
 .ar-n.me .ar-nn { display: block; white-space: nowrap; text-overflow: ellipsis; }
 .ar-ns { font-size: 11px; color: var(--accent); margin-top: 1px; }
+/* the full family tree: an indented list under the small tree (prefix ln-) */
+.artistsheet .mvs-body > * { min-width: 0; }
+.ln-open { display: flex; justify-content: center; margin-top: 2px; }
+.ln-open .link { display: inline-flex; align-items: center; gap: 7px; }
+.ln-chev { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-top: -3px; }
+.ln-box { position: relative; }
+.ln-box svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ln-box svg.lines path { fill: none; stroke: var(--muted); stroke-opacity: .45; stroke-width: 1.2; }
+.ln-lab { margin: 14px 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ln-lab:first-child { margin-top: 4px; }
+.ln-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 6px 0 6px calc(var(--d) * 44px); margin: 0; background: none; border: 0; font: inherit; color: inherit; text-align: left; }
+button.ln-row { cursor: pointer; }
+.ln-c { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); font-family: var(--font-display); font-style: italic; font-size: 15px; color: var(--muted); }
+.ln-c img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.ln-c svg { width: 60%; height: 60%; color: var(--muted); opacity: .6; }
+.ln-row.in .ln-c { border: 2px solid var(--accent); }
+.ln-t { display: block; min-width: 0; }
+.ln-n { display: block; font-size: 15px; line-height: 1.25; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ln-row.in .ln-n, .ln-row.me .ln-n { color: var(--ink); font-weight: 600; }
+.ln-d { display: block; font-size: 12px; color: var(--muted); }
+.ln-r { display: block; font-size: 12px; color: var(--accent); }
+.ln-row.me { min-height: 72px; }
+.ln-row.me .ln-c { width: 56px; height: 56px; border: 2px solid var(--ink); }
+.ln-row.me .ln-n { font-size: 16px; }
+.ln-more { padding: 2px 0 6px calc(var(--d) * 44px + 52px); font-size: 12.5px; color: var(--muted); }
+.ln-also { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ln-also .ln-lab { margin-top: 0; }
+.ln-foot { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 6px; }
+.ln-foot i { width: 3px; height: 3px; border-radius: 50%; background: var(--muted); opacity: .5; }
 .ph.strip { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 6px; }
 .strip-more { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; border-radius: 6px; background: var(--chip, rgba(128,128,128,.14)); font-size: 15px; color: var(--muted); }
 .mrow { display: flex; width: 100%; align-items: center; gap: 10px; padding: 11px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; }
@@ -1826,7 +1855,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 21:32</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 23:11</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -3509,7 +3538,7 @@ var WORLD_WATER = [
   // saved list (`gallery-ledger-artists`, by name). It is a saved copy, not part of a backup, and nothing depends on it.
   var AR_KEY = 'gallery-ledger-artists', AR_TTL = 90 * 864e5, AR_PART_TTL = 864e5, AR_MISS_TTL = 7 * 864e5;
   var arCache = null, arIO = null, arCards = [], arRun = 0, arWait = [], arJobs = {}, arFail = {};
-  var ars = { key: '', name: '', tok: 0, state: '' };
+  var ars = { key: '', name: '', tok: 0, state: '', full: false, gens: 2, tnote: '' };
   var AR_HEAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M4.5 21c.6-4.2 3.6-6.4 7.5-6.4s6.9 2.2 7.5 6.4"/></svg>';
   function arStore() {
     if (!arCache) {
@@ -3820,6 +3849,198 @@ var WORLD_WATER = [
     if (S.more) more.push(S.more + ' more ' + (S.more === 1 ? 'student' : 'students'));
     return { box: box, more: more.join(' and ') };
   }
+  /* the full family tree (owner's design, 30 Nov: an indented list that opens under the small tree). Asked for only when
+     "See the full family tree" is tapped: one Wikidata question per generation and direction, two at a time (up and down),
+     each about the people shown at the end of the last one. Kept on the phone in the same saved list under `~tree:Q...`. */
+  var AR_TREE_CAP = 4, AR_TREE_MAX = 4, arTBusy = {}, arTFail = {};
+  function arTreeRec(qid) {
+    var t = qid ? arStore()['~tree:' + qid] : null;
+    return t && t.v === 1 && Date.now() - t.at < AR_TTL ? t : null;
+  }
+  function arYears(b, d) {
+    var f = function (y) { return y < 0 ? (-y) + ' BC' : String(y); };
+    return b != null && d != null ? f(b) + '–' + f(d) : b != null ? 'born ' + f(b) : '';
+  }
+  function arTreeLevel(dir, ids) {
+    var pair = dir === 'dn' ? '{ ?p wdt:P802 ?c } UNION { ?c wdt:P1066 ?p }' : '{ ?p wdt:P1066 ?c } UNION { ?c wdt:P802 ?p }';
+    return arSparql('SELECT ?p ?c ?cLabel ?cl ?b ?d WHERE { VALUES ?p { ' + ids.map(function (q) { return 'wd:' + q; }).join(' ') + ' } ' + pair +
+      ' ?c wikibase:sitelinks ?cl. OPTIONAL { ?c wdt:P569 ?bd } OPTIONAL { ?c wdt:P570 ?dd } BIND(YEAR(?bd) AS ?b) BIND(YEAR(?dd) AS ?d) SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } ORDER BY DESC(?cl) LIMIT 400');
+  }
+  // the people shown under one person: yours first, then the most famous, four at most; the rest are counted
+  function arKids(T, dir, p, map, key) {
+    var e = T[dir][p], inL = [], rest = [];
+    if (!e) return { show: [], more: 0 };
+    e.k.forEach(function (q) {
+      var pp = T.ppl[q], k = arMatch({ q: q, n: pp ? pp[0] : '' }, map, key);
+      (k ? inL : rest).push({ q: q, k: k });
+    });
+    var show = inL.concat(rest).slice(0, AR_TREE_CAP);
+    return { show: show, more: Math.max(0, e.n - show.length) };
+  }
+  // the people shown exactly `depth` steps out from the artist
+  function arFrontier(T, dir, root, depth, map, key) {
+    var cur = [root], seen = {};
+    seen[root] = 1;
+    for (var d = 0; d < depth; d++) {
+      var nx = [];
+      cur.forEach(function (p) { arKids(T, dir, p, map, key).show.forEach(function (c) { if (!seen[c.q]) { seen[c.q] = 1; nx.push(c.q); } }); });
+      cur = nx;
+    }
+    return cur;
+  }
+  function arTreeLoad(rec, key, gens) {
+    var qid = rec.qid;
+    if (arTBusy[qid]) return arTBusy[qid];
+    var T = arTreeRec(qid) || { v: 1, at: Date.now(), dn: {}, up: {}, ppl: {}, lv: { dn: 0, up: 0 } };
+    function run(dir) {
+      var chain = Promise.resolve();
+      for (var L = T.lv[dir] + 1; L <= gens; L++) (function (L) {
+        chain = chain.then(function () {
+          var ids = arFrontier(T, dir, qid, L - 1, arLedgerMap(), key).slice(0, 30);
+          if (!ids.length) { T.lv[dir] = L; return null; }
+          return arTreeLevel(dir, ids).then(function (rows) {
+            var by = {};
+            ids.forEach(function (p) { by[p] = { n: 0, k: [] }; });
+            rows.forEach(function (b) {
+              var p = /Q\d+$/.exec((b.p && b.p.value) || ''), c = /Q\d+$/.exec((b.c && b.c.value) || ''), nm = b.cLabel && b.cLabel.value;
+              if (!p || !c || !nm || /^Q\d+$/.test(nm) || c[0] === qid || !by[p[0]]) return;
+              var e = by[p[0]];
+              if (e.k.indexOf(c[0]) >= 0) return;
+              e.n++;
+              if (e.k.length < 16) e.k.push(c[0]);
+              if (!T.ppl[c[0]]) T.ppl[c[0]] = [nm, arYears(b.b ? Number(b.b.value) : null, b.d ? Number(b.d.value) : null)];
+            });
+            ids.forEach(function (p) { T[dir][p] = by[p]; });
+            T.lv[dir] = L;
+            arStore()['~tree:' + qid] = T; arSave();
+          });
+        });
+      })(L);
+      return chain;
+    }
+    arTBusy[qid] = Promise.all([run('dn'), run('up')]).then(function () { return true; }, function () { return false; }).then(function (ok) {
+      delete arTBusy[qid];
+      if (ok) delete arTFail[qid]; else arTFail[qid] = Date.now();
+      return ok;
+    });
+    return arTBusy[qid];
+  }
+  function arTreeEnsure(rec, key, gens) {
+    var qid = rec.qid;
+    if (arTBusy[qid] || (arTFail[qid] && Date.now() - arTFail[qid] < 12e4)) return;
+    arTreeLoad(rec, key, gens).then(function (ok) {
+      var cur = ars.name ? arRec(ars.name) : null;
+      if ($('artistSheet').hidden || !cur || cur.qid !== qid) return;
+      if (!ok) {
+        var T = arTreeRec(qid), have = T ? Math.min(T.lv.dn, T.lv.up) : 0;
+        ars.tnote = 'Couldn’t load the full family tree. Check your connection and try again.';
+        if (have >= 1) ars.gens = Math.min(ars.gens, have); else ars.full = false;
+      }
+      renderArtist();
+    });
+  }
+  function arSpan(r) { return r && r.born && r.died ? r.born + '–' + r.died : r && r.born ? 'born ' + r.born : ''; }
+  function arDeeper(T, qid, key, gens, map) {
+    return ['dn', 'up'].some(function (dir) {
+      if (T.lv[dir] < gens) return false;
+      var fr = arFrontier(T, dir, qid, gens, map, key);
+      return T.lv[dir] === gens ? fr.length > 0 : fr.some(function (q) { return T[dir][q] && T[dir][q].n > 0; });
+    });
+  }
+  function arLineage(rec, key, T, gens) {
+    var map = arLedgerMap(), NS = 'http://www.w3.org/2000/svg', box = el('div', { class: 'ln-box' }), rid = 0, shown = {};
+    var meQ = rec.qid, nm = function (q) { return T.ppl[q] ? T.ppl[q][0] : ''; };
+    var nameOf = function (q) { return q === meQ ? ars.name : (nm(q) || (map.q[q] ? map.names[map.q[q]] : '')); };
+    function row(q, k, d, id, anchor, rel) {
+      var inl = !!k, led = inl ? map.names[k] : '', name = nm(q) || led, works = inl ? arWorks(k) : [], r2 = inl ? arRec(led) : null;
+      var span = T.ppl[q] && T.ppl[q][1] ? T.ppl[q][1] : arSpan(r2);
+      var c = el('span', { class: 'ln-c' });
+      if (inl) arPortrait(c, r2 && !r2.miss ? r2 : null, works, null, false, arInit(name)); else c.textContent = arInit(name);
+      var t = [el('span', { class: 'ln-n', text: name })];
+      if (span) t.push(el('span', { class: 'ln-d', text: span }));
+      if (inl) t.push(el('span', { class: 'ln-r', text: (rel ? rel + ' · ' : '') + works.length + (works.length === 1 ? ' work' : ' works') }));
+      var at = { class: 'ln-row' + (inl ? ' in' : ''), style: '--d:' + d, 'data-rid': id };
+      if (anchor != null) at['data-anchor'] = anchor;
+      if (inl) { at.type = 'button'; at['aria-label'] = 'Open ' + led; at.onclick = function () { openArtist(k, led, true); }; }
+      shown[q] = 1;
+      return el(inl ? 'button' : 'div', at, c, el('span', { class: 'ln-t' }, t));
+    }
+    function more(n, d, text) { return n ? el('div', { class: 'ln-more', style: '--d:' + d, text: 'And ' + n + ' more ' + text }) : null; }
+    var limT = Math.min(gens, T.lv.up), limS = Math.min(gens, T.lv.dn), tRows = [], sRows = [];
+    // teachers: the oldest at the top, like reading back in time
+    (function walkT(p, d, anchor, pname) {
+      if (d > limT) return;
+      var K = arKids(T, 'up', p, map, key);
+      K.show.forEach(function (c) {
+        var id = ++rid;
+        if (d < limT) walkT(c.q, d + 1, id, nameOf(c.q));
+        tRows.push(row(c.q, c.k, d, id, anchor, 'Teacher of ' + pname));
+      });
+      var m = more(K.more, d, p === meQ ? 'teachers' : 'of ' + pname.split(' ')[0] + '’s teachers');
+      if (m) tRows.push(m);
+    })(meQ, 1, 'me', ars.name);
+    var meC = el('span', { class: 'ln-c' }), works0 = arWorks(key), span0 = arSpan(rec);
+    arPortrait(meC, rec, works0, null, false);
+    shown[meQ] = 1;
+    var meT = [el('span', { class: 'ln-n', text: ars.name })];
+    if (span0) meT.push(el('span', { class: 'ln-d', text: span0 }));
+    meT.push(el('span', { class: 'ln-r', text: works0.length + (works0.length === 1 ? ' work' : ' works') }));
+    var meRow = el('div', { class: 'ln-row me', style: '--d:0', 'data-rid': 'me' }, meC, el('span', { class: 'ln-t' }, meT));
+    (function walkS(p, d, anchor, pname) {
+      if (d > limS) return;
+      var K = arKids(T, 'dn', p, map, key);
+      K.show.forEach(function (c) {
+        var id = ++rid;
+        sRows.push(row(c.q, c.k, d, id, anchor, 'Student of ' + pname));
+        if (d < limS) walkS(c.q, d + 1, id, nameOf(c.q));
+      });
+      var m = more(K.more, d, p === meQ ? 'students' : 'of ' + pname.split(' ')[0] + '’s students');
+      if (m) sRows.push(m);
+    })(meQ, 1, 'me', ars.name);
+    if (tRows.length) { box.append(el('div', { class: 'ln-lab', text: 'Teachers' })); tRows.forEach(function (r) { box.append(r); }); }
+    box.append(meRow);
+    if (sRows.length) { box.append(el('div', { class: 'ln-lab', text: 'Students' })); sRows.forEach(function (r) { box.append(r); }); }
+    // your other artists who are one step from anyone shown, but were left out (past the generations shown, or past the four)
+    var also = [];
+    Object.keys(map.q).forEach(function (q) {
+      var k = map.q[q], rel = null;
+      if (k === key || shown[q]) return;
+      Object.keys(shown).some(function (d) {
+        if (T.dn[d] && T.dn[d].k.indexOf(q) >= 0) { rel = 'Student of ' + nameOf(d); return true; }
+        if (T.up[d] && T.up[d].k.indexOf(q) >= 0) { rel = 'Teacher of ' + nameOf(d); return true; }
+        return false;
+      });
+      if (!rel) {
+        var r2 = arRec(map.names[k]);
+        if (r2) {
+          (r2.teachers || []).some(function (p) { if (shown[p.q]) { rel = 'Student of ' + nameOf(p.q); return true; } return false; }) ||
+          (r2.students || []).some(function (p) { if (shown[p.q]) { rel = 'Teacher of ' + nameOf(p.q); return true; } return false; });
+        }
+      }
+      if (rel) also.push({ q: q, k: k, rel: rel });
+    });
+    if (also.length) {
+      var ab = el('div', { class: 'ln-also' }, el('div', { class: 'ln-lab', text: 'Also in your collection' }));
+      also.forEach(function (a) { ab.append(row(a.q, a.k, 0, 'a' + a.q, null, a.rel.replace(/^(Student|Teacher) of /, function (w) { return w; }))); });
+      box.append(ab);
+    }
+    // the elbow lines, drawn once the rows have a place on the screen
+    requestAnimationFrame(function () {
+      if (!box.isConnected || $('artistSheet').hidden) return;
+      var svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'), d = '', br = box.getBoundingClientRect();
+      box.querySelectorAll('.ln-row[data-anchor]').forEach(function (r) {
+        var a = box.querySelector('[data-rid="' + r.getAttribute('data-anchor') + '"]');
+        if (!a) return;
+        var ac = a.querySelector('.ln-c').getBoundingClientRect(), cc = r.querySelector('.ln-c').getBoundingClientRect();
+        var x = ac.left + ac.width / 2 - br.left, cy = cc.top + cc.height / 2 - br.top, left = cc.left - br.left, up = cc.top < ac.top;
+        var y0 = (up ? ac.top : ac.bottom) - br.top + (up ? -2 : 2);
+        d += 'M' + x + ',' + y0 + 'V' + (up ? cy + 8 : cy - 8) + 'Q' + x + ',' + cy + ' ' + (x + 8) + ',' + cy + 'H' + (left - 3) + ' ';
+      });
+      svg.setAttribute('class', 'lines'); svg.setAttribute('aria-hidden', 'true');
+      path.setAttribute('d', d); svg.append(path); box.prepend(svg);
+    });
+    return box;
+  }
   function renderArtist() {
     var body = $('arsBody'), keep = body.scrollTop, name = ars.name, key = ars.key;
     var rec = name ? arRec(name) : null, ok = !!rec && !rec.miss, works = arWorks(key), kids = [];
@@ -3854,11 +4075,35 @@ var WORLD_WATER = [
     }
     body.replaceChildren.apply(body, kids);
     if (slot) {
-      var t = arTree(rec, key, slot.clientWidth || 354);
-      slot.append(t.box);
-      var linked = !!t.box.querySelector('button.ar-n');
-      if (linked) slot.parentNode.append(el('p', { class: 'ar-note', text: 'Ringed names are in your collection. Tap to open.' }));
-      if (t.more) slot.parentNode.append(el('p', { class: 'ar-note', text: 'And ' + t.more + '.' }));
+      var sec = slot.parentNode, T = ok && rec.qid ? arTreeRec(rec.qid) : null, canFull = ok && !!rec.qid, full = ars.full && canFull;
+      if (full && (!T || T.lv.dn < ars.gens || T.lv.up < ars.gens)) arTreeEnsure(rec, key, ars.gens);
+      var busy = canFull && !!arTBusy[rec.qid];
+      if (full && T && T.lv.dn >= 1 && T.lv.up >= 1) {
+        slot.append(arLineage(rec, key, T, ars.gens));
+        sec.append(el('p', { class: 'ar-note', text: 'Ringed names are in your collection. Tap to open.' }));
+        if (busy) sec.append(el('p', { class: 'ar-note', role: 'status', text: 'Looking…' }));
+        else {
+          var ctl = el('div', { class: 'ln-foot' });
+          if (ars.gens < AR_TREE_MAX && arDeeper(T, rec.qid, key, ars.gens, arLedgerMap())) {
+            ctl.append(el('button', { type: 'button', class: 'link', text: 'One more generation', onclick: function () { delete arTFail[rec.qid]; ars.gens = Math.min(AR_TREE_MAX, ars.gens + 1); ars.tnote = ''; renderArtist(); } }), el('i', { 'aria-hidden': 'true' }));
+          }
+          ctl.append(el('button', { type: 'button', class: 'link', text: 'Show less', onclick: function () {
+            ars.full = false; ars.gens = 2; ars.tnote = ''; renderArtist();
+            var b2 = $('arsBody'), s2 = b2.querySelector('.ar-slot');
+            if (s2) b2.scrollTop += s2.parentNode.getBoundingClientRect().top - b2.getBoundingClientRect().top - 8;
+          } }));
+          sec.append(ctl);
+        }
+      } else {
+        var t = arTree(rec, key, slot.clientWidth || 354);
+        slot.append(t.box);
+        var linked = !!t.box.querySelector('button.ar-n');
+        if (linked) sec.append(el('p', { class: 'ar-note', text: 'Ringed names are in your collection. Tap to open.' }));
+        if (t.more) sec.append(el('p', { class: 'ar-note', text: 'And ' + t.more + '.' }));
+        if (full && busy) sec.append(el('p', { class: 'ar-note', role: 'status', text: 'Looking…' }));
+        else if (canFull) sec.append(el('div', { class: 'ln-open' }, el('button', { type: 'button', class: 'link', onclick: function () { delete arTFail[rec.qid]; ars.full = true; ars.gens = 2; ars.tnote = ''; renderArtist(); } }, 'See the full family tree ', el('i', { class: 'ln-chev', 'aria-hidden': 'true' }))));
+      }
+      if (ars.tnote) sec.append(el('p', { class: 'ar-note', role: 'status', text: ars.tnote }));
     }
     body.scrollTop = keep;
   }
@@ -3868,10 +4113,11 @@ var WORLD_WATER = [
     s.innerHTML = '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>';
     return s;
   }
-  function openArtist(key, name) {
+  function openArtist(key, name, keep) {
     closePops(true);
     var sh = $('artistSheet'), tok = ++ars.tok;
-    ars.key = key; ars.name = norm(name); ars.state = '';
+    ars.key = key; ars.name = norm(name); ars.state = ''; ars.tnote = '';
+    if (!keep) { ars.full = false; ars.gens = 2; }
     $('arsTitle').textContent = ars.name || 'Artist not set';
     sh.hidden = false;
     $('arsBody').scrollTop = 0;
@@ -3886,7 +4132,7 @@ var WORLD_WATER = [
     }
     renderArtist();
   }
-  function closeArtistSheet() { $('artistSheet').hidden = true; ars.tok++; }
+  function closeArtistSheet() { $('artistSheet').hidden = true; ars.tok++; ars.full = false; ars.gens = 2; ars.tnote = ''; }
   $('arsDone').addEventListener('click', closeArtistSheet);
   $('artistSheet').addEventListener('mousedown', function (e) { if (e.target === $('artistSheet')) closeArtistSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('artistSheet').hidden) { e.stopPropagation(); closeArtistSheet(); } }, true);
