@@ -1156,18 +1156,22 @@ body .viewopts { display: none !important; }
 body.is-empty #stats { display: none; }
 
 /* Browse a museum's notable works (prefix br-) */
-#brOverlay .sheet { max-width: none; max-height: none; height: 100%; border-radius: 0; padding: 0 max(18px, env(safe-area-inset-left, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)); gap: 0; background: var(--bg); align-content: start; overflow-y: auto; }
+#brOverlay .sheet { max-width: none; max-height: none; height: 100%; border-radius: 0; padding: 0 max(18px, env(safe-area-inset-left, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)); gap: 0; background: var(--bg); align-content: start; overflow-y: auto; overflow-x: hidden; overscroll-behavior-x: none; touch-action: pan-y; } /* up and down only, like the edit page */
 .br-head { position: relative; padding: 70px 0 14px; }
 .br-back { position: absolute; top: 14px; left: -6px; display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 16px 0 10px; line-height: 1; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 0 0 1px var(--line), 0 1px 4px rgba(0, 0, 0, .08); }
 .br-head h2 { margin: 2px 0 4px; font-family: var(--font-display); font-weight: 400; font-size: 32px; }
 .br-search { width: 100%; box-sizing: border-box; height: 44px; margin-top: 14px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: inherit; font-size: 16px; color: var(--ink); }
 .br-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; }
-.br-row { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.br-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .br-img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: var(--surface-2); display: block; }
 .br-img.none { display: grid; place-items: center; color: var(--muted); font-size: 11px; }
 .br-t { min-width: 0; }
 .br-t strong { display: block; font-family: var(--font-display); font-weight: 500; font-size: 17px; line-height: 1.25; }
 .br-t span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.br-tag { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.br-row:not(.have) { cursor: pointer; }
+.br-row:not(.have):active { opacity: .6; }
+.br-row.busy { opacity: .5; pointer-events: none; }
 .br-add { height: 34px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: none; color: var(--accent); font: 600 13px/1 var(--font-body); cursor: pointer; white-space: nowrap; }
 .br-add:disabled { border-color: var(--line); color: var(--muted); cursor: default; }
 .br-note { margin: 16px 0 0; text-align: center; }
@@ -1822,7 +1826,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 19:59</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 19:48</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -3602,7 +3606,8 @@ var WORLD_WATER = [
       wdEntities(placeIds),
       arSparql('SELECT ?p ?pLabel ?links WHERE { { ' + wd + ' wdt:P1066 ?p } UNION { ?p wdt:P802 ' + wd + ' } ?p wikibase:sitelinks ?links. ' + lab + ' } ORDER BY DESC(?links) LIMIT 12'),
       arSparql('SELECT ?p ?pLabel ?links WHERE { { ' + wd + ' wdt:P802 ?p } UNION { ?p wdt:P1066 ' + wd + ' } ?p wikibase:sitelinks ?links. ' + lab + ' } ORDER BY DESC(?links) LIMIT 12'),
-      arSparql('SELECT ?img WHERE { ?w wdt:P170 ' + wd + '; wdt:P18 ?img; wikibase:sitelinks ?links. { ?w wdt:P180 ' + wd + ' } UNION { ?w wdt:P136 wd:Q192110 } } ORDER BY DESC(?links) LIMIT 1'),
+      // only paintings, drawings and prints (so a sculpture that merely includes the artist is skipped); works tagged as self-portraits come first, then the most famous
+      arSparql('SELECT ?img WHERE { ?w wdt:P170 ' + wd + '; wdt:P18 ?img; wdt:P31 ?kind; wikibase:sitelinks ?links. VALUES ?kind { wd:Q3305213 wd:Q93184 wd:Q11060274 } { ?w wdt:P180 ' + wd + ' } UNION { ?w wdt:P136 wd:Q192110 } BIND(EXISTS { ?w wdt:P136 wd:Q192110 } AS ?self) } ORDER BY DESC(?self) DESC(?links) LIMIT 1'),
       arWiki(e)
     ].map(function (p) { return p.then(function (v) { return { ok: true, v: v }; }, function () { return { ok: false, v: null }; }); });
     var got = await Promise.all(jobs);
@@ -3837,15 +3842,15 @@ var WORLD_WATER = [
       return (ya || 0) - (yb || 0) || norm(a.title).localeCompare(norm(b.title));
     });
     kids.push(el('section', { class: 'pf-sec' }, el('h3', { text: 'In your collection' }), el('div', { class: 'ar-list' }, sorted.map(arWorkRow))));
-    var slot = null;
-    if (ok && ((rec.teachers || []).length || (rec.students || []).length)) {
-      slot = el('div', { class: 'ar-slot' });
-      kids.push(el('section', { class: 'pf-sec' }, el('h3', { text: 'Teachers and students' }), slot));
-    }
     if (ok) {
       var nbtn = el('button', { type: 'button', class: 'link planbtn', onclick: function () { openBrowseArtist(name, rec.qid, key); } });
       nbtn.append(arSearchIcon(), 'Notable works');
       kids.push(el('div', { class: 'ar-center' }, nbtn, el('p', { class: 'ar-note', text: 'More paintings by ' + name + ', from Wikidata.' })));
+    }
+    var slot = null;
+    if (ok && ((rec.teachers || []).length || (rec.students || []).length)) {
+      slot = el('div', { class: 'ar-slot' });
+      kids.push(el('section', { class: 'pf-sec' }, el('h3', { text: 'Teachers and students' }), slot));
     }
     body.replaceChildren.apply(body, kids);
     if (slot) {
@@ -5215,36 +5220,73 @@ var WORLD_WATER = [
     var img = brThumb(w.img);
     var pic = img ? el('img', { class: 'br-img', src: img, alt: '', loading: 'lazy' }) : el('div', { class: 'br-img none', text: 'No photo' });
     if (img) pic.addEventListener('error', function () { pic.replaceWith(el('div', { class: 'br-img none', text: 'No photo' })); });
-    var btn = el('button', { type: 'button', class: 'br-add', text: brInLedger(w) ? 'In your ledger' : 'Add' });
-    if (btn.textContent !== 'Add') btn.disabled = true;
-    btn.addEventListener('click', function () { brAdd(w, btn); });
-    return el('li', { class: 'br-row' }, pic, el('div', { class: 'br-t' }, el('strong', { text: w.title }), el('span', { text: (br.g && br.g.mode === 'artist' ? [w.museum, w.year] : [w.artist, w.year]).filter(Boolean).join(' \u00b7 ') })), btn);
+    var have = brInLedger(w);
+    var tag = el('span', { class: 'br-tag', text: have ? 'In your ledger' : '' });
+    var row = el('li', { class: 'br-row' + (have ? ' have' : '') }, pic, el('div', { class: 'br-t' }, el('strong', { text: w.title }), el('span', { text: (br.g && br.g.mode === 'artist' ? [w.museum, w.year] : [w.artist, w.year]).filter(Boolean).join(' · ') })), tag);
+    if (!have) {
+      row.setAttribute('role', 'button'); row.tabIndex = 0;
+      var go = function () { brOpen(w, row); };
+      row.addEventListener('click', go);
+      row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    }
+    return row;
   }
-  async function brAdd(w, btn) {
-    btn.disabled = true; btn.textContent = 'Adding\u2026';
-    var artistMode = br.g && br.g.mode === 'artist'; // from an artist's page a work keeps the name you already use for that artist
-    var g = artistMode ? { museum: w.museum || '', city: '', country: '' } : br.g; // from an artist, the museum comes with each work
-    var same = g.museum ? allItems.filter(function (i) { return normKey(i.museum) === normKey(g.museum) && typeof i.lat === 'number'; })[0] : null;
-    var rec = { id: newId(), no: nextNo(), createdAt: Date.now(), title: w.title.slice(0, 200), artist: (artistMode ? br.g.artist : w.artist).slice(0, 120), year: w.year, medium: '', movements: [], status: 'want', dateSeen: '',
-      museum: g.museum, city: g.city || '', country: g.country || '', notes: '' };
-    if (same) { rec.lat = same.lat; rec.lng = same.lng; }
+  // Only free-to-use Commons pictures are kept: public domain or CC0.
+  async function brPhoto(url) {
+    var m = /\/Special:FilePath\/([^?]+)/.exec(url || '');
+    if (!m || !/^https?:\/\/commons\.wikimedia\.org\//.test(url)) return null;
+    var info = await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&titles=' + encodeURIComponent('File:' + decodeURIComponent(m[1])));
+    var j = await info.json(), pages = (j.query && j.query.pages) || {}, lic = '';
+    Object.keys(pages).forEach(function (k) { var im = pages[k].imageinfo && pages[k].imageinfo[0]; if (im && im.extmetadata && im.extmetadata.LicenseShortName) lic = String(im.extmetadata.LicenseShortName.value || ''); });
+    if (!/public domain|^pd\b|cc0/i.test(lic)) return null;
+    var r = await fetch('https://commons.wikimedia.org/wiki/Special:FilePath/' + m[1] + '?width=1600');
+    if (!r.ok) return null;
+    return processImage(await r.blob());
+  }
+  // Tapping a notable work opens the Add Artwork page with everything Wikidata knows filled in. Nothing is saved until you change something or press Add to gallery.
+  var prefilled = false;
+  async function brOpen(w, row) {
+    if (row.classList.contains('busy')) return;
+    row.classList.add('busy');
+    var artistMode = br.g && br.g.mode === 'artist';
+    var g = artistMode ? { museum: w.museum || '', city: '', country: '' } : br.g;
+    var rec = { title: w.title.slice(0, 200), artist: (artistMode ? br.g.artist : w.artist) || '', year: w.year || '', medium: '', movements: [], subject: '', museum: g.museum || '', city: g.city || '', country: g.country || '' };
     var wq = /Q\d+$/.exec(String(w.id || ''));
-    if (wq) rec.wikidataId = wq[0];
+    var pin = g.museum ? allItems.filter(function (i) { return normKey(i.museum) === normKey(g.museum) && typeof i.lat === 'number'; })[0] : null;
+    var coords = pin ? { lat: pin.lat, lng: pin.lng } : null;
+    var photo = null;
     try {
-      var d = await wikiLookup(w.title, w.artist, artistMode && wq ? wq[0] : '');
+      var d = await wikiLookup(w.title, w.artist, wq ? wq[0] : '');
       if (d) {
-        if (artistMode && !rec.museum && d.museum) rec.museum = d.museum;
+        if (!rec.museum && d.museum) rec.museum = d.museum;
         if (d.medium) rec.medium = d.medium;
         if (d.subject) rec.subject = d.subject;
         if (Array.isArray(d.movements)) rec.movements = d.movements.slice(0, 3);
         if (d.year && !rec.year) rec.year = d.year;
         if (!rec.city && d.city) rec.city = d.city;
         if (!rec.country && d.country) rec.country = d.country;
-        if (typeof rec.lat !== 'number' && d.lat != null && d.lng != null) { rec.lat = d.lat; rec.lng = d.lng; }
+        if (!coords && d.lat != null && d.lng != null) coords = { lat: d.lat, lng: d.lng };
       }
     } catch (e) { /* the basics are enough */ }
-    try { await saveItem(rec); btn.textContent = 'Added \u2713'; toast('Added to To see'); }
-    catch (e) { btn.disabled = false; btn.textContent = 'Add'; failToast(e, 'Could not save. You may have view-only access.'); }
+    try { photo = await brPhoto(w.img); } catch (e) { photo = null; }
+    row.classList.remove('busy');
+    if (!$('overlay').hidden) return;
+    openSheet(null);
+    sheetReady = false;
+    $('f-title').value = rec.title; $('f-artist').value = rec.artist; $('f-year').value = rec.year; $('f-medium').value = rec.medium;
+    $('f-museum').value = rec.museum; $('f-city').value = rec.city; $('f-country').value = rec.country;
+    draftMov = rec.movements.slice(); draftSubject = SUBJECTS.indexOf(rec.subject) >= 0 ? rec.subject : '';
+    syncMediumSelect(); renderSubject(); renderMvChips(); renderMvList();
+    var pl = lookupPlace(rec.museum);
+    placeAuto = !!pl && pl.city === norm(rec.city) && pl.country === norm(rec.country);
+    syncPlaceUI(); extraSummary();
+    draft.wikidataId = wq ? wq[0] : ''; draft.wikidataTitle = rec.title;
+    if (coords && rec.museum) draft.autoCoords = { lat: coords.lat, lng: coords.lng, museum: normKey(rec.museum) };
+    if (photo) draft.photos.push({ blob: photo, preview: URL.createObjectURL(photo) });
+    renderPhoto();
+    $('photoNote').textContent = photo ? '' : 'No free-to-use photo found. You can add your own.';
+    sheetReady = true; prefilled = true;
+    updateComplete();
   }
   async function brLoad(reset) {
     if (br.busy && !reset) return;
@@ -6441,7 +6483,7 @@ var WORLD_WATER = [
   }
   var backToViewer = null;
   function openSheet(it) {
-    backToViewer = null;
+    backToViewer = null; prefilled = false;
     sheetReady = false;
     clearTimeout(saveTimer); dirty = false;
     editingId = it ? it.id : null;
@@ -6500,8 +6542,9 @@ var WORLD_WATER = [
     clearTimeout(saveTimer); dirty = false;
     finQueue = [];
     $('overlay').hidden = true;
+    if (toMain && !$('brOverlay').hidden) { br.back = null; br.token++; $('brOverlay').hidden = true; }
     if (renderWaiting) { renderWaiting = false; render(); }
-    if ($('planOverlay').hidden) SC.style.overflow = '';
+    if ($('planOverlay').hidden && $('brOverlay').hidden) SC.style.overflow = '';
     revokePreviews();
     draft.photos = [];
     // Back goes to the page you came from (the photo viewer, if that is where Details was opened). Done goes to the main page.
@@ -6746,6 +6789,7 @@ var WORLD_WATER = [
   $('form').addEventListener('submit', async function (e) {
     e.preventDefault();
     var wasDraft = editingDraft;
+    if (!lastSaved && prefilled) { dirty = true; scheduleSave(); } // a work opened from Notable works is saved by Add to gallery
     await flushSave();
     // Done on a photo that is still a draft adds it to the gallery, with or without a title.
     if (lastSaved && lastSaved.draft) { promoteNow = true; dirty = true; await commitSheet(); promoteNow = false; }
