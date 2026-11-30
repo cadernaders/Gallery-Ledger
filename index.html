@@ -1536,23 +1536,25 @@ body.is-empty .nv-row { display: none; }
    Pages opens to the right and Search opens to the left, each covering the bar. */
 .tabbar .tabs { position: relative; }
 .nb-nav svg, .nb-find svg, .nb-drafts svg, .nb-prof svg { width: 34px; height: 34px; }
-/* nb-dots: five tiny dots under the Pages icon, one per page (Gallery, List, Timeline, Artists, Museums), like the page dots on an iPhone home screen. They tell you this button has five states while the others do not. The dot for the page you are on is darker; the rest are faint. They are drawn on `.tabs::after`, a layer of their own, centred on the first of the five slots (10% of the bar), so the icon, its swap animation and the measured landing (--dx) are untouched. Because they are not inside the Pages button (which vanishes in one instant when the list opens), they can fade: out in .15s as the list opens, back in as the chosen icon lands, and they slide away left with the Pages icon when Search opens, on the same .4s curve. JS sets data-pos (0 to 4) on #navBtn. */
+/* nb-dots: five tiny dots under the Pages icon, one per page (Gallery, List, Timeline, Artists, Museums), like the page dots on an iPhone home screen. They tell you this button has five states while the others do not. The dot for the page you are on is darker; the rest are faint. They are drawn on `.tabs::after`, a layer of their own, a box exactly one button wide (20% of the bar) over the first of the five slots, so the icon, its swap animation and the measured landing (--dx) are untouched. Because they are not inside the Pages button (which vanishes in one instant when the list opens), they can fade: out in .15s as the list opens, back in as the chosen icon lands, and they slide away left with the Pages icon when Search opens, moved by the very same transform (translateX(-300%), a box one button wide) and timings as the buttons so they cannot drift from the icon. JS sets data-pos (0 to 4) on #navBtn. */
 .tabbar .tabs { --nb-dot: color-mix(in srgb, var(--muted) 40%, transparent); --d0: var(--nb-dot); --d1: var(--nb-dot); --d2: var(--nb-dot); --d3: var(--nb-dot); --d4: var(--nb-dot); }
 .tabbar .tabs:has(#navBtn[data-pos="0"]) { --d0: var(--muted); }
 .tabbar .tabs:has(#navBtn[data-pos="1"]) { --d1: var(--muted); }
 .tabbar .tabs:has(#navBtn[data-pos="2"]) { --d2: var(--muted); }
 .tabbar .tabs:has(#navBtn[data-pos="3"]) { --d3: var(--muted); }
 .tabbar .tabs:has(#navBtn[data-pos="4"]) { --d4: var(--muted); }
-.tabbar .tabs::after { content: ""; position: absolute; left: calc(10% - 13.5px); top: 48px; width: 27px; height: 3px; pointer-events: none; opacity: 1; transition: left .4s cubic-bezier(.4, 0, .2, 1), opacity .25s ease;
-  background:
-    radial-gradient(circle closest-side, var(--d0) 0 85%, transparent 100%) 0 0 / 3px 3px no-repeat,
-    radial-gradient(circle closest-side, var(--d1) 0 85%, transparent 100%) 6px 0 / 3px 3px no-repeat,
-    radial-gradient(circle closest-side, var(--d2) 0 85%, transparent 100%) 12px 0 / 3px 3px no-repeat,
-    radial-gradient(circle closest-side, var(--d3) 0 85%, transparent 100%) 18px 0 / 3px 3px no-repeat,
-    radial-gradient(circle closest-side, var(--d4) 0 85%, transparent 100%) 24px 0 / 3px 3px no-repeat; }
+.tabbar .tabs::after { content: ""; position: absolute; left: 0; top: 48px; width: 20%; height: 3px; pointer-events: none; opacity: 1; transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease;
+  background-repeat: no-repeat; background-size: 3px 3px;
+  background-position: calc(50% - 12px) 0, calc(50% - 6px) 0, 50% 0, calc(50% + 6px) 0, calc(50% + 12px) 0;
+  background-image:
+    radial-gradient(circle closest-side, var(--d0) 0 85%, transparent 100%),
+    radial-gradient(circle closest-side, var(--d1) 0 85%, transparent 100%),
+    radial-gradient(circle closest-side, var(--d2) 0 85%, transparent 100%),
+    radial-gradient(circle closest-side, var(--d3) 0 85%, transparent 100%),
+    radial-gradient(circle closest-side, var(--d4) 0 85%, transparent 100%); }
 .tabbar.nb-pages-open .tabs::after { opacity: 0; transition: opacity .15s ease; }
 .tabbar.nb-pages-closing .tabs::after { transition: opacity .25s ease .3s; }
-.tabbar.nb-search-open .tabs::after { left: calc(10% - 13.5px - 60%); opacity: 0; }
+.tabbar.nb-search-open .tabs::after { transform: translateX(-300%); opacity: 0; }
 .tabbar.kb-up .tabs::after { visibility: hidden; }
 /* The other buttons are pushed off the side together (Pages open: to the right; Search open: to the left) and come back on the same clock. */
 .nb-main { transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease; }
@@ -1767,7 +1769,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 08:25</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 08:40</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
