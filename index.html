@@ -392,6 +392,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .artist-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
 .artist-strip .phbtn { display: block; width: 100%; min-width: 0; }
 /* Artists: portrait cards and the artist sheet (prefix ar-) */
+.ar-seeall { margin: 2px 0 0; }
+.ar-all { margin-top: 8px; }
+.ar-allh { margin: 14px 0 4px; font: 600 12px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ar-allrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 16px; text-align: left; }
+.ar-allrow.in { cursor: pointer; }
+.ar-alln { min-width: 0; overflow-wrap: anywhere; }
+.ar-allw { color: var(--muted); font-size: 13px; white-space: nowrap; }
+
 .ar-card { padding: 0; }
 .ar-hit { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; padding: 14px 40px 14px 16px; text-align: left; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; position: relative; }
 .ar-hit .chev { position: absolute; right: 16px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); }
@@ -1826,7 +1834,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 21:32</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 22:21</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -3820,6 +3828,23 @@ var WORLD_WATER = [
     if (S.more) more.push(S.more + ' more ' + (S.more === 1 ? 'student' : 'students'));
     return { box: box, more: more.join(' and ') };
   }
+  // Every teacher and student in one plain list, your own artists first and tappable.
+  function arAllPeople(rec, key) {
+    var map = arLedgerMap(), box = el('div', { class: 'ar-all' });
+    [['Teachers', rec.teachers || []], ['Students', rec.students || []]].forEach(function (g) {
+      if (!g[1].length) return;
+      var list = arPick(g[1], map, key, 999).show;
+      box.append(el('h4', { class: 'ar-allh', text: g[0] + ' \u00b7 ' + g[1].length }));
+      list.forEach(function (p) {
+        var inl = !!p.k, nm = inl ? map.names[p.k] : '', w = inl ? arWorks(p.k).length : 0;
+        var kids = [el('span', { class: 'ar-alln', text: p.n }), el('span', { class: 'ar-allw', text: inl ? w + (w === 1 ? ' work' : ' works') : '' })];
+        var attrs = { class: 'ar-allrow' + (inl ? ' in' : '') };
+        if (inl) { attrs.type = 'button'; attrs.onclick = function () { openArtist(p.k, nm); }; }
+        box.append(el(inl ? 'button' : 'div', attrs, kids));
+      });
+    });
+    return box;
+  }
   function renderArtist() {
     var body = $('arsBody'), keep = body.scrollTop, name = ars.name, key = ars.key;
     var rec = name ? arRec(name) : null, ok = !!rec && !rec.miss, works = arWorks(key), kids = [];
@@ -3858,7 +3883,13 @@ var WORLD_WATER = [
       slot.append(t.box);
       var linked = !!t.box.querySelector('button.ar-n');
       if (linked) slot.parentNode.append(el('p', { class: 'ar-note', text: 'Ringed names are in your collection. Tap to open.' }));
-      if (t.more) slot.parentNode.append(el('p', { class: 'ar-note', text: 'And ' + t.more + '.' }));
+      if (t.more) {
+        var all = arAllPeople(rec, key), openAll = false;
+        var lnk = el('button', { type: 'button', class: 'link ar-seeall', text: 'See all teachers and students' });
+        lnk.addEventListener('click', function () { openAll = !openAll; all.hidden = !openAll; lnk.textContent = openAll ? 'Hide the full list' : 'See all teachers and students'; });
+        all.hidden = true;
+        slot.parentNode.append(el('p', { class: 'ar-note', text: 'And ' + t.more + '.' }), el('div', { class: 'ar-center' }, lnk), all);
+      }
     }
     body.scrollTop = keep;
   }
