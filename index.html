@@ -1536,6 +1536,20 @@ body.is-empty .nv-row { display: none; }
    Pages opens to the right and Search opens to the left, each covering the bar. */
 .tabbar .tabs { position: relative; }
 .nb-nav svg, .nb-find svg, .nb-drafts svg, .nb-prof svg { width: 34px; height: 34px; }
+/* nb-dots: five tiny dots under the Pages icon, one per page (Gallery, List, Timeline, Artists, Museums), like the page dots on an iPhone home screen. They tell you this button has five states while the others do not. The dot for the page you are on is darker; the rest are faint. Drawn on #navBtn::after, so the icon, its swap animation and the measured landing (--dx) are untouched. JS sets data-pos (0 to 4) on #navBtn. */
+#navBtn { --nb-dot: color-mix(in srgb, var(--muted) 40%, transparent); --d0: var(--nb-dot); --d1: var(--nb-dot); --d2: var(--nb-dot); --d3: var(--nb-dot); --d4: var(--nb-dot); }
+#navBtn[data-pos="0"] { --d0: var(--muted); }
+#navBtn[data-pos="1"] { --d1: var(--muted); }
+#navBtn[data-pos="2"] { --d2: var(--muted); }
+#navBtn[data-pos="3"] { --d3: var(--muted); }
+#navBtn[data-pos="4"] { --d4: var(--muted); }
+#navBtn::after { content: ""; position: absolute; left: 50%; top: 48px; width: 27px; height: 3px; margin-left: -13.5px; pointer-events: none;
+  background:
+    radial-gradient(circle closest-side, var(--d0) 0 85%, transparent 100%) 0 0 / 3px 3px no-repeat,
+    radial-gradient(circle closest-side, var(--d1) 0 85%, transparent 100%) 6px 0 / 3px 3px no-repeat,
+    radial-gradient(circle closest-side, var(--d2) 0 85%, transparent 100%) 12px 0 / 3px 3px no-repeat,
+    radial-gradient(circle closest-side, var(--d3) 0 85%, transparent 100%) 18px 0 / 3px 3px no-repeat,
+    radial-gradient(circle closest-side, var(--d4) 0 85%, transparent 100%) 24px 0 / 3px 3px no-repeat; }
 /* The other buttons are pushed off the side together (Pages open: to the right; Search open: to the left) and come back on the same clock. */
 .nb-main { transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease; }
 .nb-pages-open .tabquick, .nb-pages-open .nb-drafts, .nb-pages-open .nb-prof, .nb-pages-open .nb-find { transform: translateX(300%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s .4s; }
@@ -1749,7 +1763,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 00:50</p>
+    <p class="buildline" id="buildLine">Version 2026-11-30 01:00</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -2812,6 +2826,7 @@ var WORLD_WATER = [
     var hereName = (SECTIONS.filter(function (x) { return x.id === here; })[0] || { name: '' }).name;
     if ($('navBtn').innerHTML !== (SECTION_ICONS[here] || '')) $('navBtn').innerHTML = SECTION_ICONS[here] || '';
     $('navBtn').setAttribute('aria-label', 'Pages. You are in ' + hereName);
+    $('navBtn').dataset.pos = String(['gallery', 'list', 'timeline', 'artists', 'museums'].indexOf(here)); // which of the five dots is darker
     $('pageTitle').textContent = items.length ? hereName : 'Gallery Ledger';
     $('pageSub').textContent = pageSubtitle(here);
     renderFilters();
