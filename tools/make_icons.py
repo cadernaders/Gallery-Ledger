@@ -2,14 +2,14 @@
 """Draws the Gallery Ledger app icon and writes the four PNG files in the repo root.
 
 The icon (2 Dec, owner's choice after many rounds): a portrait picture frame with mitred corners, shaded like a real
-frame lit from the top left (top and left sides light, right and bottom a touch darker), a thin line inside it, and a
+frame lit from the top left (top lightest, then left, then the right side a little darker, and the bottom darkest), a thin line inside it, and a
 soft shadow on the Venetian red tile. Frame alone: the owner tried a museum label under it and beside it and chose none.
 Change the drawing here, not the PNGs. Needs rsvg-convert (librsvg). Run from anywhere: python3 tools/make_icons.py
 """
 import os, subprocess, tempfile
 
 RED = "#9C3A22"      # Venetian red, the app's accent
-TONE = dict(top="#FCF8F1", left="#F6EFE3", right="#DACBB2", bottom="#DACBB2")  # right = bottom (owner's choice)
+TONE = dict(top="#FCF8F1", left="#F6EFE3", right="#E9DDCA", bottom="#DACBB2")  # owner chose this one ("A"): the right side is lighter than the bottom
 LINE = "#F5EEE3"
 W, H = 256, 320                      # frame size before scaling
 X0, Y0 = 128, 96; X1, Y1 = X0 + W, Y0 + H
