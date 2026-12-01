@@ -437,6 +437,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pf-pic.ar-mat { background: var(--surface-2); border: 1px solid var(--line); }
 .ar-center { text-align: center; }
 .ar-more { margin: 6px 0 0; min-height: 44px; }
+.ar-nw { margin-bottom: 14px; }
+.ar-nwnote { font-size: 12px; }
 .ar-center .planbtn { margin-top: 0; }
 .ar-tree { position: relative; margin-top: 6px; }
 .ar-tree svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -1837,7 +1839,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-12-01 08:10</p>
+    <p class="buildline" id="buildLine">Version 2026-12-01 08:17</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -3879,7 +3881,7 @@ var WORLD_WATER = [
     if (ok) {
       var nbtn = el('button', { type: 'button', class: 'link planbtn', onclick: function () { openBrowseArtist(name, rec.qid, key); } });
       nbtn.append(arSearchIcon(), 'Notable works');
-      kids.push(el('div', { class: 'ar-center' }, nbtn, el('p', { class: 'ar-note', text: 'More paintings by ' + name + ', from Wikidata.' })));
+      kids.push(el('div', { class: 'ar-center ar-nw' }, nbtn, el('p', { class: 'ar-note ar-nwnote', text: 'More paintings by ' + name + ', from Wikidata.' })));
     }
     var slot = null;
     if (ok && ((rec.teachers || []).length || (rec.students || []).length)) {
