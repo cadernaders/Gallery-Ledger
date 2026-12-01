@@ -1849,7 +1849,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-12-01 09:35</p>
+    <p class="buildline" id="buildLine">Version 2026-12-01 09:50</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -6205,7 +6205,7 @@ var WORLD_WATER = [
   // The label scan leads when there is a photo but no title yet; Autofill leads once there is one.
   var NOTE_TYPE = 'Type the title and the artist first, then tap Autofill details to fill in the rest.';
   var NOTE_RECOG = 'Tap Identify work to find this artwork from your photo.';
-  var NOTE_FAIL = 'Couldn\u2019t identify it. Type the title and the artist first, then tap Autofill details.';
+  var NOTE_FAIL = 'Couldn\u2019t identify artwork, please fill in the title and artist first, then tap autofill details.';
   function recogNote() { return RECOG.avail && hasRecogPhoto() && !recogFailed() ? NOTE_RECOG : (recogFailed() ? NOTE_FAIL : NOTE_TYPE); }
   function orderSuggest() {
     var labelFirst = !norm($('f-title').value) && (draft && draft.photos || []).length > 0;
