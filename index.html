@@ -1113,6 +1113,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, #scroller::-webkit-scrollbar, 
 .draftsheet .draftrow .ph.mini svg { width: 34%; }
 .draftsheet .dtitle { font-size: 12px; line-height: 1.2; }
 .draftsheet .mvs-head h3 { display: flex; align-items: center; gap: 10px; }
+.draftsheet .drs-quick { flex: none; padding: 9px 14px; } /* Quick Finish sits at the top right, opposite the title */
 
 /* Search: taller, softer, one clear focal point. */
 .searchwrap .search { height: 50px; border-radius: 14px; font-size: 16px; border: 1px solid color-mix(in srgb, var(--ink) 16%, var(--line)); background-color: var(--surface); box-shadow: 0 1px 2px rgba(40, 30, 20, .06), 0 4px 14px rgba(40, 30, 20, .06); padding-left: 46px; }
@@ -1848,7 +1849,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-12-01 09:05</p>
+    <p class="buildline" id="buildLine">Version 2026-12-01 09:15</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -2043,6 +2044,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     <div class="mvs-head">
       <span class="mvs-grab" aria-hidden="true"></span>
       <h3 id="drsTitle">Sketches <span class="draftbar-count" id="drsCount"></span></h3>
+      <button type="button" class="btn primary drs-quick" id="drsQuick" hidden>Quick Finish</button>
     </div>
     <div class="mvs-body">
       <div class="draftbar" id="draftBar" hidden></div>
@@ -5517,6 +5519,7 @@ var WORLD_WATER = [
     $('drsEmpty').hidden = total > 0;
     $('draftFab').classList.toggle('has-pending', pend.length > 0);
     $('drsCount').textContent = total ? String(total) : '';
+    $('drsQuick').hidden = !drafts.length;
     if (!total) return;
     var offlineNow = !localPhotos && typeof navigator !== 'undefined' && navigator.onLine === false;
     var failedN = pend.filter(function (p) { return p.state === 'failed'; }).length;
@@ -5524,8 +5527,7 @@ var WORLD_WATER = [
     bar.append(el('div', { class: 'draftbar-head' },
       el('div', { class: 'draftbar-text' },
         el('strong', null, 'Sketches', el('span', { class: 'draftbar-count', text: String(total) })),
-        el('span', { class: 'sub', text: pendNote || (drafts.length === 1 ? 'A newly added work waiting for its details' : 'Newly added works waiting for their details') })),
-      drafts.length ? el('button', { type: 'button', class: 'btn primary', onclick: function () { openFinish(drafts[0].id); } }, 'Quick Finish') : null));
+        el('span', { class: 'sub', text: pendNote || (drafts.length === 1 ? 'A newly added work waiting for its details' : 'Newly added works waiting for their details') })),));
     bar.append(fadeWrap(false, el('div', { class: 'draftrow' }, pend.map(function (j) {
       var img = el('img', { src: j.preview, alt: 'Photo being saved', decoding: 'async' });
       var failed = j.state === 'failed';
@@ -6076,6 +6078,7 @@ var WORLD_WATER = [
   function closeDraftsSheet() { $('draftsSheet').hidden = true; }
   $('draftBar').addEventListener('click', function (e) { if (e.target.closest('button:not(.keep)')) closeDraftsSheet(); });
   $('drsDone').addEventListener('click', closeDraftsSheet);
+  $('drsQuick').addEventListener('click', function () { if (drafts.length) openFinish(drafts[0].id); });
   $('draftsSheet').addEventListener('mousedown', function (e) { if (e.target === $('draftsSheet')) closeDraftsSheet(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('draftsSheet').hidden) { e.stopPropagation(); closeDraftsSheet(); } }, true);
 
