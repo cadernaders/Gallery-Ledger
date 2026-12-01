@@ -1,6 +1,6 @@
 {
-  "name": "Gallery Ledger",
-  "short_name": "Ledger",
+  "name": "Placard",
+  "short_name": "Placard",
   "description": "A personal catalogue of the art you've seen and hope to see.",
   "start_url": "./",
   "scope": "./",

@@ -14,13 +14,13 @@ img { max-width: 100%; }
 /* File inputs stay invisible but are placed near the bottom centre, so iPhone opens its photo menu there instead of in a random spot. */
 .fileghost { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 </style>
-<title>Gallery Ledger</title>
+<title>Placard</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gallery Ledger">
+<meta name="apple-mobile-web-app-title" content="Placard">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap">
 </head>
@@ -1509,6 +1509,7 @@ body.plan-open .fabscrim { z-index: 24; }
 .pagesub { margin-top: 3px; font-size: 14px; line-height: 1.2; color: var(--muted); letter-spacing: .01em; }
 .pagesub:empty { display: none; }
 .buildname { margin-bottom: 0; }
+.buildtag { margin: 2px 0 0; font-style: italic; } /* the one quiet line under the app name in Settings (owner's wording, 2 Dec) */
 #main.swap-in { animation: swapin .28s cubic-bezier(.2, .7, .3, 1) both; }
 @keyframes swapin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .popmenu.leaving { animation: popout .15s ease forwards; }
@@ -1720,7 +1721,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 <div id="scroller">
 <div class="wrap">
   <header class="top">
-    <div class="top-text" id="topText"><h1 id="pageTitle">Gallery Ledger</h1><p class="pagesub" id="pageSub"></p></div>
+    <div class="top-text" id="topText"><h1 id="pageTitle">Placard</h1><p class="pagesub" id="pageSub"></p></div>
     <button type="button" class="hv-btn" id="viewFab" aria-label="View options" aria-expanded="false" aria-controls="viewPanel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     <button type="button" class="hv-btn hv-filter" id="hdrFilters" aria-label="Filters" aria-haspopup="dialog" aria-expanded="false" aria-controls="filtersSheet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8z"/></svg></button>
   </header>
@@ -1849,8 +1850,9 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
-    <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 00:22</p>
+    <p class="buildline buildname">Placard</p>
+    <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 00:36</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -1864,7 +1866,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 
 <div class="tourpage" id="tourPage" hidden role="dialog" aria-modal="true" aria-labelledby="tourH">
   <div class="tour-in">
-    <p class="tour-brand">Gallery Ledger</p>
+    <p class="tour-brand">Placard</p>
     <div class="wizdots" id="tourDots" role="img"></div>
     <button type="button" class="btn tour-skip" id="tourSkip">Skip</button>
     <div class="tour-body" id="tourBody"></div>
@@ -2146,7 +2148,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       <div class="wp-sugbtns">
         <button type="button" class="btn primary" id="recogBtn" hidden>Identify work</button>
         <button type="button" class="btn primary" id="autofillBtn">Autofill details</button>
-        <button type="button" class="btn" id="placardBtn">Scan placard</button>
+        <button type="button" class="btn" id="placardBtn">Scan label</button>
       </div>
       <div class="recog-out" id="recogOut" hidden></div>
       <input type="file" id="placardInput" accept="image/*" class="fileghost" tabindex="-1" aria-hidden="true">
@@ -2222,7 +2224,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 <div class="scrub-bubble" id="scrubBubble" aria-hidden="true" hidden></div>
 <div class="placardbar" id="placardBar" role="status" hidden>
   <p>Photo saved. Got a photo of the museum label? Take one or choose it from your photos and I'll fill in the details.</p>
-  <div class="placardbtns"><button type="button" class="btn primary" id="placardGo">Scan placard</button><button type="button" class="btn" id="placardNo">Not now</button></div>
+  <div class="placardbtns"><button type="button" class="btn primary" id="placardGo">Scan label</button><button type="button" class="btn" id="placardNo">Not now</button></div>
   <input type="file" id="placardCam" accept="image/*" class="fileghost" tabindex="-1" aria-hidden="true">
 </div>
 <div class="rs-banner" id="rescueBanner" role="alert" hidden>
@@ -2573,7 +2575,7 @@ var WORLD_WATER = [
   $('rescueBtn').addEventListener('click', async function () {
     var note = $('rescueNote');
     note.textContent = '';
-    try { await websiteDownloads().save({ filename: 'gallery-ledger-paintings-rescue-' + Date.now() + '.txt', data: rescueText, type: 'text/plain' }); }
+    try { await websiteDownloads().save({ filename: 'placard-paintings-rescue-' + Date.now() + '.txt', data: rescueText, type: 'text/plain' }); }
     catch (e) { if (!(e && (e.name === 'AbortError' || e.code === 'declined'))) note.textContent = "Couldn't start the download. Try again."; }
   });
   // Returns true when the list was stored, false when it was not (storage full, unavailable, or still locked).
@@ -2929,7 +2931,7 @@ var WORLD_WATER = [
     if ($('navBtn').innerHTML !== (SECTION_ICONS[here] || '')) $('navBtn').innerHTML = SECTION_ICONS[here] || '';
     $('navBtn').setAttribute('aria-label', 'Pages. You are in ' + hereName);
     $('navBtn').dataset.pos = String(['gallery', 'list', 'timeline', 'artists', 'museums'].indexOf(here)); // which of the five dots is darker
-    $('pageTitle').textContent = items.length ? hereName : 'Gallery Ledger';
+    $('pageTitle').textContent = items.length ? hereName : 'Placard';
     $('pageSub').textContent = pageSubtitle(here);
     renderFilters();
     var noSort = ui.view === 'timeline' || ui.view === 'map';
@@ -5111,7 +5113,7 @@ var WORLD_WATER = [
     }
   };
   var TOUR_PAGES = [
-    { scene: 'welcome', h: 'Welcome to Gallery Ledger', lead: 'A simple place for gallery goers to keep track of all the art that inspires them.', body: function () {
+    { scene: 'welcome', h: 'Welcome to Placard', lead: 'A simple place for gallery goers to keep track of all the art that inspires them.', body: function () {
       return el('ul', { class: 'tpoints' }, [
         ['Take a photo of what you love', 'Every work gets its picture, so you can spot it again at a glance.'],
         ['Add the details whenever you like', 'Artist, year, medium, art movement, and where you saw it.'],
@@ -5147,7 +5149,7 @@ var WORLD_WATER = [
       var standalone = false;
       try { standalone = !!window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); } catch (e) { /* show the tip */ }
       return el('div', { class: 'tbody' }, tourSteps(steps),
-        standalone ? null : el('p', { class: 'ts-note', text: 'Tip: in Safari, tap Share, then Add to Home Screen, and Gallery Ledger will open like a regular app.' }));
+        standalone ? null : el('p', { class: 'ts-note', text: 'Tip: in Safari, tap Share, then Add to Home Screen, and Placard will open like a regular app.' }));
     } }
   ];
   var tourStep = 0, tourChecked = false, tourDir = '';
@@ -8623,7 +8625,7 @@ var WORLD_WATER = [
   }
   function backupName(lite, n, total) {
     var d = new Date();
-    return 'gallery-ledger-' + (lite ? 'details-' : 'backup-') + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') +
+    return 'placard-' + (lite ? 'details-' : 'backup-') + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') +
       (total > 1 ? '-part-' + n + '-of-' + total : '') + '.json';
   }
   function backupSavedNote(b, total) {
@@ -8810,7 +8812,7 @@ var WORLD_WATER = [
       var missing = [];
       for (var n = 1; n <= expectedParts; n++) if (!seenParts[n]) missing.push(n);
       if (!goodFiles) {
-        note.textContent = picked.length > 1 ? 'Those files do not look like Gallery Ledger backups.' : 'That file does not look like a Gallery Ledger backup.';
+        note.textContent = picked.length > 1 ? 'Those files do not look like Placard backups.' : 'That file does not look like a Placard backup.';
         return;
       }
       if (overLimit) toast(overLimit.toLocaleString('en-US') + (overLimit === 1 ? ' work was' : ' works were') + ' over the ' + IMPORT_MAX_WORKS.toLocaleString('en-US') + '-work limit and not imported');
@@ -8820,7 +8822,7 @@ var WORLD_WATER = [
         (addedMov ? ', added ' + addedMov + (addedMov === 1 ? ' movement' : ' movements') : '') +
         (photosLost ? '. ' + photosLost + (photosLost === 1 ? ' photo' : ' photos') + ' could not be restored' : '') +
         (bad ? '. ' + bad + (bad === 1 ? ' entry had' : ' entries had') + ' no title and no photo, so there was nothing to restore' : '') +
-        (badFiles ? '. ' + badFiles + (badFiles === 1 ? ' file was' : ' files were') + ' not a Gallery Ledger backup and ' + (badFiles === 1 ? 'was' : 'were') + ' left out' : '') +
+        (badFiles ? '. ' + badFiles + (badFiles === 1 ? ' file was' : ' files were') + ' not a Placard backup and ' + (badFiles === 1 ? 'was' : 'were') + ' left out' : '') +
         (missing.length ? '. This backup came in ' + expectedParts + ' parts and ' + (missing.length === 1 ? 'part ' + missing[0] + ' was' : 'parts ' + missing.join(', ') + ' were') + ' not in this pick. If you have not imported ' + (missing.length === 1 ? 'it' : 'them') + ' yet, do that too; works already here are skipped' : '') + '.';
     } catch (err) {
       render();
