@@ -1105,6 +1105,13 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, #scroller::-webkit-scrollbar, 
 /* The Drafts list is a pull-up sheet like Movement. */
 .draftsheet .draftbar { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; border-radius: 0; }
 .draftsheet .draftbar-text strong { display: none; }
+/* In the Sketches sheet the photos fill the sheet in rows of three and the sheet scrolls up and down, so a sketch is easy to find. (The same strip elsewhere stays a single sideways row.) */
+.draftsheet .draftrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; overflow: visible; margin-top: 16px; padding-bottom: 8px; }
+.draftsheet .draftitem { width: auto; min-width: 0; gap: 5px; align-content: start; }
+.draftsheet .draftitem > button:first-child { width: 100%; }
+.draftsheet .draftrow .ph.mini { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 6px; }
+.draftsheet .draftrow .ph.mini svg { width: 34%; }
+.draftsheet .dtitle { font-size: 12px; line-height: 1.2; }
 .draftsheet .mvs-head h3 { display: flex; align-items: center; gap: 10px; }
 
 /* Search: taller, softer, one clear focal point. */
@@ -1841,7 +1848,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-12-01 08:40</p>
+    <p class="buildline" id="buildLine">Version 2026-12-01 08:55</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
