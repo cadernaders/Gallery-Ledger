@@ -1829,7 +1829,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
         <button type="button" class="btn" id="importBtn">Import backup</button>
         <input type="file" id="importFile" accept=".json,application/json" multiple hidden>
         <button type="button" class="btn" id="saveBackupBtn" hidden>Save backup file</button>
-        <button type="button" class="btn danger" id="emptyBtn" hidden>Empty ledger</button>
+        <button type="button" class="btn danger" id="emptyBtn" hidden>Empty collection</button>
       </div>
       <div class="bx-choice" id="exportChoice" hidden>
         <p>What would you like to save?</p>
@@ -1841,7 +1841,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
         <p id="emptyMsg"></p>
         <div class="backup-row">
           <button type="button" class="btn danger" id="emptyYes">Yes, delete everything</button>
-          <button type="button" class="btn" id="emptyNo">Keep my ledger</button>
+          <button type="button" class="btn" id="emptyNo">Keep my collection</button>
         </div>
       </div>
       <p class="backup-note" id="backupNote" role="status"></p>
@@ -1852,7 +1852,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 00:36</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 00:40</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -5281,7 +5281,7 @@ var WORLD_WATER = [
     var pic = img ? el('img', { class: 'br-img', src: img, alt: '', loading: 'lazy' }) : el('div', { class: 'br-img none', text: 'No photo' });
     if (img) pic.addEventListener('error', function () { pic.replaceWith(el('div', { class: 'br-img none', text: 'No photo' })); });
     var have = brInLedger(w);
-    var tag = el('span', { class: 'br-tag', text: have ? 'In your ledger' : '' });
+    var tag = el('span', { class: 'br-tag', text: have ? 'In your collection' : '' });
     var row = el('li', { class: 'br-row' + (have ? ' have' : '') }, pic, el('div', { class: 'br-t' }, el('strong', { text: w.title }), el('span', { text: (br.g && br.g.mode === 'artist' ? [w.museum, w.year] : [w.artist, w.year]).filter(Boolean).join(' · ') })), tag);
     if (!have) {
       row.setAttribute('role', 'button'); row.tabIndex = 0;
@@ -5586,7 +5586,7 @@ var WORLD_WATER = [
 
     if (!loaded) {
       main.append(el('div', { class: 'empty' },
-        el('p', { class: 'empty-h', text: 'Opening your ledger' }),
+        el('p', { class: 'empty-h', text: 'Opening your collection' }),
         el('p', { class: 'empty-p', text: 'Loading your saved works.' })));
       return;
     }
@@ -5596,7 +5596,7 @@ var WORLD_WATER = [
     var exampleCount = items.filter(function (i) { return i.example; }).length;
     if (exampleCount) {
       main.append(el('div', { class: 'notice' },
-        el('span', { text: 'The works tagged Example show how the ledger looks. Keep them as your own, or remove them.' }),
+        el('span', { text: 'The works tagged Example show how the collection looks. Keep them as your own, or remove them.' }),
         el('span', { class: 'notice-btns' },
           el('button', { type: 'button', class: 'link', onclick: keepExamples }, 'Keep examples'),
           el('button', { type: 'button', class: 'link', onclick: removeExamples }, 'Remove examples'))));
@@ -5712,7 +5712,7 @@ var WORLD_WATER = [
     var ex = items.filter(function (i) { return i.example; });
     try {
       await saveMany(ex.map(function (e) { var next = Object.assign({}, e); delete next.example; return next; }));
-      toast('Added to your ledger');
+      toast('Added to your collection');
     } catch (e) { failToast(e, 'Could not keep the examples. You may have view-only access.'); }
   }
   async function removeExamples() {
@@ -5869,7 +5869,7 @@ var WORLD_WATER = [
   function photoError(e) {
     var code = e && e.code;
     if (code === 'too_large') return 'That photo is too large.';
-    if (code === 'quota_or_state') return 'This ledger has run out of photo storage.';
+    if (code === 'quota_or_state') return 'This collection has run out of photo storage.';
     if (code === 'rate_limited') return 'Too many uploads. Wait a moment and try again.';
     if (code === 'unsupported_type') return 'That file type is not supported.';
     return 'Could not upload the photo. Try again.';
@@ -6535,7 +6535,7 @@ var WORLD_WATER = [
   }
   function wrapUpToast() {
     if (!sheetCreated) return;
-    toast(lastSaved && lastSaved.draft ? 'Saved to Sketches' : 'Added to your ledger');
+    toast(lastSaved && lastSaved.draft ? 'Saved to Sketches' : 'Added to your collection');
   }
   async function leaveSheet() {
     if (manualSave()) {
@@ -6667,7 +6667,7 @@ var WORLD_WATER = [
     $('delTitle').textContent = 'Delete this work?';
     $('delYes').textContent = 'Delete'; $('delNo').textContent = 'Cancel';
     var t = norm($('f-title').value);
-    $('delSub').textContent = (t ? '\u201c' + t + '\u201d' : 'This work') + ' will be removed from your ledger.';
+    $('delSub').textContent = (t ? '\u201c' + t + '\u201d' : 'This work') + ' will be removed from your collection.';
     $('delSheet').hidden = false;
     $('delNo').focus();
   }
@@ -8705,7 +8705,7 @@ var WORLD_WATER = [
     ui.q = ''; ui.filter = 'all'; ui.fav = false; ui.fneed = false; ui.fmov = ''; ui.fmed = ''; ui.fsub = ''; ui.fcent = ''; ui.fctry = ''; ui.fmus = ''; ui.fart = ''; ui.mv = null;
     $('q').value = '';
     render();
-    toast(failed ? 'Some works could not be deleted. You may have view-only access.' : 'Ledger emptied');
+    toast(failed ? 'Some works could not be deleted. You may have view-only access.' : 'Collection emptied');
   });
   /* After an import, each frame number (a work's `no`, and the 1 to 3 favourite frames) belongs to one work only.
      Works already on the phone keep theirs; an imported work that lands on a taken number gets the next free one
