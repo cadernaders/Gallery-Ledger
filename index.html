@@ -1241,7 +1241,9 @@ body.is-empty #stats { display: none; }
 .wp-suggest { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); justify-content: space-between; flex-wrap: nowrap; }
 .recog-out { flex-basis: 100%; display: grid; gap: 8px; margin-top: 4px; }
 .recog-out p { margin: 0; font-size: 13px; color: var(--muted); }
-.recog-pick { display: grid; gap: 2px; text-align: left; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: inherit; color: var(--ink); cursor: pointer; }
+.recog-pick { display: grid; grid-template-columns: 52px 1fr; align-items: center; column-gap: 12px; text-align: left; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: inherit; color: var(--ink); cursor: pointer; }
+.recog-txt { display: grid; gap: 2px; min-width: 0; }
+.recog-thumb { width: 52px; height: 64px; border-radius: 6px; object-fit: cover; background: color-mix(in srgb, var(--line) 55%, var(--surface)); display: block; }
 .recog-pick strong { font-family: var(--font-display); font-weight: 500; font-size: 16px; }
 .recog-pick span { font-size: 12px; color: var(--muted); }
 .recog-pick:active { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
@@ -1839,7 +1841,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-12-01 08:18</p>
+    <p class="buildline" id="buildLine">Version 2026-12-01 08:40</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -6898,7 +6900,7 @@ var WORLD_WATER = [
   var RECOG = { qid: '', qidTitle: '', avail: false, probed: false, index: null, vecs: null, m: null, busy: false };
   var RECOG_LIB = 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
   var RECOG_MODEL = 'Xenova/clip-vit-base-patch32';
-  var RECOG_MIN = 0.72;   // below this a guess is not shown
+  var RECOG_MIN = 0.72;   // below this a guess is called a weak match (it is still shown)
   var RECOG_SURE = 0.86;  // at or above this the top guess is called "likely"
   function syncRecog() {
     var b = $('recogBtn');
@@ -6981,7 +6983,6 @@ var WORLD_WATER = [
         part = part / 127 * qs[qi].k;
         if (part > dot) dot = part;
       }
-      if (dot < RECOG_MIN) continue;
       if (top.length < 3 || dot > top[top.length - 1].s) {
         top.push({ k: k, s: dot });
         top.sort(function (a, b) { return b.s - a.s; });
@@ -6994,14 +6995,16 @@ var WORLD_WATER = [
     var out = $('recogOut');
     out.replaceChildren();
     if (!top.length) {
-      out.append(el('p', { text: 'Couldn\u2019t recognise it. That is normal for modern art, sculptures and photos taken at an angle. Type the title and use Autofill instead.' }));
+      out.append(el('p', { text: 'Couldn\u2019t find anything close. Type the title and use Autofill instead.' }));
       out.hidden = false; return;
     }
     var sure = top[0].s >= RECOG_SURE && (top.length < 2 || top[0].s - top[1].s >= 0.03);
-    out.append(el('p', { text: sure ? 'This looks like:' : 'Is it one of these?' }));
+    out.append(el('p', { text: sure ? 'This looks like:' : (top[0].s >= RECOG_MIN ? 'Is it one of these?' : 'Not sure. These are the closest I can find:') }));
     top.forEach(function (c) {
       var w = RECOG.index[c.k]; // [id, title, artist, year, file]
-      var b = el('button', { type: 'button', class: 'recog-pick' }, el('strong', { text: w[1] }), el('span', { text: [w[2], w[3], Math.round(c.s * 100) + '% match'].filter(Boolean).join(' \u00b7 ') }));
+      var thumb = el('img', { class: 'recog-thumb', alt: '', loading: 'lazy', src: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + w[4] + '?width=160' });
+      thumb.addEventListener('error', function () { thumb.replaceWith(el('div', { class: 'recog-thumb' })); }); // no picture (offline): a quiet blank
+      var b = el('button', { type: 'button', class: 'recog-pick' }, thumb, el('div', { class: 'recog-txt' }, el('strong', { text: w[1] }), el('span', { text: [w[2], w[3], c.s >= RECOG_MIN ? Math.round(c.s * 100) + '% match' : 'weak match'].filter(Boolean).join(' \u00b7 ') })));
       b.addEventListener('click', function () {
         $('f-title').value = w[1]; $('f-title').dispatchEvent(new Event('input', { bubbles: true }));
         RECOG.qid = w[0]; RECOG.qidTitle = norm(w[1]);
