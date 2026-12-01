@@ -1848,7 +1848,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-12-01 08:55</p>
+    <p class="buildline" id="buildLine">Version 2026-12-01 09:05</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -5524,7 +5524,7 @@ var WORLD_WATER = [
     bar.append(el('div', { class: 'draftbar-head' },
       el('div', { class: 'draftbar-text' },
         el('strong', null, 'Sketches', el('span', { class: 'draftbar-count', text: String(total) })),
-        el('span', { class: 'sub', text: pendNote || (drafts.length === 1 ? 'A photo waiting for its details' : 'Photos waiting for their details') })),
+        el('span', { class: 'sub', text: pendNote || (drafts.length === 1 ? 'A newly added work waiting for its details' : 'Newly added works waiting for their details') })),
       drafts.length ? el('button', { type: 'button', class: 'btn primary', onclick: function () { openFinish(drafts[0].id); } }, 'Quick Finish') : null));
     bar.append(fadeWrap(false, el('div', { class: 'draftrow' }, pend.map(function (j) {
       var img = el('img', { src: j.preview, alt: 'Photo being saved', decoding: 'async' });
