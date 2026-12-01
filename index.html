@@ -1850,7 +1850,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-12-01 16:58</p>
+    <p class="buildline" id="buildLine">Version 2026-12-01 19:05</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -2106,6 +2106,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 
 <div class="overlay" id="moreMenu" hidden>
   <div class="popmenu" id="popmenu" role="menu" aria-label="More">
+    <button type="button" role="menuitem" id="mmShare">Share</button>
     <button type="button" role="menuitem" id="mmAdd">Add photos</button>
     <button type="button" role="menuitem" id="mmManage">Manage photos</button>
     <span class="pm-sep" id="mmSep" role="separator"></span>
@@ -6694,14 +6695,17 @@ var WORLD_WATER = [
     if (rec.draft) deleteDraftWithUndo(rec); else openDelSheet();
   });
   /* ----- Photos sheet ----- */
+  var menuSharePhoto = null;
   function closePhotoMenu() { $('moreMenu').hidden = true; }
   function openPhotoMenu() {
     var n = draft.photos.length, canDel = !$('f-del').hidden;
+    $('mmShare').hidden = !n || !navigator.share;
+    menuSharePhoto = n ? fetchBlob(draftSrc(draft.photos[0])) : null;
     $('mmAdd').hidden = !assets || n >= MAX_PHOTOS;
     $('mmAdd').textContent = n ? 'Add photos' : 'Add photos';
     $('mmManage').hidden = !assets || !n;
     $('mmDel').hidden = !canDel;
-    $('mmSep').hidden = !canDel || ($('mmAdd').hidden && $('mmManage').hidden);
+    $('mmSep').hidden = !canDel || ($('mmShare').hidden && $('mmAdd').hidden && $('mmManage').hidden);
     var r = $('f-photo').getBoundingClientRect(), m = $('popmenu');
     $('moreMenu').hidden = false;
     // The button now sits at the bottom of the page, so the menu opens upward when there is no room below.
@@ -6712,6 +6716,10 @@ var WORLD_WATER = [
   }
   $('f-photo').addEventListener('click', openPhotoMenu);
   $('moreMenu').addEventListener('mousedown', function (e) { if (e.target === $('moreMenu')) closePhotoMenu(); });
+  $('mmShare').addEventListener('click', function () {
+    closePhotoMenu();
+    sharePhotoBlob(menuSharePhoto, norm($('f-title').value), [norm($('f-artist').value), norm($('f-year').value)].filter(Boolean).join(', '));
+  });
   $('mmAdd').addEventListener('click', function () { closePhotoMenu(); $('photoInput').click(); });
   $('mmManage').addEventListener('click', function () { closePhotoMenu(); openPhotosSheet(); });
   $('mmDel').addEventListener('click', function () { closePhotoMenu(); $('f-del').click(); });
@@ -8096,19 +8104,20 @@ var WORLD_WATER = [
     if (fromFrame) closeMore();
     if (it) { openSheet(it); backToViewer = { id: it.id, idx: at }; }
   });
-  // Share: the photo you are looking at, with its title and artist. The photo is made ready as soon as it shows,
-  // so the iPhone still counts the tap as yours when the share sheet is asked for.
+  // Share: a photo with its title and artist, through the iPhone's own share sheet (the viewer and the info page's menu use this).
+  // The photo is made ready before the tap (prepShare, or when the menu opens), so the iPhone still counts the tap as yours.
+  function fetchBlob(src) { return fetch(src).then(function (r) { return r.ok ? r.blob() : null; }).catch(function () { return null; }); }
   function prepShare() {
     var src = vz.srcs && vz.srcs[vz.idx];
     if (!src || vz.shareSrc === src) return;
     vz.shareSrc = src;
-    vz.shareP = fetch(src).then(function (r) { return r.ok ? r.blob() : null; }).catch(function () { return null; });
+    vz.shareP = fetchBlob(src);
   }
-  $('viewerShare').addEventListener('click', async function () {
+  async function sharePhotoBlob(blobP, title, sub) {
     if (!navigator.share) { toast("Sharing isn't available on this phone."); return; }
-    var title = $('viewerTitle').textContent || 'Untitled';
-    var data = { title: title, text: [title, vz.baseSub].filter(Boolean).join(', ') };
-    var blob = vz.shareP ? await vz.shareP : null;
+    title = title || 'Untitled';
+    var data = { title: title, text: [title, sub].filter(Boolean).join(', ') };
+    var blob = blobP ? await blobP : null;
     if (blob && blob.size) {
       var ext = /png/.test(blob.type) ? 'png' : /webp/.test(blob.type) ? 'webp' : 'jpg';
       var name = (title.replace(/[^\w\u00C0-\u024F ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'artwork') + '.' + ext;
@@ -8121,7 +8130,8 @@ var WORLD_WATER = [
       if (e && e.name === 'NotAllowedError') { toast('Tap Share again.'); return; }
       toast("Couldn't share. Try again.");
     }
-  });
+  }
+  $('viewerShare').addEventListener('click', function () { sharePhotoBlob(vz.shareP, $('viewerTitle').textContent, vz.baseSub); });
   $('viewerChange').addEventListener('click', function () { var n = vz.slot; closeViewer(); if (n) openPick(n); });
   window.addEventListener('resize', function () { if (vz.open) vLayout(); });
 
