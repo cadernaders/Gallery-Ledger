@@ -1,23 +1,48 @@
-RED="#9C3A22"; DEEP="#7E2D1A"; CREAM="#F5EEE3"
-def art(x=148,y=104,w=216,h=250,band=30):
-    ix,iy,iw,ih=x+band,y+band,w-2*band,h-2*band
-    cx=x+w/2; cy=y+h/2; b=band/2
-    s=f'<path fill="{CREAM}" fill-rule="evenodd" d="M{x+9} {y}H{x+w-9}Q{x+w} {y} {x+w} {y+9}V{y+h-9}Q{x+w} {y+h} {x+w-9} {y+h}H{x+9}Q{x} {y+h} {x} {y+h-9}V{y+9}Q{x} {y} {x+9} {y}Z M{ix} {iy}H{ix+iw}V{iy+ih}H{ix}Z"/>'
-    s+=f'<rect x="{ix}" y="{iy}" width="{iw}" height="{ih}" fill="{DEEP}"/>'
-    # moulding groove: a fine red line running round the band
-    g=6
-    s+=f'<rect x="{x+g}" y="{y+g}" width="{w-2*g}" height="{h-2*g}" rx="5" fill="none" stroke="{RED}" stroke-width="2.2"/>'
-    for ox,oy,rx,ry in [(cx,y+b,15,4.2),(cx,y+h-b,15,4.2),(x+b,cy,4.2,15),(x+w-b,cy,4.2,15)]:
-        s+=f'<ellipse cx="{ox}" cy="{oy}" rx="{rx}" ry="{ry}" fill="{RED}"/>'
-    for ox,oy in [(x+b,y+b),(x+w-b,y+b),(x+b,y+h-b),(x+w-b,y+h-b)]:
-        s+=f'<circle cx="{ox}" cy="{oy}" r="5" fill="{RED}"/>'
-    m=10
-    s+=f'<rect x="{ix+m}" y="{iy+m}" width="{iw-2*m}" height="{ih-2*m}" fill="none" stroke="{CREAM}" stroke-width="4"/>'
-    s+=f'<rect x="{cx-44}" y="{y+h+22}" width="88" height="17" rx="3" fill="{CREAM}"/>'
-    return s
-def svg(scale):
-    # group is centred at (256, 247); move it to the middle of the square
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="{RED}"/><g transform="translate(256 256) scale({scale}) translate(-256 -247)">{art()}</g></svg>'
-open('logo_any.svg','w').write(svg(1.3))
-open('logo_mask.svg','w').write(svg(1.1))
-# transparent-background logo (frame only art) for reference
+#!/usr/bin/env python3
+"""Draws the Gallery Ledger app icon and writes the four PNG files in the repo root.
+
+The icon (2 Dec, owner's choice after many rounds): a portrait picture frame with mitred corners, shaded like a real
+frame lit from the top left (top and left sides light, right and bottom a touch darker), a thin line inside it, and a
+soft shadow on the Venetian red tile. Frame alone: the owner tried a museum label under it and beside it and chose none.
+Change the drawing here, not the PNGs. Needs rsvg-convert (librsvg). Run from anywhere: python3 tools/make_icons.py
+"""
+import os, subprocess, tempfile
+
+RED = "#9C3A22"      # Venetian red, the app's accent
+TONE = dict(top="#FCF8F1", left="#F6EFE3", right="#DACBB2", bottom="#DACBB2")  # right = bottom (owner's choice)
+LINE = "#F5EEE3"
+W, H = 256, 320                      # frame size before scaling
+X0, Y0 = 128, 96; X1, Y1 = X0 + W, Y0 + H
+T, GAP, LW = 34, 10, 10              # frame width, red gap, thin line
+LI = T + GAP + LW / 2
+
+def rect(a, b, c, d): return f"M{a} {b}H{c}V{d}H{a}Z"
+def poly(p): return "M" + "L".join(f"{a} {b}" for a, b in p) + "Z"
+
+def icon_svg(scale):
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<rect width="512" height="512" fill="{RED}"/>
+<g transform="translate(256 256) scale({scale}) translate(-256 -256)">
+<path d="{rect(X0, Y0, X1, Y1)}" transform="translate(0 8)" fill="#000" fill-opacity=".30" filter="url(#sh)"/>
+<path d="{rect(X0 + T, Y0 + T, X1 - T, Y1 - T)}" fill="{RED}"/>
+<path d="{poly([(X0, Y0), (X1, Y0), (X1 - T, Y0 + T), (X0 + T, Y0 + T)])}" fill="{TONE['top']}"/>
+<path d="{poly([(X0, Y0), (X0 + T, Y0 + T), (X0 + T, Y1 - T), (X0, Y1)])}" fill="{TONE['left']}"/>
+<path d="{poly([(X1, Y0), (X1, Y1), (X1 - T, Y1 - T), (X1 - T, Y0 + T)])}" fill="{TONE['right']}"/>
+<path d="{poly([(X0, Y1), (X0 + T, Y1 - T), (X1 - T, Y1 - T), (X1, Y1)])}" fill="{TONE['bottom']}"/>
+<path d="{rect(X0 + LI, Y0 + LI, X1 - LI, Y1 - LI)}" fill="none" stroke="{LINE}" stroke-width="{LW}"/>
+</g></svg>'''
+
+def main():
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # "any" icons fill the tile; the maskable one is drawn smaller so a circle crop never cuts the frame
+    jobs = [("icon-512.png", 512, 1.12), ("icon-192.png", 192, 1.12), ("apple-touch-icon.png", 180, 1.12), ("icon-maskable-512.png", 512, 0.95)]
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, px, scale in jobs:
+            svg = os.path.join(tmp, name + ".svg")
+            open(svg, "w").write(icon_svg(scale))
+            subprocess.run(["rsvg-convert", "-w", str(px), "-h", str(px), svg, "-o", os.path.join(root, name)], check=True)
+            print("wrote", name)
+
+if __name__ == "__main__":
+    main()
