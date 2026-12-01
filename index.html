@@ -1849,7 +1849,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-12-01 09:15</p>
+    <p class="buildline" id="buildLine">Version 2026-12-01 09:35</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -2142,7 +2142,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       <div class="autofill wp-suggest" id="autofillRow" hidden>
       <div class="wp-sugtxt"><small>Suggestions</small><span class="note" id="autofillNote"></span></div>
       <div class="wp-sugbtns">
-        <button type="button" class="btn" id="recogBtn" hidden>Recognise</button>
+        <button type="button" class="btn primary" id="recogBtn" hidden>Identify work</button>
         <button type="button" class="btn primary" id="autofillBtn">Autofill details</button>
         <button type="button" class="btn" id="placardBtn">Scan placard</button>
       </div>
@@ -6203,8 +6203,10 @@ var WORLD_WATER = [
 
   function syncAutofill() { syncRecog(); $('autofillRow').hidden = !sampleFn || (typeof formComplete !== 'undefined' && formComplete); $('placardOfferRow').hidden = false; $('placardBtn').hidden = false; }
   // The label scan leads when there is a photo but no title yet; Autofill leads once there is one.
-  var NOTE_TYPE = 'Type the title and the artist, then tap Autofill to fill in the rest.';
-  var NOTE_RECOG = 'Tap Recognise to identify the work from your photo, or type its title and tap Autofill.';
+  var NOTE_TYPE = 'Type the title and the artist first, then tap Autofill details to fill in the rest.';
+  var NOTE_RECOG = 'Tap Identify work to find this artwork from your photo.';
+  var NOTE_FAIL = 'Couldn\u2019t identify it. Type the title and the artist first, then tap Autofill details.';
+  function recogNote() { return RECOG.avail && hasRecogPhoto() && !recogFailed() ? NOTE_RECOG : (recogFailed() ? NOTE_FAIL : NOTE_TYPE); }
   function orderSuggest() {
     var labelFirst = !norm($('f-title').value) && (draft && draft.photos || []).length > 0;
     if ($('autofillRow').dataset.lf === String(labelFirst)) return;
@@ -6215,7 +6217,7 @@ var WORLD_WATER = [
     $('autofillBtn').className = labelFirst && !wk ? 'btn' : 'btn primary';
     box.insertBefore($('placardBtn'), box.firstChild);
     $('autofillRow').querySelector('small').textContent = labelFirst ? 'Add details' : 'Suggestions';
-    $('autofillNote').textContent = sampleFn && sampleFn.wiki ? (RECOG.avail ? NOTE_RECOG : NOTE_TYPE) :
+    $('autofillNote').textContent = sampleFn && sampleFn.wiki ? recogNote() :
       labelFirst ? 'Take a photo of the museum label, or let Claude work it out from the artwork.' : 'Fills the empty fields from the photo, or from a photo of the museum label.';
   }
 
@@ -6577,6 +6579,7 @@ var WORLD_WATER = [
     $('photoNote').textContent = '';
     $('autofillNote').textContent = '';
     $('autofillRow').dataset.lf = ''; // forces the hint text to be rewritten for this work
+    RECOG.failedFor = null; // a work opened again gets Identify work again
     renderPhoto();
     setStatus(it ? it.status : 'want');
     syncAutofill();
@@ -6907,19 +6910,32 @@ var WORLD_WATER = [
 
   // The cover photo on the open sheet: a new one not yet saved, or the one already stored.
   /* ----- recognise a work from its photo (on this phone; needs data/paintings.* built by tools/build_index.py) ----- */
-  var RECOG = { qid: '', qidTitle: '', avail: false, probed: false, index: null, vecs: null, m: null, busy: false };
+  var RECOG = { qid: '', qidTitle: '', avail: false, probed: false, index: null, vecs: null, m: null, busy: false, failedFor: null };
   var RECOG_LIB = 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
   var RECOG_MODEL = 'Xenova/clip-vit-base-patch32';
   var RECOG_MIN = 0.72;   // below this a guess is called a weak match (it is still shown)
   var RECOG_SURE = 0.86;  // at or above this the top guess is called "likely"
+  function hasRecogPhoto() { return !!(draft && draft.photos && draft.photos.length); }
+  function recogFailed() { return hasRecogPhoto() && RECOG.failedFor === draft.photos[0]; }
+  // One slot, two buttons: "Identify work" while there is a photo and nothing has failed; "Autofill details" takes its place when
+  // identifying failed, when the recogniser is not available, or when there is no photo to look at.
   function syncRecog() {
     var b = $('recogBtn');
     if (!b) return;
-    b.hidden = !(RECOG.avail && draft && draft.photos && draft.photos.length);
+    var identify = RECOG.avail && hasRecogPhoto() && !recogFailed();
+    b.hidden = !identify;
+    $('autofillBtn').hidden = identify;
     var nt = $('autofillNote');
-    if (nt && (nt.textContent === NOTE_TYPE || nt.textContent === NOTE_RECOG)) nt.textContent = b.hidden ? NOTE_TYPE : NOTE_RECOG;
+    if (nt && (nt.textContent === NOTE_TYPE || nt.textContent === NOTE_RECOG || nt.textContent === NOTE_FAIL)) nt.textContent = recogNote();
     var rm = $('recogRemoveBtn');
     if (rm) { var has = false; try { has = localStorage.getItem('gallery-ledger-recog-dl') === '1'; } catch (e) { /* hidden */ } rm.hidden = !has; }
+  }
+  function recogFail() {
+    if (!hasRecogPhoto()) return;
+    RECOG.failedFor = draft.photos[0];
+    $('recogOut').hidden = true;
+    syncRecog();
+    $('autofillNote').textContent = NOTE_FAIL;
   }
   function probeRecog() {
     if (RECOG.probed || !localPhotos) return;
@@ -7005,8 +7021,7 @@ var WORLD_WATER = [
     var out = $('recogOut');
     out.replaceChildren();
     if (!top.length) {
-      out.append(el('p', { text: 'Couldn\u2019t find anything close. Type the title and use Autofill instead.' }));
-      out.hidden = false; return;
+      recogFail(); return;
     }
     var sure = top[0].s >= RECOG_SURE && (top.length < 2 || top[0].s - top[1].s >= 0.03);
     out.append(el('p', { text: sure ? 'This looks like:' : (top[0].s >= RECOG_MIN ? 'Is it one of these?' : 'Not sure. These are the closest I can find:') }));
@@ -7027,7 +7042,7 @@ var WORLD_WATER = [
       out.append(b);
     });
     var none = el('button', { type: 'button', class: 'recog-none', text: 'None of these' });
-    none.addEventListener('click', function () { out.hidden = true; });
+    none.addEventListener('click', recogFail);
     out.append(none);
     out.hidden = false;
   }
