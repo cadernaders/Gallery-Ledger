@@ -1749,7 +1749,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 </div>
 
 <button type="button" id="addBtn" hidden aria-hidden="true" tabindex="-1">Add Artwork</button>
-<button type="button" class="fab fab-drafts" id="draftFab" aria-label="Drafts" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="13" height="13" rx="2"/><path d="M4 7.5v11a2 2 0 0 0 2 2h11"/></svg><span class="fabbadge" id="draftBadge"></span></button>
+<button type="button" class="fab fab-drafts" id="draftFab" aria-label="Sketches" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="13" height="13" rx="2"/><path d="M4 7.5v11a2 2 0 0 0 2 2h11"/></svg><span class="fabbadge" id="draftBadge"></span></button>
 <div class="fabscrim" id="fabScrim" hidden></div>
 <div class="popmenu viewpanel" id="viewPanel" role="dialog" aria-label="View options" hidden></div>
 
@@ -1799,7 +1799,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     <div class="mvs-body pf-pick" id="pickBody" hidden></div>
     <div class="mvs-body" id="settingsBody" hidden>
     <label class="morerow switchrow" id="placardOfferRow" hidden><span>Offer to scan the museum label after a photo</span><input type="checkbox" id="placardOffer"></label>
-    <label class="morerow switchrow" id="draftsRow"><span>Save new photos to Drafts<small>Turn off to add photos straight to your gallery.</small></span><input type="checkbox" id="draftsOnBox"></label>
+    <label class="morerow switchrow" id="draftsRow"><span>Save new photos to Sketches<small>Turn off to add photos straight to your gallery.</small></span><input type="checkbox" id="draftsOnBox"></label>
     <button type="button" class="morerow" id="noPhotoBtn">Add a work without a photo</button>
     <button type="button" class="morerow" id="tourBtn">How it works</button>
     <button type="button" class="morerow" id="recogRemoveBtn" hidden>Remove the recognition download</button>
@@ -1839,13 +1839,13 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-12-01 08:17</p>
+    <p class="buildline" id="buildLine">Version 2026-12-01 08:18</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
 </div>
 
-<nav class="tabbar" id="tabbar" aria-label="Main"><i class="nb-bub nb-bub-l" aria-hidden="true"></i><i class="nb-bub nb-bub-r" aria-hidden="true"></i><div class="tabs"><button type="button" class="tab nb-main nb-nav" id="navBtn" aria-pressed="false" aria-expanded="false" aria-controls="navPages" aria-label="Pages"></button><button type="button" class="tab nb-main nb-drafts" id="draftsBtn" aria-label="Drafts" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="13" height="13" rx="2"/><path d="M4 7.5v11a2 2 0 0 0 2 2h11"/></svg><span class="qbadge" id="qBadge" aria-hidden="true" hidden></span></button><button type="button" class="tab tabquick nb-main" id="quickBtn" aria-label="Add"><svg viewBox="0 0 56 44" width="40" height="31.4" fill="none" stroke="currentColor" stroke-width="3.57" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 22C2.2 19.8 5 19 5 15.5C5 12 3.4 11 3.4 8C3.4 5.2 5.2 3.8 8 3.8C11 3.8 12.5 6 15.5 6C19 6 20.5 4.8 22.5 3.8C24.5 2.8 25.5 2.2 28 2.2C30.5 2.2 31.5 2.8 33.5 3.8C35.5 4.8 37 6 40.5 6C43.5 6 45 3.8 48 3.8C50.8 3.8 52.6 5.2 52.6 8C52.6 11 51 12 51 15.5C51 19 53.8 19.8 53.8 22C53.8 24.2 51 25 51 28.5C51 32 52.6 33 52.6 36C52.6 38.8 50.8 40.2 48 40.2C45 40.2 43.5 38 40.5 38C37 38 35.5 39.2 33.5 40.2C31.5 41.2 30.5 41.8 28 41.8C25.5 41.8 24.5 41.2 22.5 40.2C20.5 39.2 19 38 15.5 38C12.5 38 11 40.2 8 40.2C5.2 40.2 3.4 38.8 3.4 36C3.4 33 5 32 5 28.5C5 25 2.2 24.2 2.2 22Z"/><rect x="12" y="12" width="32" height="20" rx="1"/><path d="M28 17v10M23 22h10" stroke-linecap="round"/></svg></button><button type="button" class="tab nb-main nb-prof" id="profileBtn" aria-label="Profile and statistics" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20.5c.8-3.9 3.8-6.2 7.5-6.2s6.7 2.3 7.5 6.2"/></svg></button><button type="button" class="tab nb-main nb-find" id="searchBtn" aria-expanded="false" aria-controls="nbSearch" aria-label="Search and filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="nb-pages" id="navPages"></div><div class="nb-search" id="nbSearch"><div class="searchwrap nb-sw" id="nvSw">
+<nav class="tabbar" id="tabbar" aria-label="Main"><i class="nb-bub nb-bub-l" aria-hidden="true"></i><i class="nb-bub nb-bub-r" aria-hidden="true"></i><div class="tabs"><button type="button" class="tab nb-main nb-nav" id="navBtn" aria-pressed="false" aria-expanded="false" aria-controls="navPages" aria-label="Pages"></button><button type="button" class="tab nb-main nb-drafts" id="draftsBtn" aria-label="Sketches" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="13" height="13" rx="2"/><path d="M4 7.5v11a2 2 0 0 0 2 2h11"/></svg><span class="qbadge" id="qBadge" aria-hidden="true" hidden></span></button><button type="button" class="tab tabquick nb-main" id="quickBtn" aria-label="Add"><svg viewBox="0 0 56 44" width="40" height="31.4" fill="none" stroke="currentColor" stroke-width="3.57" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 22C2.2 19.8 5 19 5 15.5C5 12 3.4 11 3.4 8C3.4 5.2 5.2 3.8 8 3.8C11 3.8 12.5 6 15.5 6C19 6 20.5 4.8 22.5 3.8C24.5 2.8 25.5 2.2 28 2.2C30.5 2.2 31.5 2.8 33.5 3.8C35.5 4.8 37 6 40.5 6C43.5 6 45 3.8 48 3.8C50.8 3.8 52.6 5.2 52.6 8C52.6 11 51 12 51 15.5C51 19 53.8 19.8 53.8 22C53.8 24.2 51 25 51 28.5C51 32 52.6 33 52.6 36C52.6 38.8 50.8 40.2 48 40.2C45 40.2 43.5 38 40.5 38C37 38 35.5 39.2 33.5 40.2C31.5 41.2 30.5 41.8 28 41.8C25.5 41.8 24.5 41.2 22.5 40.2C20.5 39.2 19 38 15.5 38C12.5 38 11 40.2 8 40.2C5.2 40.2 3.4 38.8 3.4 36C3.4 33 5 32 5 28.5C5 25 2.2 24.2 2.2 22Z"/><rect x="12" y="12" width="32" height="20" rx="1"/><path d="M28 17v10M23 22h10" stroke-linecap="round"/></svg></button><button type="button" class="tab nb-main nb-prof" id="profileBtn" aria-label="Profile and statistics" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20.5c.8-3.9 3.8-6.2 7.5-6.2s6.7 2.3 7.5 6.2"/></svg></button><button type="button" class="tab nb-main nb-find" id="searchBtn" aria-expanded="false" aria-controls="nbSearch" aria-label="Search and filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="nb-pages" id="navPages"></div><div class="nb-search" id="nbSearch"><div class="searchwrap nb-sw" id="nvSw">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <input type="search" id="q" class="field-input search" enterkeyhint="search" placeholder="Search your collection" aria-label="Search works">
       <button type="button" class="clearbtn nb-x" id="searchClose" aria-label="Clear the search, or close it"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -2033,11 +2033,11 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
   <div class="sheet mvs medsheet draftsheet" role="dialog" aria-modal="true" aria-labelledby="drsTitle">
     <div class="mvs-head">
       <span class="mvs-grab" aria-hidden="true"></span>
-      <h3 id="drsTitle">Drafts <span class="draftbar-count" id="drsCount"></span></h3>
+      <h3 id="drsTitle">Sketches <span class="draftbar-count" id="drsCount"></span></h3>
     </div>
     <div class="mvs-body">
       <div class="draftbar" id="draftBar" hidden></div>
-      <p class="drs-empty" id="drsEmpty" hidden>No drafts. Photos you add will wait here until you fill in their details.</p>
+      <p class="drs-empty" id="drsEmpty" hidden>No sketches. Photos you add will wait here until you fill in their details.</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="drsDone">Done</button></div>
   </div>
@@ -5104,10 +5104,10 @@ var WORLD_WATER = [
     } },
     { scene: 'snapdrafts', h: 'Snap now, catalogue later', lead: 'Tap + and take a picture. That’s all you need to do while you’re in the museum.', body: function () {
       return el('div', { class: 'tbody' }, tourSteps([
-        ['Photos wait in Drafts', 'The Drafts button next to + keeps count with a small number. Tap it to go through them whenever you feel like it.'],
-        ['Open a draft', 'Crop the photo, delete it if it didn’t turn out, and add what you know.'],
-        ['Tap Add to gallery', 'It moves into your gallery, and your Drafts list comes back, ready for the next one.']
-      ]), el('p', { class: 'ts-note', text: 'Want photos to go straight to your gallery? Switch off “Save new photos to Drafts” in Profile.' }));
+        ['Photos wait in Sketches', 'The Sketches button next to + keeps count with a small number. Tap it to go through them whenever you feel like it.'],
+        ['Open a sketch', 'Crop the photo, delete it if it didn’t turn out, and add what you know.'],
+        ['Tap Add to gallery', 'It moves into your gallery, and your Sketches list comes back, ready for the next one.']
+      ]), el('p', { class: 'ts-note', text: 'Want photos to go straight to your gallery? Switch off “Save new photos to Sketches” in Profile.' }));
     } },
     { scene: 'autofill', h: 'Let Autofill do the typing', lead: 'Type the title and the artist, then tap Autofill details.', body: function () {
       return el('div', { class: 'tbody' }, tourSteps([
@@ -5458,7 +5458,7 @@ var WORLD_WATER = [
     if (added.length) {
       ab.append(el('strong', null, 'Added on this visit ', el('span', { text: '(' + added.length + ')' })));
       ab.append(fadeWrap(false, el('div', { class: 'draftrow' }, added.map(function (d) {
-        return el('button', { type: 'button', 'aria-label': d.draft ? 'Finish this draft' : 'Open ' + (norm(d.title) || 'work'), onclick: function () { openSheet(d); } }, photoEl(d, 'mini'));
+        return el('button', { type: 'button', 'aria-label': d.draft ? 'Finish this sketch' : 'Open ' + (norm(d.title) || 'work'), onclick: function () { openSheet(d); } }, photoEl(d, 'mini'));
       }))));
     }
     var complete = list.length > 0 && found === list.length;
@@ -5502,8 +5502,8 @@ var WORLD_WATER = [
     $('draftBadge').textContent = total > 99 ? '99+' : String(total);
     $('qBadge').hidden = !total;
     $('qBadge').textContent = total > 99 ? '99+' : String(total);
-        $('draftFab').setAttribute('aria-label', 'Drafts: ' + total + ' to finish');
-    $('draftsBtn').setAttribute('aria-label', total ? 'Drafts. ' + total + ' to finish' : 'Drafts');
+        $('draftFab').setAttribute('aria-label', 'Sketches: ' + total + ' to finish');
+    $('draftsBtn').setAttribute('aria-label', total ? 'Sketches. ' + total + ' to finish' : 'Sketches');
     document.body.classList.toggle('has-drafts', total > 0);
     $('drsEmpty').hidden = total > 0;
     $('draftFab').classList.toggle('has-pending', pend.length > 0);
@@ -5514,7 +5514,7 @@ var WORLD_WATER = [
     var pendNote = !pend.length ? '' : failedN ? failedN + ' could not be read' : offlineNow ? pend.length + ' waiting for signal' : 'Uploading ' + pend.length + '\u2026';
     bar.append(el('div', { class: 'draftbar-head' },
       el('div', { class: 'draftbar-text' },
-        el('strong', null, 'Drafts', el('span', { class: 'draftbar-count', text: String(total) })),
+        el('strong', null, 'Sketches', el('span', { class: 'draftbar-count', text: String(total) })),
         el('span', { class: 'sub', text: pendNote || (drafts.length === 1 ? 'A photo waiting for its details' : 'Photos waiting for their details') })),
       drafts.length ? el('button', { type: 'button', class: 'btn primary', onclick: function () { openFinish(drafts[0].id); } }, 'Quick Finish') : null));
     bar.append(fadeWrap(false, el('div', { class: 'draftrow' }, pend.map(function (j) {
@@ -5526,7 +5526,7 @@ var WORLD_WATER = [
     }).concat(drafts.map(function (d, i) {
       var t = norm(d.title);
       return el('div', { class: 'draftitem' },
-        el('button', { type: 'button', 'aria-label': 'Add details to draft ' + (i + 1) + (t ? ', ' + t : ''), onclick: function () { openSheet(d); } }, photoEl(d, 'mini')),
+        el('button', { type: 'button', 'aria-label': 'Add details to sketch ' + (i + 1) + (t ? ', ' + t : ''), onclick: function () { openSheet(d); } }, photoEl(d, 'mini')),
         t ? el('span', { class: 'dtitle', text: t }) : null);
     })))));
   }
@@ -5771,7 +5771,7 @@ var WORLD_WATER = [
         var cb2 = el('button', { type: 'button', class: 'herocrop', 'aria-label': 'Crop photo', title: 'Crop photo', onclick: function () { openCrop(0); } });
         cb2.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>';
         hero.append(cb2);
-        var db2 = el('button', { type: 'button', class: 'herocrop herotrash', 'aria-label': 'Delete draft', title: 'Delete draft', onclick: function () { $('f-del').click(); } });
+        var db2 = el('button', { type: 'button', class: 'herocrop herotrash', 'aria-label': 'Delete sketch', title: 'Delete sketch', onclick: function () { $('f-del').click(); } });
         db2.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
         hero.append(db2);
       }
@@ -6011,7 +6011,7 @@ var WORLD_WATER = [
       var r = pendBatch; pendBatch = { saved: 0, lastId: '' };
       if (r.saved) {
         if (r.saved === 1 && r.lastId && placardOfferOn() && !pending.length) offerPlacard(r.lastId);
-        else if (!pending.length) toast(r.saved + (r.saved === 1 ? ' photo' : ' photos') + (draftsOn() ? ' saved to Drafts.' : ' added to your gallery.'));
+        else if (!pending.length) toast(r.saved + (r.saved === 1 ? ' photo' : ' photos') + (draftsOn() ? ' saved to Sketches.' : ' added to your gallery.'));
       }
     })();
   }
@@ -6390,7 +6390,7 @@ var WORLD_WATER = [
     var box = $('saveState');
     clearTimeout(stateTimer);
     box.dataset.s = s || '';
-    box.textContent = { saving: 'Saving…', saved: 'Saved', draft: 'Saved to Drafts', title: 'Add a title to save', error: 'Not saved', full: STORAGE_FULL_MSG, locked: STORAGE_LOCKED_MSG }[s] || '';
+    box.textContent = { saving: 'Saving…', saved: 'Saved', draft: 'Saved to Sketches', title: 'Add a title to save', error: 'Not saved', full: STORAGE_FULL_MSG, locked: STORAGE_LOCKED_MSG }[s] || '';
     if (s === 'saved' || s === 'draft') stateTimer = setTimeout(function () { if (box.dataset.s === s) box.classList.add('quiet'); }, 2500);
     box.classList.remove('quiet');
   }
@@ -6511,7 +6511,7 @@ var WORLD_WATER = [
   }
   function wrapUpToast() {
     if (!sheetCreated) return;
-    toast(lastSaved && lastSaved.draft ? 'Saved to Drafts' : 'Added to your ledger');
+    toast(lastSaved && lastSaved.draft ? 'Saved to Sketches' : 'Added to your ledger');
   }
   async function leaveSheet() {
     if (manualSave()) {
@@ -6632,7 +6632,7 @@ var WORLD_WATER = [
   function openDiscardSheet() {
     delMode = 'discard';
     $('delTitle').textContent = 'Discard changes?';
-    $('delSub').textContent = editingDraft ? 'Your changes to this draft will not be saved.' : 'This work has not been added to your gallery yet.';
+    $('delSub').textContent = editingDraft ? 'Your changes to this sketch will not be saved.' : 'This work has not been added to your gallery yet.';
     $('delYes').textContent = 'Discard'; $('delNo').textContent = 'Keep editing';
     $('delSheet').hidden = false;
     $('delNo').focus();
@@ -6661,7 +6661,7 @@ var WORLD_WATER = [
       // Other drafts waiting: land back on the Drafts list so you can carry on.
       setTimeout(function () { if (drafts.length && $('draftFab') && !$('draftFab').hidden && $('draftsSheet').hidden) openDraftsSheet(); }, 220);
     }
-    toastUndo('Draft deleted.', async function () {
+    toastUndo('Sketch deleted.', async function () {
       try { await saveItem(rec); } catch (e) { toast('Could not undo.'); }
     });
   }
@@ -7421,7 +7421,7 @@ var WORLD_WATER = [
     clearTimeout(placardTimer);
     placardTimer = setTimeout(hidePlacardBar, 15000);
   }
-  $('placardNo').addEventListener('click', function () { hidePlacardBar(); toast('Photo saved to Drafts.'); });
+  $('placardNo').addEventListener('click', function () { hidePlacardBar(); toast('Photo saved to Sketches.'); });
   $('placardGo').addEventListener('click', function () { clearTimeout(placardTimer); $('placardCam').click(); });
   $('placardCam').addEventListener('change', async function (e) {
     var f = e.target.files && e.target.files[0];
@@ -7433,7 +7433,7 @@ var WORLD_WATER = [
     try {
       var data = await readPlacard(f, document.createElement('span'));
       var d = allItems.filter(function (x) { return x.id === id; })[0];
-      if (!d) { toast('That draft is gone.'); return; }
+      if (!d) { toast('That sketch is gone.'); return; }
       if (!data) { toast('Photo saved. Could not find a museum label in that photo.'); return; }
       var next = Object.assign({}, d), filled = 0;
       ['title', 'artist', 'year', 'medium', 'museum', 'city', 'country'].forEach(function (k) {
@@ -7444,7 +7444,7 @@ var WORLD_WATER = [
         if (norm(next.museum) && normKey(next.museum) !== normKey(d.museum)) { delete next.lat; delete next.lng; withPin(next, next.museum); }
         await saveItem(next);
       }
-      toast(filled ? 'Filled in from the label. Check it in Drafts.' : 'Photo saved. Nothing new on that label.');
+      toast(filled ? 'Filled in from the label. Check it in Sketches.' : 'Photo saved. Nothing new on that label.');
     } catch (err) { toast(placardError(err)); }
   });
 
@@ -8540,7 +8540,7 @@ var WORLD_WATER = [
     return { files: blobs, count: allItems.length, works: works, drafts: draftCount, failed: failed, withPhotos: !!withPhotos };
   }
   function backupCounts(works, drafts) {
-    return works + (works === 1 ? ' finished work' : ' finished works') + ' and ' + drafts + (drafts === 1 ? ' draft' : ' drafts');
+    return works + (works === 1 ? ' finished work' : ' finished works') + ' and ' + drafts + (drafts === 1 ? ' sketch' : ' sketches');
   }
   function showBackupText(json, why) {
     $('backupText').value = json;
@@ -8609,7 +8609,7 @@ var WORLD_WATER = [
 
   $('emptyBtn').addEventListener('click', function () {
     var n = items.length, d = drafts.length;
-    $('emptyMsg').textContent = 'This permanently deletes ' + (n ? n + (n === 1 ? ' work' : ' works') : '') + (n && d ? ' and ' : '') + (d ? d + (d === 1 ? ' draft' : ' drafts') : '') +
+    $('emptyMsg').textContent = 'This permanently deletes ' + (n ? n + (n === 1 ? ' work' : ' works') : '') + (n && d ? ' and ' : '') + (d ? d + (d === 1 ? ' sketch' : ' sketches') : '') +
       ' and all their photos. It cannot be undone, so export a backup first if you might want them back. Movements you added are kept.';
     $('emptyBox').hidden = false;
   });
@@ -8741,7 +8741,7 @@ var WORLD_WATER = [
       }
       if (overLimit) toast(overLimit.toLocaleString('en-US') + (overLimit === 1 ? ' work was' : ' works were') + ' over the ' + IMPORT_MAX_WORKS.toLocaleString('en-US') + '-work limit and not imported');
       var limitMsg = overLimit ? overLimit.toLocaleString('en-US') + (overLimit === 1 ? ' work was' : ' works were') + ' over the ' + IMPORT_MAX_WORKS.toLocaleString('en-US') + '-work limit for one backup file and ' + (overLimit === 1 ? 'was' : 'were') + ' not imported. ' : '';
-      note.textContent = limitMsg + 'Imported ' + (added || !addedDrafts ? added + (added === 1 ? ' work' : ' works') : '') + (added && addedDrafts ? ' and ' : '') + (addedDrafts ? addedDrafts + (addedDrafts === 1 ? ' draft' : ' drafts') : '') +
+      note.textContent = limitMsg + 'Imported ' + (added || !addedDrafts ? added + (added === 1 ? ' work' : ' works') : '') + (added && addedDrafts ? ' and ' : '') + (addedDrafts ? addedDrafts + (addedDrafts === 1 ? ' sketch' : ' sketches') : '') +
         (skipped ? ', skipped ' + skipped + ' already here' : '') +
         (addedMov ? ', added ' + addedMov + (addedMov === 1 ? ' movement' : ' movements') : '') +
         (photosLost ? '. ' + photosLost + (photosLost === 1 ? ' photo' : ' photos') + ' could not be restored' : '') +
