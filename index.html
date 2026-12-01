@@ -401,12 +401,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ar-allw { color: var(--muted); font-size: 13px; white-space: nowrap; }
 
 .ar-card { padding: 0; }
-.ar-hit { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; padding: 14px 40px 14px 16px; text-align: left; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; position: relative; }
+.ar-hit { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: center; width: 100%; padding: 16px 40px 16px 16px; text-align: left; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; position: relative; }
 .ar-hit .chev { position: absolute; right: 16px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); }
 .ar-txt { display: block; min-width: 0; }
-.ar-txt h3 { margin: 0; }
+.ar-txt h3 { margin: 0 0 3px; }
+.ar-txt .meta { margin-top: 5px; }
 .ar-life[hidden] { display: none; }
-.ar-link { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 13px; color: var(--ink); opacity: .8; }
+.ar-link { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13px; color: var(--ink); opacity: .8; }
 .ar-link:empty { display: none; }
 .ar-link i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--accent); flex: none; }
 .ar-port, .ar-bigport { display: block; position: relative; overflow: hidden; border-radius: 4px; background: var(--surface-2); box-shadow: var(--shadow-art); }
@@ -415,17 +416,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ar-port.ph, .ar-bigport.ph { border: 1px solid var(--line); box-shadow: none; }
 .ar-port img, .ar-bigport img, .ar-c img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .ar-port svg, .ar-bigport svg { position: absolute; inset: 0; margin: auto; width: 56%; height: 56%; color: var(--muted); opacity: .55; }
-.artistsheet .mvs-body { gap: 22px; padding-top: 6px; }
+.artistsheet .mvs-body { gap: 32px; padding-top: 8px; padding-bottom: 8px; }
+.artistsheet .pf-sec h3 { margin-bottom: 10px; }
 .ar-head { text-align: center; }
 .ar-cap { margin: 8px 0 0; font-family: var(--font-display); font-style: italic; font-size: 14px; color: var(--muted); }
 .ar-cap[hidden] { display: none; }
-.ar-sub { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.ar-sub { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
 .ar-wait { margin-top: 12px; }
-.ar-note { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
-.ar-bio { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
-.ar-credit { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.ar-note { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+.ar-bio { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink); text-wrap: pretty; }
+.ar-credit { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .ar-list { display: block; }
-.ar-wrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 9px 0; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); font: inherit; color: inherit; cursor: pointer; }
+.ar-wrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; padding: 11px 0; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); font: inherit; color: inherit; cursor: pointer; }
 .ar-wrow:last-child { border-bottom: 0; }
 .ar-wrow em { font-style: normal; color: var(--muted); font-size: 13px; }
 .ar-wtxt { display: block; min-width: 0; }
@@ -434,6 +436,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ar-ws { font-size: 13px; color: var(--muted); }
 .pf-pic.ar-mat { background: var(--surface-2); border: 1px solid var(--line); }
 .ar-center { text-align: center; }
+.ar-more { margin: 6px 0 0; min-height: 44px; }
 .ar-center .planbtn { margin-top: 0; }
 .ar-tree { position: relative; margin-top: 6px; }
 .ar-tree svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -1834,7 +1837,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-11-30 22:21</p>
+    <p class="buildline" id="buildLine">Version 2026-12-01 08:10</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -3517,7 +3520,7 @@ var WORLD_WATER = [
   // saved list (`gallery-ledger-artists`, by name). It is a saved copy, not part of a backup, and nothing depends on it.
   var AR_KEY = 'gallery-ledger-artists', AR_TTL = 90 * 864e5, AR_PART_TTL = 864e5, AR_MISS_TTL = 7 * 864e5;
   var arCache = null, arIO = null, arCards = [], arRun = 0, arWait = [], arJobs = {}, arFail = {};
-  var ars = { key: '', name: '', tok: 0, state: '' };
+  var ars = { key: '', name: '', tok: 0, state: '', all: false };
   var AR_HEAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M4.5 21c.6-4.2 3.6-6.4 7.5-6.4s6.9 2.2 7.5 6.4"/></svg>';
   function arStore() {
     if (!arCache) {
@@ -3866,7 +3869,13 @@ var WORLD_WATER = [
       if ((ya == null) !== (yb == null)) return ya == null ? 1 : -1;
       return (ya || 0) - (yb || 0) || norm(a.title).localeCompare(norm(b.title));
     });
-    kids.push(el('section', { class: 'pf-sec' }, el('h3', { text: 'In your collection' }), el('div', { class: 'ar-list' }, sorted.map(arWorkRow))));
+    var LIM = 3, col = el('section', { class: 'pf-sec' }, el('h3', { text: 'In your collection' }), el('div', { class: 'ar-list' }, (ars.all ? sorted : sorted.slice(0, LIM)).map(arWorkRow)));
+    if (sorted.length > LIM) {
+      var tgl = el('button', { type: 'button', class: 'link ar-more', 'aria-expanded': ars.all ? 'true' : 'false', text: ars.all ? 'Show fewer' : 'Show all ' + sorted.length + ' works' });
+      tgl.addEventListener('click', function () { ars.all = !ars.all; renderArtist(); });
+      col.append(el('div', { class: 'ar-center' }, tgl));
+    }
+    kids.push(col);
     if (ok) {
       var nbtn = el('button', { type: 'button', class: 'link planbtn', onclick: function () { openBrowseArtist(name, rec.qid, key); } });
       nbtn.append(arSearchIcon(), 'Notable works');
@@ -3902,7 +3911,7 @@ var WORLD_WATER = [
   function openArtist(key, name) {
     closePops(true);
     var sh = $('artistSheet'), tok = ++ars.tok;
-    ars.key = key; ars.name = norm(name); ars.state = '';
+    ars.key = key; ars.name = norm(name); ars.state = ''; ars.all = false;
     $('arsTitle').textContent = ars.name || 'Artist not set';
     sh.hidden = false;
     $('arsBody').scrollTop = 0;
