@@ -1850,7 +1850,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
       </div>
     </section>
     <p class="buildline buildname">Gallery Ledger</p>
-    <p class="buildline" id="buildLine">Version 2026-12-01 16:45</p>
+    <p class="buildline" id="buildLine">Version 2026-12-01 16:58</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -5673,12 +5673,15 @@ var WORLD_WATER = [
   function syncViewerFav() {
     var it = vz.item;
     var b = $('viewerFav');
-    b.hidden = !it;
-    if (!it) return;
-    b.setAttribute('aria-pressed', String(!!it.favorite));
-    b.replaceChildren(starIcon(!!it.favorite, 20));
+    // Opened from the edit page: the star is that page's own star (draftFav), saved when the page is saved.
+    var on = vz.form ? draftFav : !!(it && it.favorite);
+    b.hidden = !vz.form && !it;
+    if (b.hidden) return;
+    b.setAttribute('aria-pressed', String(on));
+    b.replaceChildren(starIcon(on, 20));
   }
   $('viewerFav').addEventListener('click', async function () {
+    if (vz.form) { draftFav = !draftFav; syncFormFav(); syncViewerFav(); return; }
     if (!vz.item) return;
     var next = await toggleFavorite(vz.item);
     if (next) { vz.item = next; syncViewerFav(); }
@@ -7946,6 +7949,7 @@ var WORLD_WATER = [
     vz.item = v.it || null;
     $('viewerDetails').hidden = !v.it;
     vz.slot = v.slot || 0;
+    vz.form = !!v.form;
     $('viewerChange').hidden = !v.slot;
     syncViewerFav();
     $('stageMsg').textContent = 'Loading photo…';
@@ -8128,6 +8132,7 @@ var WORLD_WATER = [
       src: draftSrc(draft.photos[i]),
       srcs: draft.photos.map(draftSrc),
       index: i,
+      form: true,
       title: norm($('f-title').value) || 'Untitled',
       sub: [norm($('f-artist').value), norm($('f-year').value)].filter(Boolean).join(', ')
     });
