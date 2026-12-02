@@ -1605,6 +1605,11 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .pf-col i { display: block; width: 100%; max-width: 26px; border-radius: 4px 4px 0 0; background: var(--muted); opacity: .5; }
 .pf-col span { font-size: 12px; color: var(--muted); padding-top: 4px; border-top: 2px solid var(--line); width: 100%; text-align: center; }
 .pf-empty { color: var(--muted); text-align: center; padding: 18px 0; }
+.pf-duerow { position: relative; }
+.pf-duex { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 44px; height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 24px; line-height: 1; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pf-duex:active { color: var(--ink); }
+.backup .btn.due { position: relative; }
+.backup .btn.due::after { content: ''; position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-sizing: content-box; }
 .pf-due { display: block; width: 100%; min-height: 44px; padding: 2px 8px; margin: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 1.45; color: var(--muted); text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pf-due b, .pf-due span { display: block; }
 .pf-due b { font-weight: 500; color: var(--ink); }
@@ -1856,7 +1861,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 08:05</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 08:20</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -7638,11 +7643,19 @@ var WORLD_WATER = [
     box.replaceChildren();
     if (!items.length) { box.append(el('p', { class: 'pf-empty', text: 'Add a work and your statistics appear here.' })); return; }
     // Backup due: say what the red dot means, and take you to the Backup section in Settings.
-    if (backupIsDue) box.append(el('button', { type: 'button', class: 'pf-due', onclick: function () {
-      openSettings();
-      var sb = $('settingsBody'), sec = document.querySelector('.backup');
-      sb.scrollTop += sec.getBoundingClientRect().top - sb.getBoundingClientRect().top - 8;
-    } }, el('b', { text: 'Time to back up your collection' }), el('span', { text: 'Tap here to save a copy' })));
+    if (backupIsDue && !backupNoticeHidden()) {
+      var dueRow = el('div', { class: 'pf-duerow' },
+        el('button', { type: 'button', class: 'pf-due', onclick: function () {
+          openSettings();
+          var sb = $('settingsBody'), sec = document.querySelector('.backup');
+          sb.scrollTop += sec.getBoundingClientRect().top - sb.getBoundingClientRect().top - 8;
+        } }, el('b', { text: 'Time to back up your collection' }), el('span', { text: 'Tap here to save a copy' })),
+        el('button', { type: 'button', class: 'pf-duex', 'aria-label': 'Hide this reminder for now', onclick: function () {
+          try { localStorage.setItem(BK_HIDE_KEY, String(Date.now())); } catch (e) { /* hidden until the Profile is opened again */ }
+          dueRow.remove();
+        } }, '\u00d7'));
+      box.append(dueRow);
+    }
     var seen = items.filter(function (i) { return i.status === 'seen'; }).length, total = items.length;
     box.append(
       el('div', { class: 'pf-top' }, el('div', {}, el('b', { text: String(total) }), el('span', { text: total === 1 ? 'Work' : 'Works' })),
@@ -8844,7 +8857,10 @@ var WORLD_WATER = [
   /* ---------- backup bookkeeping ---------- */
   var BK_KEY = 'gallery-ledger-last-backup', pendingBackup = null, backupIsDue = false;
   function lastBackup() { try { var v = JSON.parse(localStorage.getItem(BK_KEY) || 'null'); return v && typeof v.t === 'number' ? v : null; } catch (e) { return null; } }
-  function markBackedUp(count, lite) { try { localStorage.setItem(BK_KEY, JSON.stringify({ t: Date.now(), count: count, lite: lite === true })); } catch (e) { /* just not remembered */ } updateBackupStatus(); }
+  // The X on the Profile notice hides the notice for a week (the red dots stay); saving a backup brings it back to normal.
+  var BK_HIDE_KEY = 'gallery-ledger-backup-notice-hidden';
+  function backupNoticeHidden() { try { return Date.now() - (+localStorage.getItem(BK_HIDE_KEY) || 0) < 7 * 86400000; } catch (e) { return false; } }
+  function markBackedUp(count, lite) { try { localStorage.setItem(BK_KEY, JSON.stringify({ t: Date.now(), count: count, lite: lite === true })); localStorage.removeItem(BK_HIDE_KEY); } catch (e) { /* just not remembered */ } updateBackupStatus(); }
   function ago(t) {
     var d = Math.floor((Date.now() - t) / 86400000);
     return d < 1 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago';
@@ -8853,7 +8869,8 @@ var WORLD_WATER = [
     var el = $('backupLast'), btn = $('profileBtn'), gear = $('settingsBtn');
     if (!el || !btn) return;
     var last = lastBackup(), n = items.length, due = false, text = '';
-    if (!n) { backupIsDue = false; el.textContent = ''; el.className = 'backup-last'; btn.classList.remove('due'); gear.classList.remove('due'); return; }
+    var exp = $('exportBtn');
+    if (!n) { backupIsDue = false; el.textContent = ''; el.className = 'backup-last'; btn.classList.remove('due'); gear.classList.remove('due'); if (exp) exp.classList.remove('due'); return; }
     if (!last) { text = 'You have not saved a backup yet.'; due = n >= 3; }
     else {
       var added = items.filter(function (x) { return typeof x.createdAt === 'number' && x.createdAt > last.t; }).length;
@@ -8865,6 +8882,7 @@ var WORLD_WATER = [
     el.className = 'backup-last' + (due ? ' due' : '');
     btn.classList.toggle('due', due);
     gear.classList.toggle('due', due);
+    if (exp) exp.classList.toggle('due', due);
   }
   $('saveBackupBtn').addEventListener('click', async function () {
     if (!pendingBackup) return;
