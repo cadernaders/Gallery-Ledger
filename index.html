@@ -1864,7 +1864,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 19:59</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 20:41</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -7220,7 +7220,10 @@ var WORLD_WATER = [
         'and "confidence" ("high" only if you are sure which single work this is, otherwise "low"). ' +
         'If confidence is low, leave every field except "confidence" empty. An empty string is better than a wrong answer.';
 
+      if (sampleFn.wiki && !after) opts.list = true; // when several works fit, Wikidata hands back a few to pick from
       var data = await sampleFn.json(prompt, opts);
+      if (draft !== forDraft) return;
+      if (data && data.choices && data.choices.length) { note.textContent = ''; showWikiChoices(data.choices); return; }
       var sure = data && String(data.confidence).toLowerCase() === 'high';
       if (!sure) {
         if (after) { note.textContent = afterPickNote(pre, 0, ask.museum); return; }
@@ -9058,7 +9061,20 @@ var WORLD_WATER = [
     }
     return '';
   }
-  async function wikiLookup(title, artist, qid) {
+  // Several works fit: hand back the best few so the owner can pick one (the list is shown by showWikiChoices). Nothing is chosen here.
+  async function wdChoices(scored) {
+    var top = scored.filter(function (x) { return /^Q\d+$/.test(x.e.id || ''); }).slice(0, 4);
+    if (!top.length) return null;
+    var mIds = [];
+    top.forEach(function (x) { var m = wdIds(x.e, 'P195')[0]; if (m && mIds.indexOf(m) < 0) mIds.push(m); });
+    var mEnts = mIds.length ? await wdEntities(mIds) : {};
+    return { choices: top.map(function (x) {
+      var m = wdIds(x.e, 'P195')[0], ml = m && mEnts[m] ? wdLabel(mEnts[m]) : '', img = '';
+      try { var pc = wdClaims(x.e, 'P18')[0]; img = pc && typeof pc.mainsnak.datavalue.value === 'string' ? pc.mainsnak.datavalue.value : ''; } catch (e) { img = ''; }
+      return { id: x.e.id, title: cleanWdName(wdLabel(x.e)), artist: cleanWdName(x.names[0] || ''), year: wdYear(x.e), museum: /unknown value|no value/i.test(ml) ? '' : cleanWdName(ml), img: img };
+    }) };
+  }
+  async function wikiLookup(title, artist, qid, wantList) {
     title = norm(title); artist = norm(artist);
     var best, linked;
     if (qid) {
@@ -9096,9 +9112,9 @@ var WORLD_WATER = [
     best = scored[0];
     if (!artist) {
       var exact = scored.filter(function (x) { return x.t === 2; });
-      if (best.t !== 2 || exact.length !== 1) return null; // a bare title is too ambiguous
+      if (best.t !== 2 || exact.length !== 1) return wantList ? await wdChoices(scored) : null; // a bare title is too ambiguous: never guess, offer a list when asked
     } else if (scored.length > 1 && scored[1].score === best.score && wdFold(wdLabel(scored[1].e)) === wdFold(wdLabel(best.e)) && wdYear(scored[1].e) !== wdYear(best.e)) {
-      return null; // two works with the same title and artist: do not guess
+      return wantList ? await wdChoices(scored) : null; // two works with the same title and artist: do not guess
     }
     }
     var e = best.e;
@@ -9140,7 +9156,7 @@ var WORLD_WATER = [
   var wikiAdapter = {
     wiki: true,
     limits: async function () { return { images: false }; },
-    json: async function () { var t = $('f-title').value; return wikiLookup(t, $('f-artist').value, RECOG.qid && norm(t) === RECOG.qidTitle ? RECOG.qid : ''); }
+    json: async function (prompt, o) { var t = $('f-title').value; return wikiLookup(t, $('f-artist').value, RECOG.qid && norm(t) === RECOG.qidTitle ? RECOG.qid : '', !!(o && o.list)); }
   };
   function aiOn() { return !!sampleFn && !sampleFn.wiki; }
 
@@ -9287,6 +9303,32 @@ var WORLD_WATER = [
       });
       return top;
     } catch (e) { return []; }
+  }
+  // Wikidata found several works with that title: same list look as the others, and a tap is the owner's "yes".
+  function showWikiChoices(list) {
+    var out = $('recogOut');
+    out.replaceChildren();
+    out.append(el('p', { text: 'Several works have that title. Is it one of these?' }));
+    list.forEach(function (c) {
+      var thumb = c.img ? el('img', { class: 'recog-thumb', alt: '', loading: 'lazy', src: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(c.img) + '?width=160' }) : el('div', { class: 'recog-thumb' });
+      thumb.addEventListener('error', function () { thumb.replaceWith(el('div', { class: 'recog-thumb' })); });
+      var b = el('button', { type: 'button', class: 'recog-pick' }, thumb, el('div', { class: 'recog-txt' }, el('strong', { text: c.title }), el('span', { text: [c.artist, c.year, c.museum].filter(Boolean).join(' \u00b7 ') })));
+      b.addEventListener('click', function () {
+        $('f-title').value = c.title; $('f-title').dispatchEvent(new Event('input', { bubbles: true }));
+        RECOG.qid = c.id; RECOG.qidTitle = norm(c.title);
+        draft.wikidataId = c.id; draft.wikidataTitle = norm(c.title);
+        if (c.artist) { $('f-artist').value = c.artist; $('f-artist').dispatchEvent(new Event('input', { bubbles: true })); }
+        out.hidden = true; out.replaceChildren();
+        $('autofillNote').textContent = 'Found it. Filling in the rest\u2026';
+        $('autofillBtn').click();
+      });
+      out.append(b);
+    });
+    var none = el('button', { type: 'button', class: 'recog-none', text: 'None of these' });
+    none.addEventListener('click', function () { out.hidden = true; out.replaceChildren(); $('autofillNote').textContent = 'Add the artist to narrow it down, then tap Autofill details.'; });
+    out.append(none);
+    out.hidden = false;
+    try { $('autofillRow').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* the list is still there */ }
   }
   function afterPickNote(n, extra, museum) {
     var total = n + extra;
