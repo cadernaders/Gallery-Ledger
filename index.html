@@ -1865,7 +1865,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 23:30</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 23:50</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -7203,12 +7203,12 @@ var WORLD_WATER = [
         var typedTitle = norm($('f-title').value);
         var wp = sampleFn.json('', { list: true }).then(function (r) { return { r: r }; }, function (e) { return { e: e }; });
         var cands = await museumLookup($('f-title').value, $('f-artist').value);
-        var wres = cands.length ? await Promise.race([wp, new Promise(function (ok) { setTimeout(function () { ok(null); }, 3000); })]) : await wp;
+        var wres = cands.length ? await Promise.race([wp, new Promise(function (ok) { setTimeout(function () { ok(null); }, 7000); })]) : await wp; // Wikidata is slow for a title with hundreds of namesakes ("Self-Portrait"): give it up to 7 more seconds
         if (draft !== forDraft) return; // another work was opened meanwhile
         var wdata = wres && wres.r, wrows = [];
         if (wdata && wdata.choices) wrows = wdata.choices;
         else if (wdata && String(wdata.confidence).toLowerCase() === 'high' && /^Q\d+$/.test(wdata.wikidataId || '')) wrows = [{ id: wdata.wikidataId, title: wdata.title, artist: wdata.artist, year: wdata.year, museum: wdata.museum, img: wdata.img || '', links: wdata.links || 0 }];
-        var wsaid = !wres ? 'did not answer' : (wres.e ? 'did not answer' : (wrows.length ? '' : 'nothing close'));
+        var wsaid = !wres ? 'was too slow' : (wres.e ? 'did not answer' : (wrows.length ? '' : 'nothing close'));
         if (cands.length || (wdata && wdata.choices)) { note.textContent = ''; showMatches(cands, wrows, wsaid, typedTitle); return; }
         if (wres && wres.e) throw wres.e; // nothing from the museums and Wikidata failed: the usual message below
         earlyData = wdata; haveEarly = true; // a single sure Wikidata match with no museum match fills in as before
