@@ -1865,7 +1865,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 23:00</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 23:30</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -9227,7 +9227,7 @@ var WORLD_WATER = [
   function musCmDims(v) {
     var t = musText(v, 300), m = /Unframed:\s*([^;(]+)/i.exec(t);
     var part = (m ? m[1] : t.split('(')[0].replace(/^[A-Za-z ]+:\s*/, '')).trim().replace(/\s+x\s+/gi, ' × ');
-    return /cm/.test(part) ? part.slice(0, 80) : '';
+    return /cm/i.test(part) ? part.replace(/\s*cm\b/gi, '').trim().slice(0, 76) + ' cm' : ''; // "15cm x 14.3cm" -> "15 × 14.3 cm", the same look for every museum
   }
   async function musGet(url, signal) {
     var r = await fetch(url, { signal: signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); // a plain GET with no extra headers, so the browser needs no pre-check
@@ -9295,9 +9295,9 @@ var WORLD_WATER = [
   }
   /* Smithsonian art museums (National Portrait Gallery, American Art Museum, Hirshhorn, Freer, African Art), through the owner's own
      private go-between (tools/smithsonian-worker.js on Cloudflare), because the Smithsonian wants a free key and a key must never sit in this file.
-     SMI_URL is that go-between's web address (not a secret). While it is empty this museum is simply not asked and nothing about the list changes.
+     SMI_URL is that go-between's web address (not a secret; set 2 Dec 23:25). If it is ever emptied this museum is simply not asked and nothing about the list changes.
      The app sends only the plain title and artist text to it. Everything that comes back is untrusted, as with the other museums. */
-  var SMI_URL = '';
+  var SMI_URL = 'https://placard-smithsonian.cadesever.workers.dev/';
   var SMI_UNITS = {
     NPG: { name: 'National Portrait Gallery (Washington)', city: 'Washington, D.C.', country: 'United States', lat: 38.8979, lng: -77.0230 },
     SAAM: { name: 'Smithsonian American Art Museum', city: 'Washington, D.C.', country: 'United States', lat: 38.8979, lng: -77.0230 },
@@ -9307,7 +9307,8 @@ var WORLD_WATER = [
   };
   MUSEUMS.smi = { name: 'Smithsonian' }; // only the name shown in the "Searched:" line; each work carries its own museum (SMI_UNITS)
   function musOf(c) { return (c.unit && SMI_UNITS[c.unit]) || MUSEUMS[c.src]; }
-  function smiName(v) { return musFlip(musText(v, 120).replace(/\s*\(.*$/, '').replace(/,?\s*\d{4}.*$/, '').trim()); } // "Sargent, John Singer, 1856-1925" -> "John Singer Sargent"
+  // "Sargent, John Singer, 1856-1925" -> "John Singer Sargent"; "Frank Duveneck, 9 Oct 1848 - 3 Jan 1919" -> "Frank Duveneck" (the real answer carries full dates)
+  function smiName(v) { return musFlip(musText(v, 120).replace(/\s*\(.*$/, '').replace(/,\s*(?:b\.|d\.|c\.|ca\.|born|died|active)?\s*\d.*$/i, '').trim()); }
   function smiLabelled(list, re) { // the first entry of a freetext list whose label matches, as plain text
     var hit = (Array.isArray(list) ? list : []).filter(function (x) { return x && typeof x === 'object' && re.test(String(x.label || '')); })[0];
     return hit ? musText(hit.content, 300) : '';
