@@ -1250,6 +1250,7 @@ body.is-empty #stats { display: none; }
 .wp-suggest { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); justify-content: space-between; flex-wrap: nowrap; }
 .recog-out { flex-basis: 100%; display: grid; gap: 8px; margin-top: 4px; }
 .recog-out p { margin: 0; font-size: 13px; color: var(--muted); }
+.recog-out p.recog-src { font-size: 12px; opacity: .8; }
 .recog-pick { display: grid; grid-template-columns: 52px 1fr; align-items: center; column-gap: 12px; text-align: left; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: inherit; color: var(--ink); cursor: pointer; }
 .recog-txt { display: grid; gap: 2px; min-width: 0; }
 .recog-thumb { width: 52px; height: 64px; border-radius: 6px; object-fit: cover; background: color-mix(in srgb, var(--line) 55%, var(--surface)); display: block; }
@@ -1863,7 +1864,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 19:42</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 19:51</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -9223,9 +9224,10 @@ var WORLD_WATER = [
       title = norm(title).slice(0, 160); artist = cleanWdName(norm(artist)).slice(0, 120);
       if (!title || navigator.onLine === false) return [];
       var ac = new AbortController(), timer = setTimeout(function () { ac.abort(); }, MUS_WAIT);
-      var res;
+      var res, said = { met: false, aic: false }; // did each museum actually answer? (shown quietly under the list)
       try {
-        res = await Promise.all([musMet(title, artist, ac.signal).catch(function () { return []; }), musAic(title, artist, ac.signal).catch(function () { return []; })]);
+        res = await Promise.all([musMet(title, artist, ac.signal).then(function (l) { said.met = true; return l; }).catch(function () { return []; }),
+          musAic(title, artist, ac.signal).then(function (l) { said.aic = true; return l; }).catch(function () { return []; })]);
       } finally { clearTimeout(timer); }
       var seen = {}, ranked = [];
       res.forEach(function (list) {
@@ -9245,7 +9247,12 @@ var WORLD_WATER = [
         });
       });
       ranked.sort(function (a, b) { return b.rank - a.rank; });
-      return ranked.slice(0, 4);
+      var top = ranked.slice(0, 4);
+      top.report = ['met', 'aic'].map(function (k) {
+        var n = ranked.filter(function (c) { return c.src === k; }).length;
+        return MUSEUMS[k].name + (said[k] ? (n ? '' : ': nothing close') : ': did not answer');
+      });
+      return top;
     } catch (e) { return []; }
   }
   function afterPickNote(n, extra, museum) {
@@ -9268,6 +9275,7 @@ var WORLD_WATER = [
     var none = el('button', { type: 'button', class: 'recog-none', text: 'None of these' });
     none.addEventListener('click', function () { out.hidden = true; out.replaceChildren(); runAutofill({ skipMuseum: true }); }); // back to today's Wikidata autofill
     out.append(none);
+    if (cands.report) out.append(el('p', { class: 'recog-src', text: 'Searched: ' + cands.report.join(' \u00b7 ') })); // which museums answered
     out.hidden = false;
     try { $('autofillRow').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* the list is still there; just scroll */ } // the sheet scrolls: bring the list into view
   }
