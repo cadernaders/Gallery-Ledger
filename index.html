@@ -1865,7 +1865,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 21:32</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 22:21</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -7207,7 +7207,7 @@ var WORLD_WATER = [
         if (draft !== forDraft) return; // another work was opened meanwhile
         var wdata = wres && wres.r, wrows = [];
         if (wdata && wdata.choices) wrows = wdata.choices;
-        else if (wdata && String(wdata.confidence).toLowerCase() === 'high' && /^Q\d+$/.test(wdata.wikidataId || '')) wrows = [{ id: wdata.wikidataId, title: wdata.title, artist: wdata.artist, year: wdata.year, museum: wdata.museum, img: '' }];
+        else if (wdata && String(wdata.confidence).toLowerCase() === 'high' && /^Q\d+$/.test(wdata.wikidataId || '')) wrows = [{ id: wdata.wikidataId, title: wdata.title, artist: wdata.artist, year: wdata.year, museum: wdata.museum, img: wdata.img || '', links: wdata.links || 0 }];
         var wsaid = !wres ? 'did not answer' : (wres.e ? 'did not answer' : (wrows.length ? '' : 'nothing close'));
         if (cands.length || (wdata && wdata.choices)) { note.textContent = ''; showMatches(cands, wrows, wsaid, typedTitle); return; }
         if (wres && wres.e) throw wres.e; // nothing from the museums and Wikidata failed: the usual message below
@@ -9090,7 +9090,7 @@ var WORLD_WATER = [
     return { choices: top.map(function (x) {
       var m = wdIds(x.e, 'P195')[0], ml = m && mEnts[m] ? wdLabel(mEnts[m]) : '', img = '';
       try { var pc = wdClaims(x.e, 'P18')[0]; img = pc && typeof pc.mainsnak.datavalue.value === 'string' ? pc.mainsnak.datavalue.value : ''; } catch (e) { img = ''; }
-      return { id: x.e.id, title: cleanWdName(wdLabel(x.e)), artist: cleanWdName(x.names[0] || ''), year: wdYear(x.e), museum: /unknown value|no value/i.test(ml) ? '' : cleanWdName(ml), img: img };
+      return { id: x.e.id, title: cleanWdName(wdLabel(x.e)), artist: cleanWdName(x.names[0] || ''), year: wdYear(x.e), museum: /unknown value|no value/i.test(ml) ? '' : cleanWdName(ml), img: img, links: Object.keys(x.e.sitelinks || {}).length };
     }) };
   }
   async function wikiLookup(title, artist, qid, wantList) {
@@ -9143,6 +9143,8 @@ var WORLD_WATER = [
     var genreIds = wdIds(e, 'P136');
     var more = await wdEntities(matIds.concat(mvIds, genreIds, museumId ? [museumId] : []));
     var data = { title: wdLabel(e), artist: best.names[0] || '', year: wdYear(e), confidence: 'high', wikidataId: /^Q\d+$/.test(e.id || '') ? e.id : (qid || '') };
+    data.links = Object.keys(e.sitelinks || {}).length; // how many Wikipedias cover it: a fame signal for ranking the list
+    try { var p18 = wdClaims(e, 'P18')[0]; data.img = p18 && typeof p18.mainsnak.datavalue.value === 'string' ? p18.mainsnak.datavalue.value : ''; } catch (imgErr) { data.img = ''; }
     data.medium = wdMedium(matIds.map(function (id) { return wdLabel(more[id]); }));
     var mvLabels = mvIds.map(function (id) { return wdLabel(more[id]); });
     if (!mvLabels.length && creatorId && linked[creatorId]) {
@@ -9332,11 +9334,22 @@ var WORLD_WATER = [
   // Up to five rows. A tap is the owner's "yes"; nothing changes before it.
   function showMatches(mus, wrows, wsaid, typed) {
     var out = $('recogOut'), rows = [];
-    mus.forEach(function (c) { rows.push({ m: c, rank: c.rank }); });
+    // Ranking: how well the title matches comes first (exact, contains, most words); inside the same tier the more famous work goes first
+    // (the number of Wikipedias that cover it, from Wikidata); a museum row that is the same work as a Wikidata row inherits that fame and,
+    // when the museum has no picture of its own (it is still in copyright), shows Wikidata's Commons picture instead.
+    function wdPic(f) { return f ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f) + '?width=160' : ''; }
+    var used = {};
+    mus.forEach(function (c) {
+      var same = wrows.filter(function (w) { return normKey(c.title) === normKey(w.title) && (!c.artist || !w.artist || wdArtistMatches(c.artist, w.artist) || wdArtistMatches(w.artist, c.artist)); });
+      same.forEach(function (w) { used[w.id] = 1; });
+      var fame = same.reduce(function (m, w) { return Math.max(m, w.links || 0); }, 0);
+      var pic = same.filter(function (w) { return w.img; })[0];
+      var tier = Math.max(Math.floor((c.score || 0) / 10), 1), pos = tier * 100 - (c.rank || 0);
+      rows.push({ m: c, wimg: !c.img && pic ? pic.img : '', rank: tier * 1000 + Math.min(fame, 500) + 10 - pos * 0.1 }); // a museum row gets a small head start over an unknown work
+    });
     wrows.forEach(function (w, i) {
-      var dup = mus.some(function (c) { return normKey(c.title) === normKey(w.title) && (!c.artist || !w.artist || wdArtistMatches(c.artist, w.artist) || wdArtistMatches(w.artist, c.artist)); });
-      if (dup) return;
-      rows.push({ w: w, rank: Math.max(musTitleScore(w.title, typed), 1) * 100 - i - 0.5 }); // on a tie the museum row comes first
+      if (used[w.id]) return; // the museum row already shows this work (the museum knows more: size, medium)
+      rows.push({ w: w, rank: Math.max(musTitleScore(w.title, typed), 1) * 1000 + Math.min(w.links || 0, 500) - i * 0.1 - 0.05 });
     });
     rows.sort(function (a, b) { return b.rank - a.rank; });
     rows = rows.slice(0, 5);
@@ -9345,7 +9358,7 @@ var WORLD_WATER = [
     out.append(el('p', { text: onlyWiki ? 'Several works have that title. Is it one of these?' : 'Is it one of these?' }));
     rows.forEach(function (r) {
       var c = r.m || r.w, src = r.m ? MUSEUMS[c.src].name : '';
-      var img = r.m ? c.img : (c.img ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(c.img) + '?width=160' : '');
+      var img = r.m ? (c.img || wdPic(r.wimg)) : wdPic(c.img);
       var thumb = img ? el('img', { class: 'recog-thumb', alt: '', loading: 'lazy', src: img }) : el('div', { class: 'recog-thumb' });
       thumb.addEventListener('error', function () { thumb.replaceWith(el('div', { class: 'recog-thumb' })); }); // no picture: a quiet blank
       var line = r.m ? [c.artist, c.year, src] : [c.artist, c.year, c.museum, 'Wikidata'];
