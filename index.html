@@ -1864,7 +1864,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 19:51</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 19:59</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -9144,52 +9144,38 @@ var WORLD_WATER = [
   };
   function aiOn() { return !!sampleFn && !sampleFn.wiki; }
 
-  /* ---------- museum collections lookup (Metropolitan Museum of Art, Art Institute of Chicago) ----------
+  /* ---------- museum collections lookup (Art Institute of Chicago, Cleveland, National Gallery of Denmark, V&A) ----------
      ONE lookup shared by Autofill details and Scan label (a label scan clicks Autofill details once the label is read).
      Free and open: no account, no key. Only the plain title and artist text is sent, only when one of those two buttons is tapped,
      and nothing runs in the background. Everything that comes back is untrusted: it is shown with textContent only, images are
      accepted only from each museum's own picture address, and nothing changes until you tap a match. Offline, a database being
-     down or no match: it returns an empty list and the normal Wikidata autofill carries on, with no message. */
+     down or no match: it returns an empty list and the normal Wikidata autofill carries on, with no message.
+     The Met was tried first and dropped: from the owner's phone its search never answered (2 Dec, most likely it does not allow web pages). */
   var MUSEUMS = {
-    met: { name: 'Metropolitan Museum of Art', city: 'New York', country: 'United States', lat: 40.7794, lng: -73.9632 },
-    aic: { name: 'Art Institute of Chicago', city: 'Chicago', country: 'United States', lat: 41.8796, lng: -87.6237 }
+    aic: { name: 'Art Institute of Chicago', city: 'Chicago', country: 'United States', lat: 41.8796, lng: -87.6237 },
+    cle: { name: 'Cleveland Museum of Art', city: 'Cleveland', country: 'United States', lat: 41.5089, lng: -81.6119 },
+    smk: { name: 'National Gallery of Denmark', city: 'Copenhagen', country: 'Denmark', lat: 55.6886, lng: 12.5786 },
+    vam: { name: 'Victoria and Albert Museum', city: 'London', country: 'United Kingdom', lat: 51.4966, lng: -0.1722 }
   };
   var MUS_WAIT = 9000; // the whole lookup gives up after this many milliseconds
   var MUS_STOP = ['the', 'a', 'an', 'of', 'and', 'de', 'la', 'le', 'il', 'der', 'die', 'das'];
   // Plain text only: no tags, no control characters, capped length.
   function musText(v, max) { return String(v == null ? '' : v).replace(/<[^>]*>/g, ' ').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 160); }
+  function musArtist(v) { var n = cleanWdName(musText(v, 120)); return /^(unknown|anonymous|unidentified)\b/i.test(n) ? '' : n; }
+  // "Gogh, Vincent van" -> "Vincent van Gogh"
+  function musFlip(n) { var m = /^([^,]+),\s*([^,]+)$/.exec(n); return m ? m[2] + ' ' + m[1] : n; }
+  // Dimensions in centimetres only, as "73 × 92 cm" (the metric part of what the museum prints; the unframed size when both are given).
+  function musCmDims(v) {
+    var t = musText(v, 300), m = /Unframed:\s*([^;(]+)/i.exec(t);
+    var part = (m ? m[1] : t.split('(')[0].replace(/^[A-Za-z ]+:\s*/, '')).trim().replace(/\s+x\s+/gi, ' × ');
+    return /cm/.test(part) ? part.slice(0, 80) : '';
+  }
   async function musGet(url, signal) {
     var r = await fetch(url, { signal: signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); // a plain GET with no extra headers, so the browser needs no pre-check
     if (!r.ok) throw new Error('museum ' + r.status);
     return r.json();
   }
-  function musNum(x) { x = Number(x); return isFinite(x) && x > 0 ? Math.round(x * 10) / 10 : 0; }
-  function musMetDims(o) {
-    var list = Array.isArray(o.measurements) ? o.measurements : [], m = null, i;
-    for (i = 0; i < list.length; i++) { if (list[i] && list[i].elementName === 'Overall') { m = list[i]; break; } }
-    if (!m) m = list[0];
-    var em = m && m.elementMeasurements;
-    if (!em) return '';
-    var h = musNum(em.Height), w = musNum(em.Width), d = musNum(em.Depth);
-    if (!h && !w) return '';
-    return [h, w, d].filter(Boolean).join(' × ') + ' cm';
-  }
-  async function musMet(title, artist, signal) {
-    var base = 'https://collectionapi.metmuseum.org/public/collection/v1/';
-    var s = await musGet(base + 'search?q=' + encodeURIComponent(artist ? title + ' ' + artist : title) + (artist ? '' : '&title=true'), signal);
-    var ids = (s && Array.isArray(s.objectIDs) ? s.objectIDs : []).filter(function (n) { return Number.isInteger(n) && n > 0; }).slice(0, 16);
-    var objs = await Promise.all(ids.map(function (id) { return musGet(base + 'objects/' + id, signal).catch(function () { return null; }); }));
-    var out = [];
-    objs.forEach(function (o) {
-      if (!o || typeof o !== 'object') return;
-      var t = cleanWdName(musText(o.title, 200));
-      if (!t) return;
-      var img = o.isPublicDomain === true && /^https:\/\/images\.metmuseum\.org\//.test(String(o.primaryImageSmall || '')) ? String(o.primaryImageSmall) : '';
-      out.push({ src: 'met', id: String(o.objectID), title: t, artist: cleanWdName(musText(String(o.artistDisplayName || '').split('|')[0], 120)),
-        year: musText(o.objectDate, 40), medium: musText(o.medium, 120), dims: musMetDims(o), img: img });
-    });
-    return out;
-  }
+  // Each adapter returns candidates { src, id, title, artist, year, medium, dims, img } and throws if the museum does not answer.
   async function musAic(title, artist, signal) {
     var url = 'https://api.artic.edu/api/v1/artworks/search?q=' + encodeURIComponent(artist ? title + ' ' + artist : title) + '&limit=20&fields=id,title,artist_title,date_display,medium_display,dimensions,image_id,is_public_domain';
     var s = await musGet(url, signal), out = [];
@@ -9197,13 +9183,58 @@ var WORLD_WATER = [
       if (!a || typeof a !== 'object') return;
       var t = cleanWdName(musText(a.title, 200));
       if (!t) return;
-      var dims = musText(a.dimensions, 160).split('(')[0].trim();
       var img = a.is_public_domain === true && /^[0-9a-f-]{20,40}$/i.test(String(a.image_id || '')) ? 'https://www.artic.edu/iiif/2/' + a.image_id + '/full/200,/0/default.jpg' : '';
-      out.push({ src: 'aic', id: String(a.id), title: t, artist: cleanWdName(musText(a.artist_title, 120)), year: musText(a.date_display, 40),
-        medium: musText(a.medium_display, 120), dims: /cm/.test(dims) ? dims.slice(0, 80) : '', img: img });
+      out.push({ src: 'aic', id: String(a.id), title: t, artist: musArtist(a.artist_title), year: musText(a.date_display, 40),
+        medium: musText(a.medium_display, 120), dims: musCmDims(a.dimensions), img: img });
     });
     return out;
   }
+  async function musCle(title, artist, signal) {
+    var url = 'https://openaccess-api.clevelandart.org/api/artworks/?title=' + encodeURIComponent(title) + '&limit=20&fields=id,title,creators,creation_date,technique,measurements,share_license_status,images';
+    var s = await musGet(url, signal), out = [];
+    (s && Array.isArray(s.data) ? s.data : []).forEach(function (a) {
+      if (!a || typeof a !== 'object') return;
+      var t = cleanWdName(musText(a.title, 200));
+      if (!t) return;
+      var who = Array.isArray(a.creators) && a.creators[0] ? musText(a.creators[0].description, 160).replace(/\s*\(.*$/, '') : ''; // "Name (Dutch, 1853–1890)"
+      var tech = musText(a.technique, 120), w = a.images && a.images.web && a.images.web.url;
+      var img = a.share_license_status === 'CC0' && /^https:\/\/openaccess-cdn\.clevelandart\.org\//.test(String(w || '')) ? String(w) : '';
+      out.push({ src: 'cle', id: String(a.id), title: t, artist: musArtist(who), year: musText(a.creation_date, 40),
+        medium: tech ? tech.charAt(0).toUpperCase() + tech.slice(1) : '', dims: musCmDims(a.measurements), img: img });
+    });
+    return out;
+  }
+  async function musSmk(title, artist, signal) {
+    var url = 'https://api.smk.dk/api/v1/art/search/?keys=' + encodeURIComponent(artist ? title + ' ' + artist : title) + '&offset=0&rows=20&lang=en';
+    var s = await musGet(url, signal), out = [];
+    (s && Array.isArray(s.items) ? s.items : []).forEach(function (o) {
+      if (!o || typeof o !== 'object') return;
+      var t = cleanWdName(musText(o.titles && o.titles[0] && o.titles[0].title, 200));
+      if (!t) return;
+      var cr = o.production && o.production[0] && o.production[0].creator;
+      var yr = o.production_date && o.production_date[0] && o.production_date[0].period;
+      var tq = Array.isArray(o.techniques) ? o.techniques[0] : '';
+      if (tq && typeof tq === 'object') tq = tq.technique || tq.name || '';
+      var th = String(o.image_thumbnail || '');
+      var img = o.public_domain === true && /^https:\/\/[a-z0-9.-]+\.smk\.dk\//i.test(th) ? th.replace('!1024,', '!200,') : ''; // a small copy of the picture
+      out.push({ src: 'smk', id: String(o.object_number || o.id || t), title: t, artist: musArtist(musFlip(musText(cr, 120))), year: musText(yr, 40),
+        medium: musText(tq, 120), dims: '', img: img });
+    });
+    return out;
+  }
+  async function musVam(title, artist, signal) {
+    var url = 'https://api.vam.ac.uk/v2/objects/search?q=' + encodeURIComponent(artist ? title + ' ' + artist : title) + '&page_size=20';
+    var s = await musGet(url, signal), out = [];
+    (s && Array.isArray(s.records) ? s.records : []).forEach(function (r) {
+      if (!r || typeof r !== 'object') return;
+      var t = cleanWdName(musText(r._primaryTitle, 200));
+      if (!t) return;
+      // The V&A's pictures are not all free to reuse, so none is shown; its search has no medium or size.
+      out.push({ src: 'vam', id: String(r.systemNumber || t), title: t, artist: musArtist(r._primaryMaker && r._primaryMaker.name), year: musText(r._primaryDate, 40), medium: '', dims: '', img: '' });
+    });
+    return out;
+  }
+  var MUS_SOURCES = [['aic', musAic], ['cle', musCle], ['smk', musSmk], ['vam', musVam]]; // add a museum here, in MUSEUMS, and as one more adapter above
   function musToks(s) {
     var t = normKey(s).replace(/[^\p{L}\p{N} ]+/gu, ' ').split(' ').filter(function (x) { return x && MUS_STOP.indexOf(x) < 0; });
     return t.length ? t : [normKey(s)].filter(Boolean);
@@ -9218,16 +9249,18 @@ var WORLD_WATER = [
     var hit = tt.filter(function (w) { return ct.indexOf(w) >= 0; }).length;
     return hit / tt.length >= 0.6 ? 1 : 0;
   }
-  // Never throws: returns up to four candidates, best first, mixing the two museums when scores are level.
+  // Never throws: returns up to four candidates, best first, the museums taking turns when scores are level.
+  // The list also carries .report, one short phrase per museum saying whether it answered (shown quietly under the list).
   async function museumLookup(title, artist) {
     try {
       title = norm(title).slice(0, 160); artist = cleanWdName(norm(artist)).slice(0, 120);
       if (!title || navigator.onLine === false) return [];
       var ac = new AbortController(), timer = setTimeout(function () { ac.abort(); }, MUS_WAIT);
-      var res, said = { met: false, aic: false }; // did each museum actually answer? (shown quietly under the list)
+      var res, said = {};
       try {
-        res = await Promise.all([musMet(title, artist, ac.signal).then(function (l) { said.met = true; return l; }).catch(function () { return []; }),
-          musAic(title, artist, ac.signal).then(function (l) { said.aic = true; return l; }).catch(function () { return []; })]);
+        res = await Promise.all(MUS_SOURCES.map(function (src) {
+          return src[1](title, artist, ac.signal).then(function (l) { said[src[0]] = true; return l; }).catch(function () { return []; });
+        }));
       } finally { clearTimeout(timer); }
       var seen = {}, ranked = [];
       res.forEach(function (list) {
@@ -9242,14 +9275,14 @@ var WORLD_WATER = [
           var k = c.src + ':' + c.id;
           if (seen[k]) return;
           seen[k] = 1;
-          c.rank = Math.floor(c.score / 10) * 100 - pos++; // within a tier the two museums take turns
+          c.rank = Math.floor(c.score / 10) * 100 - pos++; // within a tier the museums take turns
           ranked.push(c);
         });
       });
       ranked.sort(function (a, b) { return b.rank - a.rank; });
       var top = ranked.slice(0, 4);
-      top.report = ['met', 'aic'].map(function (k) {
-        var n = ranked.filter(function (c) { return c.src === k; }).length;
+      top.report = MUS_SOURCES.map(function (src) {
+        var k = src[0], n = ranked.filter(function (c) { return c.src === k; }).length;
         return MUSEUMS[k].name + (said[k] ? (n ? '' : ': nothing close') : ': did not answer');
       });
       return top;
@@ -9266,7 +9299,7 @@ var WORLD_WATER = [
     out.append(el('p', { text: 'Is it one of these?' }));
     cands.forEach(function (c) {
       var M = MUSEUMS[c.src];
-      var thumb = c.img ? el('img', { class: 'recog-thumb', alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', src: c.img }) : el('div', { class: 'recog-thumb' });
+      var thumb = c.img ? el('img', { class: 'recog-thumb', alt: '', loading: 'lazy', src: c.img }) : el('div', { class: 'recog-thumb' });
       thumb.addEventListener('error', function () { thumb.replaceWith(el('div', { class: 'recog-thumb' })); });
       var b = el('button', { type: 'button', class: 'recog-pick' }, thumb, el('div', { class: 'recog-txt' }, el('strong', { text: c.title }), el('span', { text: [c.artist, c.year, M.name].filter(Boolean).join(' · ') })));
       b.addEventListener('click', function () { applyMuseumMatch(c); });
