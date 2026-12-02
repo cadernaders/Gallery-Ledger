@@ -1862,7 +1862,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 11:40</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 18:40</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -2380,8 +2380,17 @@ var WORLD_WATER = [
   var allItems = [];    // everything stored, drafts included
   var drafts = [];      // photos saved with quick add, still to finish
   var aboutCleaned = {};
+  // Wikidata's "unknown" (for example a painting with no known artist) comes back as a web address, not a name; treat that and bare Q-numbers as no name.
+  function cleanWdName(v) { v = String(v == null ? '' : v).trim(); return /^Q\d+$/.test(v) || /^(https?:|\/\/)|genid|well-known|unknown value|somevalue/i.test(v) ? '' : v; }
+  var urlNamesCleaned = {};
   function setAll(list) {
     allItems = list;
+    // Works saved earlier with a web address where a name belongs (from a guess or a museum list): blank it, once each.
+    var dirty = list.filter(function (i) { return !urlNamesCleaned[i.id] && ['artist', 'museum', 'city', 'country'].some(function (f) { return i[f] && cleanWdName(i[f]) !== i[f]; }); });
+    if (dirty.length) setTimeout(function () {
+      var fixed = dirty.map(function (i) { urlNamesCleaned[i.id] = 1; var c = Object.assign({}, i); ['artist', 'museum', 'city', 'country'].forEach(function (f) { if (c[f]) c[f] = cleanWdName(c[f]); }); return c; });
+      saveMany(fixed).catch(function () {});
+    }, 0);
     // The Wikipedia description feature was removed; clear any saved ones once.
     var stale = list.filter(function (i) { return i.about && !aboutCleaned[i.id]; });
     if (stale.length) setTimeout(function () {
@@ -5274,7 +5283,7 @@ var WORLD_WATER = [
       seen[id] = true;
       var title = b.wLabel && b.wLabel.value;
       if (!title || /^Q\d+$/.test(title)) return;
-      out.push({ id: id, title: title, artist: b.aLabel && !/^Q\d+$/.test(b.aLabel.value) ? b.aLabel.value : '', museum: b.mLabel && !/^Q\d+$/.test(b.mLabel.value) && !/^https?:|genid|unknown value/i.test(b.mLabel.value) ? b.mLabel.value : '', year: b.year ? b.year.value : '', img: b.img ? b.img.value : '' });
+      out.push({ id: id, title: title, artist: b.aLabel ? cleanWdName(b.aLabel.value) : '', museum: b.mLabel ? cleanWdName(b.mLabel.value) : '', year: b.year ? b.year.value : '', img: b.img ? b.img.value : '' });
     });
     return out;
   }
@@ -7056,12 +7065,12 @@ var WORLD_WATER = [
       var w = RECOG.index[c.k]; // [id, title, artist, year, file]
       var thumb = el('img', { class: 'recog-thumb', alt: '', loading: 'lazy', src: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + w[4] + '?width=160' });
       thumb.addEventListener('error', function () { thumb.replaceWith(el('div', { class: 'recog-thumb' })); }); // no picture (offline): a quiet blank
-      var b = el('button', { type: 'button', class: 'recog-pick' }, thumb, el('div', { class: 'recog-txt' }, el('strong', { text: w[1] }), el('span', { text: [w[2], w[3], c.s >= RECOG_MIN ? Math.round(c.s * 100) + '% match' : 'weak match'].filter(Boolean).join(' \u00b7 ') })));
+      var b = el('button', { type: 'button', class: 'recog-pick' }, thumb, el('div', { class: 'recog-txt' }, el('strong', { text: w[1] }), el('span', { text: [cleanWdName(w[2]), w[3], c.s >= RECOG_MIN ? Math.round(c.s * 100) + '% match' : 'weak match'].filter(Boolean).join(' \u00b7 ') })));
       b.addEventListener('click', function () {
         $('f-title').value = w[1]; $('f-title').dispatchEvent(new Event('input', { bubbles: true }));
         RECOG.qid = w[0]; RECOG.qidTitle = norm(w[1]);
         if (/^Q\d+$/.test(w[0] || '')) { draft.wikidataId = w[0]; draft.wikidataTitle = norm(w[1]); }
-        $('f-artist').value = /^Q\d+$/.test(w[2] || '') ? '' : (w[2] || ''); $('f-artist').dispatchEvent(new Event('input', { bubbles: true }));
+        $('f-artist').value = cleanWdName(w[2]); $('f-artist').dispatchEvent(new Event('input', { bubbles: true }));
         out.hidden = true;
         $('autofillNote').textContent = 'Found it. Filling in the rest\u2026';
         $('autofillBtn').click();

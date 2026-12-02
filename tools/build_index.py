@@ -6,7 +6,7 @@ Output (written to data/):
   paintings.bin   int8 image fingerprints, 512 numbers per painting, in the same order
 The app compares a photo's fingerprint against these to suggest which work it is.
 """
-import io, json, os, sys, time, concurrent.futures as cf
+import io, json, os, re, sys, time, concurrent.futures as cf
 import requests
 from PIL import Image
 import numpy as np
@@ -59,6 +59,8 @@ def fetch_works():
                 artist = b.get("aLabel", {}).get("value", "")
                 if artist.startswith("Q") and artist[1:].isdigit():
                     artist = ""  # no English label
+                if re.match(r"^https?:|.*(genid|well-known|unknown value|somevalue)", artist, re.I):
+                    artist = ""  # Wikidata's "creator: unknown" comes back as a web address (a blank-node genid), not a name
                 works.append([qid, title, artist, b.get("year", {}).get("value", ""), img.rsplit("/", 1)[-1]])
             page += 1
             print(f"band {lo}-{hi}: works so far", len(works), file=sys.stderr)
