@@ -1865,7 +1865,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 22:21</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 23:00</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -9093,7 +9093,28 @@ var WORLD_WATER = [
       return { id: x.e.id, title: cleanWdName(wdLabel(x.e)), artist: cleanWdName(x.names[0] || ''), year: wdYear(x.e), museum: /unknown value|no value/i.test(ml) ? '' : cleanWdName(ml), img: img, links: Object.keys(x.e.sitelinks || {}).length };
     }) };
   }
+  // A quieter version of a long title, used only when the full title found nothing (shortened retry, 2 Dec, owner's report:
+  // "Portrait of Sir Frank Athelstane Swettenham" found nothing because the sources call it "Sir Frank Swettenham").
+  // Only a portrait title is touched: drop "Portrait of", an honorific (Sir, Dame, Lord...), and the middle names of a plain name.
+  // Returns '' when there is nothing shorter to try.
+  function shortTitle(t) {
+    var s = norm(t), portrait = false;
+    var m = /^(?:a |an |the )?(?:portrait|self[- ]portrait)(?: of| de| d'| di)\s+(.+)$/i.exec(s);
+    if (!m || /^(?:a|an|the|une?|el|la|il)\s/i.test(m[1])) return '';
+    s = m[1].replace(/^(?:sir|dame|lord|lady|mr\.?|mrs\.?|miss|dr\.?|madame|mme\.?|monsieur|general|captain)\s+(?=\S)/i, '');
+    var words = s.split(' ');
+    if (words.length >= 3 && words.every(function (w) { return /^\p{Lu}/u.test(w); })) s = words[0] + ' ' + words[words.length - 1];
+    return s.length >= 3 && normKey(s) !== normKey(t) ? s : '';
+  }
   async function wikiLookup(title, artist, qid, wantList) {
+    var r = await wikiLookupRun(title, artist, qid, wantList, false);
+    if (r || qid || !wantList) return r;
+    var s = shortTitle(title);
+    if (!s) return null;
+    try { return await wikiLookupRun(s, artist, '', true, true); } catch (e) { return null; } // the retry is quiet: if it fails, nothing was found, as before
+  }
+  // forceList: the shortened title is a looser question, so it only ever offers a list; it never fills in on its own.
+  async function wikiLookupRun(title, artist, qid, wantList, forceList) {
     title = norm(title); artist = norm(artist);
     var best, linked;
     if (qid) {
@@ -9129,6 +9150,7 @@ var WORLD_WATER = [
     }).filter(function (x) { return x.ok; }).sort(function (a, b) { return b.score - a.score; });
     if (!scored.length) return null;
     best = scored[0];
+    if (forceList) return await wdChoices(scored);
     if (!artist) {
       var exact = scored.filter(function (x) { return x.t === 2; });
       if (best.t !== 2 || exact.length !== 1) return wantList ? await wdChoices(scored) : null; // a bare title is too ambiguous: never guess, offer a list when asked
@@ -9271,7 +9293,49 @@ var WORLD_WATER = [
     });
     return out;
   }
+  /* Smithsonian art museums (National Portrait Gallery, American Art Museum, Hirshhorn, Freer, African Art), through the owner's own
+     private go-between (tools/smithsonian-worker.js on Cloudflare), because the Smithsonian wants a free key and a key must never sit in this file.
+     SMI_URL is that go-between's web address (not a secret). While it is empty this museum is simply not asked and nothing about the list changes.
+     The app sends only the plain title and artist text to it. Everything that comes back is untrusted, as with the other museums. */
+  var SMI_URL = '';
+  var SMI_UNITS = {
+    NPG: { name: 'National Portrait Gallery (Washington)', city: 'Washington, D.C.', country: 'United States', lat: 38.8979, lng: -77.0230 },
+    SAAM: { name: 'Smithsonian American Art Museum', city: 'Washington, D.C.', country: 'United States', lat: 38.8979, lng: -77.0230 },
+    HMSG: { name: 'Hirshhorn Museum and Sculpture Garden', city: 'Washington, D.C.', country: 'United States', lat: 38.8882, lng: -77.0230 },
+    FSG: { name: 'Freer Gallery of Art', city: 'Washington, D.C.', country: 'United States', lat: 38.8885, lng: -77.0261 },
+    NMAfA: { name: 'National Museum of African Art', city: 'Washington, D.C.', country: 'United States', lat: 38.8878, lng: -77.0258 }
+  };
+  MUSEUMS.smi = { name: 'Smithsonian' }; // only the name shown in the "Searched:" line; each work carries its own museum (SMI_UNITS)
+  function musOf(c) { return (c.unit && SMI_UNITS[c.unit]) || MUSEUMS[c.src]; }
+  function smiName(v) { return musFlip(musText(v, 120).replace(/\s*\(.*$/, '').replace(/,?\s*\d{4}.*$/, '').trim()); } // "Sargent, John Singer, 1856-1925" -> "John Singer Sargent"
+  function smiLabelled(list, re) { // the first entry of a freetext list whose label matches, as plain text
+    var hit = (Array.isArray(list) ? list : []).filter(function (x) { return x && typeof x === 'object' && re.test(String(x.label || '')); })[0];
+    return hit ? musText(hit.content, 300) : '';
+  }
+  async function musSmi(title, artist, signal) {
+    var url = SMI_URL + (SMI_URL.indexOf('?') < 0 ? '?' : '&') + 'q=' + encodeURIComponent(artist ? title + ' ' + artist : title);
+    var s = await musGet(url, signal), out = [];
+    var rows = s && s.response && Array.isArray(s.response.rows) ? s.response.rows : [];
+    rows.forEach(function (r) {
+      var c = r && typeof r === 'object' ? r.content : null, d = c && c.descriptiveNonRepeating;
+      if (!d || typeof d !== 'object') return;
+      var unit = musText(d.unit_code || r.unitCode, 12);
+      if (!SMI_UNITS[unit]) return; // only the art museums; a record from anywhere else is dropped
+      var t = cleanWdName(musText(d.title && d.title.content, 200));
+      if (!t) return;
+      var f = c.freetext || {}, who = smiLabelled(f.name, /^(artist|painter|maker|printmaker|sculptor|designer|photographer|creator)/i);
+      var yr = (Array.isArray(f.date) && f.date[0] && f.date[0].content) || '';
+      var pd = f.physicalDescription;
+      var m0 = d.online_media && Array.isArray(d.online_media.media) ? d.online_media.media[0] : null;
+      var pic = m0 && m0.usage && m0.usage.access === 'CC0' ? String(m0.thumbnail || m0.content || '') : '';
+      var img = /^https:\/\/([a-z0-9-]+\.)*si\.edu\//i.test(pic) ? pic + (pic.indexOf('?') > 0 && /deliveryService/i.test(pic) ? '&max=200' : '') : ''; // a small copy, CC0 pictures only
+      out.push({ src: 'smi', unit: unit, id: String(r.id || d.record_ID || t), title: t, artist: musArtist(smiName(who)), year: musText(yr, 40),
+        medium: smiLabelled(pd, /^(medium|physical description)/i).slice(0, 120), dims: musCmDims(smiLabelled(pd, /^dimensions/i)), img: img });
+    });
+    return out;
+  }
   var MUS_SOURCES = [['aic', musAic], ['cle', musCle], ['smk', musSmk], ['vam', musVam]]; // add a museum here, in MUSEUMS, and as one more adapter above
+  if (/^https:\/\//.test(SMI_URL)) MUS_SOURCES.push(['smi', musSmi]);
   function musToks(s) {
     var t = normKey(s).replace(/[^\p{L}\p{N} ]+/gu, ' ').split(' ').filter(function (x) { return x && MUS_STOP.indexOf(x) < 0; });
     return t.length ? t : [normKey(s)].filter(Boolean);
@@ -9292,7 +9356,17 @@ var WORLD_WATER = [
     try {
       title = norm(title).slice(0, 160); artist = cleanWdName(norm(artist)).slice(0, 120);
       if (!title || navigator.onLine === false) return [];
-      var ac = new AbortController(), timer = setTimeout(function () { ac.abort(); }, MUS_WAIT);
+      var t0 = Date.now(), top = await museumLookupRun(title, artist, MUS_WAIT);
+      if (!top.length) { // nothing for the full title: quietly try a shorter one (see shortTitle), inside the same overall time limit
+        var s = shortTitle(title), left = MUS_WAIT - (Date.now() - t0);
+        if (s && left > 2500) { var again = await museumLookupRun(s, artist, left); if (again.length) return again; }
+      }
+      return top;
+    } catch (e) { return []; }
+  }
+  async function museumLookupRun(title, artist, wait) {
+    {
+      var ac = new AbortController(), timer = setTimeout(function () { ac.abort(); }, wait);
       var res, said = {};
       try {
         res = await Promise.all(MUS_SOURCES.map(function (src) {
@@ -9323,7 +9397,7 @@ var WORLD_WATER = [
         return MUSEUMS[k].name + (said[k] ? (n ? '' : ': nothing close') : ': did not answer');
       });
       return top;
-    } catch (e) { return []; }
+    }
   }
   function afterPickNote(n, extra, museum) {
     var total = n + extra;
@@ -9357,7 +9431,7 @@ var WORLD_WATER = [
     var onlyWiki = !rows.some(function (r) { return r.m; }) && rows.length > 1;
     out.append(el('p', { text: onlyWiki ? 'Several works have that title. Is it one of these?' : 'Is it one of these?' }));
     rows.forEach(function (r) {
-      var c = r.m || r.w, src = r.m ? MUSEUMS[c.src].name : '';
+      var c = r.m || r.w, src = r.m ? musOf(c).name : '';
       var img = r.m ? (c.img || wdPic(r.wimg)) : wdPic(c.img);
       var thumb = img ? el('img', { class: 'recog-thumb', alt: '', loading: 'lazy', src: img }) : el('div', { class: 'recog-thumb' });
       thumb.addEventListener('error', function () { thumb.replaceWith(el('div', { class: 'recog-thumb' })); }); // no picture: a quiet blank
@@ -9385,7 +9459,7 @@ var WORLD_WATER = [
   }
   // Tapping a match is the "yes": it fills in what the museum knows (and only that), then Wikidata adds what is still empty.
   function applyMuseumMatch(c) {
-    var M = MUSEUMS[c.src], n = 0;
+    var M = musOf(c), n = 0;
     $('recogOut').hidden = true; $('recogOut').replaceChildren();
     function put(id, v) {
       v = norm(v);
