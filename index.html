@@ -1605,6 +1605,10 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .pf-col i { display: block; width: 100%; max-width: 26px; border-radius: 4px 4px 0 0; background: var(--muted); opacity: .5; }
 .pf-col span { font-size: 12px; color: var(--muted); padding-top: 4px; border-top: 2px solid var(--line); width: 100%; text-align: center; }
 .pf-empty { color: var(--muted); text-align: center; padding: 18px 0; }
+.pf-due { display: block; width: 100%; min-height: 44px; padding: 2px 8px; margin: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 1.45; color: var(--muted); text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pf-due b, .pf-due span { display: block; }
+.pf-due b { font-weight: 500; color: var(--ink); }
+.pf-due b::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
 /* nv-band: a strip behind the clock on every page except the gallery, where the paintings run clear to the top */
 body.in-gallery .nv-band { display: none; }
 .nv-band { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 11; }
@@ -1852,7 +1856,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 07:55</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 08:05</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
   </div>
@@ -7633,6 +7637,12 @@ var WORLD_WATER = [
     var box = $('profileBody');
     box.replaceChildren();
     if (!items.length) { box.append(el('p', { class: 'pf-empty', text: 'Add a work and your statistics appear here.' })); return; }
+    // Backup due: say what the red dot means, and take you to the Backup section in Settings.
+    if (backupIsDue) box.append(el('button', { type: 'button', class: 'pf-due', onclick: function () {
+      openSettings();
+      var sb = $('settingsBody'), sec = document.querySelector('.backup');
+      sb.scrollTop += sec.getBoundingClientRect().top - sb.getBoundingClientRect().top - 8;
+    } }, el('b', { text: 'Time to back up your collection' }), el('span', { text: 'Tap here to save a copy' })));
     var seen = items.filter(function (i) { return i.status === 'seen'; }).length, total = items.length;
     box.append(
       el('div', { class: 'pf-top' }, el('div', {}, el('b', { text: String(total) }), el('span', { text: total === 1 ? 'Work' : 'Works' })),
@@ -8832,7 +8842,7 @@ var WORLD_WATER = [
   });
 
   /* ---------- backup bookkeeping ---------- */
-  var BK_KEY = 'gallery-ledger-last-backup', pendingBackup = null;
+  var BK_KEY = 'gallery-ledger-last-backup', pendingBackup = null, backupIsDue = false;
   function lastBackup() { try { var v = JSON.parse(localStorage.getItem(BK_KEY) || 'null'); return v && typeof v.t === 'number' ? v : null; } catch (e) { return null; } }
   function markBackedUp(count, lite) { try { localStorage.setItem(BK_KEY, JSON.stringify({ t: Date.now(), count: count, lite: lite === true })); } catch (e) { /* just not remembered */ } updateBackupStatus(); }
   function ago(t) {
@@ -8843,14 +8853,15 @@ var WORLD_WATER = [
     var el = $('backupLast'), btn = $('profileBtn'), gear = $('settingsBtn');
     if (!el || !btn) return;
     var last = lastBackup(), n = items.length, due = false, text = '';
-    if (!n) { el.textContent = ''; el.className = 'backup-last'; btn.classList.remove('due'); gear.classList.remove('due'); return; }
+    if (!n) { backupIsDue = false; el.textContent = ''; el.className = 'backup-last'; btn.classList.remove('due'); gear.classList.remove('due'); return; }
     if (!last) { text = 'You have not saved a backup yet.'; due = n >= 3; }
     else {
       var added = items.filter(function (x) { return typeof x.createdAt === 'number' && x.createdAt > last.t; }).length;
       text = 'Last backup: ' + ago(last.t) + ', ' + last.count + (last.count === 1 ? ' work' : ' works') + (last.lite ? ' (details only, no photos)' : '') + (added ? '. ' + added + (added === 1 ? ' work' : ' works') + ' added since.' : '.');
       due = added >= 10 || Date.now() - last.t > 30 * 86400000;
     }
-    el.textContent = text;
+    backupIsDue = due;
+    el.textContent = text + (due ? ' Tap Export backup to save a copy.' : '');
     el.className = 'backup-last' + (due ? ' due' : '');
     btn.classList.toggle('due', due);
     gear.classList.toggle('due', due);
