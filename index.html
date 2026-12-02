@@ -1479,6 +1479,7 @@ body.plan-open .fabscrim { z-index: 24; }
 .confirmsheet p { margin: 0 0 6px; font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
 .confirmsheet .btn { height: 50px; border-radius: 25px; font-size: 16px; font-weight: 600; }
 .confirmsheet .delyes { background: var(--danger); border-color: var(--danger); color: #fff; }
+.confirmsheet.three .delyes { background: transparent; color: var(--danger); } /* a sketch with changes: Save to Sketches leads, Discard is the quiet red outline */
 .rowstat { flex: none; display: grid; justify-items: center; gap: 2px; width: 52px; padding: 6px 0; border: 0; background: none; font: inherit; cursor: pointer; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
 .rowstat span { font-size: 10.5px; font-weight: 500; color: var(--muted); letter-spacing: .01em; }
 .rowstat.bare { width: 44px; padding: 10px 0; }
@@ -1862,7 +1863,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 18:40</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 19:25</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -2193,6 +2194,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     <span class="mvs-grab" aria-hidden="true"></span>
     <h3 id="delTitle">Delete this work?</h3>
     <p id="delSub"></p>
+    <button type="button" class="btn primary delkeep" id="delKeep" hidden>Save to Sketches</button>
     <button type="button" class="btn danger delyes" id="delYes">Delete</button>
     <button type="button" class="btn delno" id="delNo">Cancel</button>
   </div>
@@ -6675,14 +6677,17 @@ var WORLD_WATER = [
   var delMode = 'delete';
   function openDiscardSheet() {
     delMode = 'discard';
-    $('delTitle').textContent = 'Discard changes?';
-    $('delSub').textContent = editingDraft ? 'Your changes to this sketch will not be saved.' : 'This work has not been added to your gallery yet.';
+    // A sketch with changes can be kept as a sketch; a brand-new work only offers to discard or carry on.
+    $('delKeep').hidden = !editingDraft; $('delSheet').firstElementChild.classList.toggle('three', !!editingDraft);
+    $('delTitle').textContent = editingDraft ? 'Keep your changes?' : 'Discard changes?';
+    $('delSub').textContent = editingDraft ? 'This sketch has changes that are not saved yet.' : 'This work has not been added to your gallery yet.';
     $('delYes').textContent = 'Discard'; $('delNo').textContent = 'Keep editing';
     $('delSheet').hidden = false;
-    $('delNo').focus();
+    (editingDraft ? $('delKeep') : $('delNo')).focus();
   }
   function openDelSheet() {
     delMode = 'delete';
+    $('delKeep').hidden = true; $('delSheet').firstElementChild.classList.remove('three');
     $('delTitle').textContent = 'Delete this work?';
     $('delYes').textContent = 'Delete'; $('delNo').textContent = 'Cancel';
     var t = norm($('f-title').value);
@@ -6871,6 +6876,13 @@ var WORLD_WATER = [
     else if (!$('photosSheet').hidden) { e.stopPropagation(); closePhotosSheet(); }
   }, true);
   $('delNo').addEventListener('click', closeDelSheet);
+  $('delKeep').addEventListener('click', async function () {
+    closeDelSheet();
+    // Keep the sketch's changes: save them to the sketch (it stays a sketch), then leave the page the usual way.
+    await flushSave();
+    toast('Saved to Sketches');
+    closeSheet();
+  });
   $('delSheet').addEventListener('mousedown', function (e) { if (e.target === $('delSheet')) closeDelSheet(); });
   $('delYes').addEventListener('click', async function () {
     closeDelSheet();
