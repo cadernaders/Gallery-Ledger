@@ -128,6 +128,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .btn { font-weight: 600; font-size: 14px; padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 .btn:disabled { opacity: 0.55; cursor: default; }
+#autofillBtn.recog-idle { opacity: 0.55; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn.danger { color: var(--danger); border-color: var(--danger); }
 .btn.quiet { color: var(--danger); background: transparent; border-color: transparent; padding-left: 4px; padding-right: 4px; }
@@ -1864,7 +1865,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 21:05</p>
+    <p class="buildline" id="buildLine">Version 2026-12-02 21:32</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -6238,7 +6239,9 @@ var WORLD_WATER = [
   var NOTE_TYPE = 'Type the title (the artist helps), then tap Autofill details and pick the right match.';
   var NOTE_RECOG = 'Tap Identify work to find this artwork from your photo.';
   var NOTE_FAIL = 'Couldn\u2019t identify the artwork. Type the title (the artist helps), then tap Autofill details.';
-  function recogNote() { return RECOG.avail && hasRecogPhoto() && !recogFailed() ? NOTE_RECOG : (recogFailed() ? NOTE_FAIL : NOTE_TYPE); }
+  var NOTE_GO = 'Tap Autofill details to search by this title.';
+  var NOTE_NEED = 'Enter the title first. The artist helps too.'; // shown when Autofill details is tapped with no title; replaced as soon as one is typed
+  function recogNote() { return recogFailed() ? NOTE_FAIL : (RECOG.avail && hasRecogPhoto() && !norm($('f-title').value) ? NOTE_RECOG : (norm($('f-title').value) ? NOTE_GO : NOTE_TYPE)); }
   function orderSuggest() {
     var labelFirst = !norm($('f-title').value) && (draft && draft.photos || []).length > 0;
     if ($('autofillRow').dataset.lf === String(labelFirst)) return;
@@ -6966,16 +6969,19 @@ var WORLD_WATER = [
   var RECOG_SURE = 0.86;  // at or above this the top guess is called "likely"
   function hasRecogPhoto() { return !!(draft && draft.photos && draft.photos.length); }
   function recogFailed() { return hasRecogPhoto() && RECOG.failedFor === draft.photos[0]; }
-  // One slot, two buttons: "Identify work" while there is a photo and nothing has failed; "Autofill details" takes its place when
-  // identifying failed, when the recogniser is not available, or when there is no photo to look at.
+  // One slot, two buttons: "Identify work" while there is a photo, no title typed yet and nothing has failed; "Autofill details" takes its
+  // place as soon as a title is typed (2 Dec, owner's request), when identifying failed, when the recogniser is not available, or when
+  // there is no photo to look at. With no title Autofill details looks quiet (grey): it needs a title (or a photo to identify) first.
   function syncRecog() {
     var b = $('recogBtn');
     if (!b) return;
-    var identify = RECOG.avail && hasRecogPhoto() && !recogFailed();
+    var hasTitle = !!norm($('f-title').value);
+    var identify = RECOG.avail && hasRecogPhoto() && !recogFailed() && !hasTitle;
     b.hidden = !identify;
     $('autofillBtn').hidden = identify;
+    $('autofillBtn').classList.toggle('recog-idle', !!(sampleFn && sampleFn.wiki) && !hasTitle);
     var nt = $('autofillNote');
-    if (nt && (nt.textContent === NOTE_TYPE || nt.textContent === NOTE_RECOG || nt.textContent === NOTE_FAIL)) nt.textContent = recogNote();
+    if (nt && (nt.textContent === NOTE_TYPE || nt.textContent === NOTE_RECOG || nt.textContent === NOTE_FAIL || nt.textContent === NOTE_GO || nt.textContent === NOTE_NEED)) nt.textContent = recogNote();
     var rm = $('recogRemoveBtn');
     if (rm) { var has = false; try { has = localStorage.getItem('gallery-ledger-recog-dl') === '1'; } catch (e) { /* hidden */ } rm.hidden = !has; }
   }
@@ -7164,6 +7170,7 @@ var WORLD_WATER = [
     box.append(btn);
     box.hidden = false;
   }
+  $('f-title').addEventListener('input', syncRecog); // typing a title swaps Identify work for Autofill details (and back when it is cleared)
   $('f-title').addEventListener('input', function () { if (titleSug && normKey($('f-title').value) === normKey(titleSug.title)) clearTitleSug(); });
 
   $('autofillBtn').addEventListener('click', function () { runAutofill(); });
@@ -7176,7 +7183,7 @@ var WORLD_WATER = [
     if (!sampleFn) return;
     var known = knownFields();
     var hasPhoto = draft.photos.length > 0;
-    if (sampleFn.wiki && !norm($('f-title').value)) { note.textContent = 'Enter the title first. The artist helps too.'; return; }
+    if (sampleFn.wiki && !norm($('f-title').value)) { note.textContent = NOTE_NEED; return; }
     if (!known.length && !hasPhoto) { note.textContent = 'Enter a title or an artist, or add a photo, first.'; return; }
     var btn = $('autofillBtn');
     btn.disabled = true;
@@ -7293,6 +7300,7 @@ var WORLD_WATER = [
       }
     } finally {
       btn.disabled = false;
+      syncRecog(); // a title that was just filled in may change which button leads
     }
   }
 
