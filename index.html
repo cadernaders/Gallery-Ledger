@@ -1865,7 +1865,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-02 23:50</p>
+    <p class="buildline" id="buildLine">Version 2026-12-03 00:20</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -9214,7 +9214,8 @@ var WORLD_WATER = [
     aic: { name: 'Art Institute of Chicago', city: 'Chicago', country: 'United States', lat: 41.8796, lng: -87.6237 },
     cle: { name: 'Cleveland Museum of Art', city: 'Cleveland', country: 'United States', lat: 41.5089, lng: -81.6119 },
     smk: { name: 'National Gallery of Denmark', city: 'Copenhagen', country: 'Denmark', lat: 55.6886, lng: 12.5786 },
-    vam: { name: 'Victoria and Albert Museum', city: 'London', country: 'United Kingdom', lat: 51.4966, lng: -0.1722 }
+    vam: { name: 'Victoria and Albert Museum', city: 'London', country: 'United Kingdom', lat: 51.4966, lng: -0.1722 },
+    rijks: { name: 'Rijksmuseum', city: 'Amsterdam', country: 'Netherlands', lat: 52.3600, lng: 4.8852 }
   };
   var MUS_WAIT = 9000; // the whole lookup gives up after this many milliseconds
   var MUS_STOP = ['the', 'a', 'an', 'of', 'and', 'de', 'la', 'le', 'il', 'der', 'die', 'das'];
@@ -9293,6 +9294,74 @@ var WORLD_WATER = [
     });
     return out;
   }
+  /* Rijksmuseum (Amsterdam), keyless: two steps. The search (data.rijksmuseum.nl/search/collection) returns only identifiers, so the first few
+     paintings are then read one by one (data.rijksmuseum.nl/<number>, a Linked Art record). Records are large (the Night Watch is about 170 KB), so
+     only four are read. Only the plain title and artist words are sent; the identifiers that come back are accepted only as plain numbers
+     and the addresses are built here, never taken from the answer. Everything in a record is untrusted text and every part is optional.
+     NOT checked against a real record from the sandbox (no raw JSON could be read): the field paths follow the Linked Art standard and the
+     parts that could be confirmed (title names with language and class numbers, produced_by with timespan, made_of, dimension, shows, subject_of);
+     the "Searched:" line on the phone says whether it answered. */
+  var RIJKS = 'https://data.rijksmuseum.nl';
+  function riId(v) { return String(v && typeof v === 'object' ? (v.id || '') : (v || '')).replace(/^.*[\/#]/, ''); }
+  function riHas(list, id) { return (Array.isArray(list) ? list : (list ? [list] : [])).some(function (x) { return riId(x) === id; }); }
+  // The English text of a Linked Art label, whatever shape it comes in: a plain string, { "@value" }, { en: [...] }, or a list of those.
+  function riText(v, max) {
+    if (v == null) return '';
+    if (typeof v === 'string') return musText(v, max || 160);
+    if (Array.isArray(v)) {
+      var en = v.filter(function (x) { return x && typeof x === 'object' && /^en/i.test(String(x['@language'] || x.language || '')); })[0];
+      return riText(en || v[0], max);
+    }
+    if (typeof v === 'object') return riText(v['@value'] != null ? v['@value'] : (v.en != null ? v.en : (v._label != null ? v._label : (v.notation != null ? v.notation : v.content))), max);
+    return '';
+  }
+  function riNode(n) { return riText(n && (n._label != null ? n._label : n.notation != null ? n.notation : n.content), 120); }
+  function riNum(v) { var n = parseFloat(v); return isFinite(n) && n > 0 && n < 100000 ? n : 0; }
+  function riCm(n, unit) { var cm = unit === '300379097' ? n / 10 : (unit === '300379099' ? n * 100 : n); return String(Math.round(cm * 10) / 10); }
+  function riRecord(r, id) {
+    if (!r || typeof r !== 'object' || r.type !== 'HumanMadeObject') return null;
+    var names = (Array.isArray(r.identified_by) ? r.identified_by : []).filter(function (n) { return n && n.type === 'Name' && typeof n.content === 'string' && n.content; });
+    var en = names.filter(function (n) { return riHas(n.language, '300388277'); }), pool = en.length ? en : names;
+    var brief = pool.filter(function (n) { return riHas(n.classified_as, '300404670'); });
+    var nm = brief[0] || pool[0];
+    var title = cleanWdName(musText(nm && nm.content, 200));
+    if (!title) return null;
+    var pb = r.produced_by || {}, parts = Array.isArray(pb.part) ? pb.part : [], who = '';
+    [pb].concat(parts).forEach(function (x) { if (!who && x && Array.isArray(x.carried_out_by)) who = riNode(x.carried_out_by[0]); });
+    var ts = pb.timespan || {}, year = '';
+    if (Array.isArray(ts.identified_by)) { var yn = ts.identified_by.filter(function (x) { return x && typeof x.content === 'string'; })[0]; year = yn ? musText(yn.content, 40) : ''; }
+    if (!year && typeof ts.begin_of_the_begin === 'string') { var y1 = ts.begin_of_the_begin.slice(0, 4), y2 = String(ts.end_of_the_end || '').slice(0, 4); if (/^\d{4}$/.test(y1)) year = /^\d{4}$/.test(y2) && y2 !== y1 ? y1 + '–' + y2 : y1; }
+    var h = 0, w = 0, unit = '';
+    (Array.isArray(r.dimension) ? r.dimension : []).forEach(function (d) {
+      if (!d || typeof d !== 'object') return;
+      var u = riId(d.unit), v = riNum(d.value);
+      if (!v || ['300379098', '300379097', '300379099'].indexOf(u) < 0) return;
+      if (!h && (riHas(d.classified_as, '22011') || riHas(d.classified_as, '300055644'))) { h = v; unit = u; }
+      else if (!w && (riHas(d.classified_as, '22012') || riHas(d.classified_as, '300055647'))) { w = v; if (!unit) unit = u; }
+    });
+    var dims = h && w ? riCm(h, unit) + ' × ' + riCm(w, unit) + ' cm' : '';
+    var mats = (Array.isArray(r.made_of) ? r.made_of : []).map(function (m) { return riNode(m).replace(/\s*\(.*\)\s*$/, '').toLowerCase(); }).filter(Boolean);
+    var support = mats.filter(function (m) { return /^(canvas|panel|oak|wood|copper|paper|parchment|cardboard|linen|silk|tin|metal|slate|stone)/.test(m); })[0];
+    var paint = mats.filter(function (m) { return m !== support; })[0];
+    var medium = paint && support ? (paint.replace(/\s*paint$/, '').replace(/^./, function (c) { return c.toUpperCase(); }) + ' on ' + (support === 'oak' || support === 'wood' ? 'panel' : support)) : (mats[0] ? mats.join(', ').replace(/^./, function (c) { return c.toUpperCase(); }) : '');
+    var img = '', blob = '';
+    try { blob = JSON.stringify([r.subject_of, r.representation]); } catch (e) { blob = ''; }
+    var im = /https:\/\/iiif\.micr\.io\/([A-Za-z0-9]{3,20})\/full\/max\/0\/default\.jpg/.exec(blob);
+    if (im && /publicdomain\/(mark|zero)/.test(blob)) img = 'https://iiif.micr.io/' + im[1] + '/full/200,/0/default.jpg'; // a small copy, public-domain pictures only
+    return { src: 'rijks', id: id, title: title, artist: musArtist(who), year: year, medium: musText(medium, 120), dims: dims, img: img };
+  }
+  async function musRijks(title, artist, signal) {
+    var q = RIJKS + '/search/collection?type=painting&title=' + encodeURIComponent(title) + (artist ? '&creator=' + encodeURIComponent(artist) : '');
+    var s = await musGet(q, signal), ids = [];
+    (s && Array.isArray(s.orderedItems) ? s.orderedItems : []).forEach(function (x) {
+      var m = x && typeof x === 'object' ? /(?:^|\/)(\d{5,12})$/.exec(String(x.id || '')) : null;
+      if (m && ids.length < 4 && ids.indexOf(m[1]) < 0) ids.push(m[1]);
+    });
+    if (!ids.length) return [];
+    var recs = await Promise.all(ids.map(function (id) { return musGet(RIJKS + '/' + id, signal).then(function (r) { return riRecord(r, id); }, function () { return undefined; }); }));
+    if (recs.every(function (r) { return !r; })) throw new Error('rijks records'); // every record failed or could not be read: say "did not answer", not "nothing close"
+    return recs.filter(Boolean);
+  }
   /* Smithsonian art museums (National Portrait Gallery, American Art Museum, Hirshhorn, Freer, African Art), through the owner's own
      private go-between (tools/smithsonian-worker.js on Cloudflare), because the Smithsonian wants a free key and a key must never sit in this file.
      SMI_URL is that go-between's web address (not a secret; set 2 Dec 23:25). If it is ever emptied this museum is simply not asked and nothing about the list changes.
@@ -9335,7 +9404,7 @@ var WORLD_WATER = [
     });
     return out;
   }
-  var MUS_SOURCES = [['aic', musAic], ['cle', musCle], ['smk', musSmk], ['vam', musVam]]; // add a museum here, in MUSEUMS, and as one more adapter above
+  var MUS_SOURCES = [['aic', musAic], ['cle', musCle], ['smk', musSmk], ['vam', musVam], ['rijks', musRijks]]; // add a museum here, in MUSEUMS, and as one more adapter above
   if (/^https:\/\//.test(SMI_URL)) MUS_SOURCES.push(['smi', musSmi]);
   function musToks(s) {
     var t = normKey(s).replace(/[^\p{L}\p{N} ]+/gu, ' ').split(' ').filter(function (x) { return x && MUS_STOP.indexOf(x) < 0; });
