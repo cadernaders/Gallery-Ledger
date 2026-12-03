@@ -1,6 +1,6 @@
 /* Placard service worker: serves photos from on-device storage, and keeps the app available offline. */
 /* Change CACHE_VERSION whenever the shell files change, so phones drop the old copies. */
-var CACHE_VERSION = 60;
+var CACHE_VERSION = 61;
 var APP_CACHE = 'gl-app-v' + CACHE_VERSION;
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
 var NETWORK_WAIT_MS = 2500; /* on a weak signal, wait this long for the network before using the saved copy */

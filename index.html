@@ -1623,19 +1623,16 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 @supports (height: 1dvh) { #gamesBody.gm-body { min-height: min(63dvh, 503px); } }
 .gm-ph, .gm-zoom { height: min(32vh, 250px); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 @supports (height: 1dvh) { .gm-ph, .gm-zoom { height: min(32dvh, 250px); } }
-.gm-ph { display: grid; place-items: center; }
-.gm-ph img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
-.gm-zoom { position: relative; }
+.gm-ph img { display: block; width: 100%; height: 100%; object-fit: contain; } /* the whole painting, never cropped: it is fitted inside the box, tall or wide */
+.gm-zoom { position: relative; height: min(29vh, 226px); } /* a little shorter than the photo box, so the question, the four names and the line above them fit without scrolling */
+@supports (height: 1dvh) { .gm-zoom { height: min(29dvh, 226px); } }
 .gm-zoom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: transform .55s cubic-bezier(.2, .7, .3, 1), opacity .25s ease; }
 .gm-zoom img.ready { opacity: 1; }
 .gm-ask { margin: 0; text-align: center; font-size: 14px; color: var(--muted); }
 .gm-choices { display: grid; gap: 8px; }
 .gm-ch { min-height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.25; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.gm-ch:active, .gm-th:active { background: var(--surface-2); }
-.gm-thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.gm-th { height: 92px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.gm-th img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.gm-th.no { opacity: .3; pointer-events: none; }
+.gm-ch:active { background: var(--surface-2); }
+.gm-ch.no { opacity: .3; pointer-events: none; }
 .gm-ans { display: grid; gap: 4px; justify-items: center; text-align: center; animation: gmin .25s ease both; }
 .gm-verdict { margin: 6px 0 0; font-family: var(--font-display); font-style: italic; font-size: 26px; line-height: 1.1; font-weight: 500; }
 .gm-verdict.no { color: var(--accent); }
@@ -1902,7 +1899,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-03 09:20</p>
+    <p class="buildline" id="buildLine">Version 2026-12-03 10:10</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -8000,6 +7997,36 @@ var WORLD_WATER = [
   function gmWhoPool() { return items.filter(function (i) { return photoList(i).length && gmKey(i); }); }
   function gmArtistCount() { var m = {}; items.forEach(function (i) { var k = gmKey(i); if (k) m[k] = 1; }); return Object.keys(m).length; }
   function gmShuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // How closely another work is related to this one, for choosing the wrong answers: 3 = a movement in common, 2 = a movement from the same
+  // time (overlapping or within 30 years, using the movement years the Timeline already knows), 1 = made within 60 years of it, 0 = not obviously related.
+  function gmMovRanges(it) {
+    var all = allMovements();
+    return movList(it).map(function (n) {
+      var k = normKey(n), m = all.filter(function (x) { return normKey(x.name) === k; })[0];
+      return { k: k, s: m ? m.s : null, e: m ? m.e : null };
+    });
+  }
+  function gmRelated(a, b) {
+    var ra = gmMovRanges(a), rb = gmMovRanges(b), best = 0;
+    ra.forEach(function (x) {
+      rb.forEach(function (y) {
+        if (x.k === y.k) best = Math.max(best, 3);
+        else if (x.s != null && y.s != null && Math.max(x.s, y.s) - Math.min(x.e, y.e) <= 30) best = Math.max(best, 2);
+      });
+    });
+    if (best < 2) { var ya = yearNum(a.year), yb = yearNum(b.year); if (ya != null && yb != null && Math.abs(ya - yb) <= 60) best = Math.max(best, 1); }
+    return best;
+  }
+  // Pick n wrong answers, most often related ones but not always (so the same neighbours do not come up every time).
+  function gmPick(cands, n) {
+    var W = [1, 3, 8, 20], pool = cands.slice(), out = [];
+    while (out.length < n && pool.length) {
+      var tot = pool.reduce(function (t, c) { return t + W[c.score]; }, 0), r = Math.random() * tot, i = 0;
+      for (; i < pool.length - 1; i++) { r -= W[pool[i].score]; if (r < 0) break; }
+      out.push(pool.splice(i, 1)[0].v);
+    }
+    return out;
+  }
   // The next work: from a shuffled deck, so every work comes up once before any repeats, and never the same one twice in a row.
   function gmDeal(kind, pool) {
     var byId = {}; pool.forEach(function (i) { byId[i.id] = i; });
@@ -8028,11 +8055,12 @@ var WORLD_WATER = [
       el('span', { class: 'gm-chev', 'aria-hidden': 'true', text: '›' }));
   }
   function gmList(box) {
-    var enough = gmArtistCount() >= 4;
+    var enough = gmArtistCount() >= 4, closeOk = gmClosePool().length >= 4;
     box.append(
       gmRow('Who painted it?', enough ? 'Name the artist of one of your photos' : 'Needs works by at least 4 different artists', !enough,
         function () { if (enough) gmShow('who'); else toast('Add works by at least 4 different artists to play this one.'); }),
-      gmRow('Close-up', 'Spot which work a small piece comes from', false, function () { gmShow('close'); }));
+      gmRow('Close-up', closeOk ? 'Name the work a small piece comes from' : 'Needs 4 works with a photo and a title', !closeOk,
+        function () { if (closeOk) gmShow('close'); else toast('Add titles to at least 4 works with photos to play this one.'); }));
   }
   // The small "Open" link after an answer: closes the Profile sheet and opens that work's edit page, so missing details can be fixed.
   function gmOpen(id) {
@@ -8056,9 +8084,13 @@ var WORLD_WATER = [
   // Game 1: one photo, four artists (the right one and three others from your own collection, never the same artist twice).
   function gmWhoRound(box) {
     var pool = gmWhoPool(), w = pool.length ? gmDeal('who', pool) : null;
-    var key = w ? gmKey(w) : '', names = {};
-    items.forEach(function (i) { var k = gmKey(i); if (k && k !== key && !names[k]) names[k] = norm(i.artist); });
-    var others = gmShuffle(Object.keys(names)).slice(0, 3);
+    var key = w ? gmKey(w) : '', names = {}, near = {};
+    if (w) items.forEach(function (i) {
+      var k = gmKey(i); if (!k || k === key) return;
+      if (!names[k]) names[k] = norm(i.artist);
+      near[k] = Math.max(near[k] || 0, gmRelated(w, i)); // an artist counts as close as their closest work
+    });
+    var others = w ? gmPick(Object.keys(names).map(function (k) { return { v: k, score: near[k] }; }), 3) : [];
     if (!w || others.length < 3) { gmShow('list'); return; }
     var choices = gmShuffle([{ name: norm(w.artist), ok: true }].concat(others.map(function (k) { return { name: names[k], ok: false }; })));
     var list = el('div', { class: 'gm-choices' });
@@ -8088,32 +8120,41 @@ var WORLD_WATER = [
       return best;
     } catch (e) { return { x: 0.3 + Math.random() * 0.4, y: 0.3 + Math.random() * 0.4 }; }
   }
-  // Game 2: only a small zoomed-in piece shows; guess which of four works it is from. Each wrong guess zooms out a step.
+  // Works that can be asked in Close-up: a photo and a title, and no two with the same title (so the four names are never alike).
+  function gmClosePool() {
+    var seen = {};
+    return items.filter(function (i) {
+      var k = normKey(norm(i.title));
+      if (!photoList(i).length || !k || seen[k]) return false;
+      seen[k] = 1; return true;
+    });
+  }
+  // Game 2: only a small zoomed-in piece shows; guess its title from four names (mostly of related works). Each wrong guess zooms out a step.
   function gmCloseRound(box) {
-    var pool = items.filter(function (i) { return photoList(i).length; }), w = pool.length >= 4 ? gmDeal('close', pool) : null;
+    var pool = gmClosePool(), w = pool.length >= 4 ? gmDeal('close', pool) : null;
     if (!w) { gmShow('list'); return; }
     var level = 0, focus = { x: 0.5, y: 0.5 };
     var img = el('img', { alt: 'A small piece of one of your paintings' });
     var zoom = el('div', { class: 'gm-zoom' }, img);
-    var ask = el('p', { class: 'gm-ask', text: 'Which of your works is this from?' });
-    var thumbs = el('div', { class: 'gm-thumbs' });
+    var ask = el('p', { class: 'gm-ask', text: 'What is this a piece of?' });
+    var list = el('div', { class: 'gm-choices' });
     function setZoom() { img.style.transformOrigin = (focus.x * 100) + '% ' + (focus.y * 100) + '%'; img.style.transform = 'scale(' + GM_ZOOM[level] + ')'; }
     var done = false;
     function ready() { if (done) return; done = true; GM.err = 0; focus = gmFocus(img, zoom, GM_ZOOM[0]); setZoom(); img.classList.add('ready'); }
     img.addEventListener('load', ready);
     img.addEventListener('error', function () { if (GM.err++ < 3) gmShow('close'); }); // a photo that will not load: try another work
     setZoom();
-    var all = gmShuffle([w].concat(gmShuffle(pool.filter(function (i) { return i.id !== w.id; })).slice(0, 3)));
-    all.forEach(function (c, n) {
-      var b = el('button', { type: 'button', class: 'gm-th', 'aria-label': 'Choice ' + (n + 1) }, el('img', { src: thumbUrl(photoList(c)[0]), alt: '' }));
+    var wrong = gmPick(pool.filter(function (i) { return i.id !== w.id; }).map(function (i) { return { v: i, score: gmRelated(w, i) }; }), 3);
+    gmShuffle([w].concat(wrong)).forEach(function (c) {
+      var b = el('button', { type: 'button', class: 'gm-ch', text: norm(c.title) });
       b.addEventListener('click', function () {
-        if (c.id === w.id) { zoom.replaceWith(gmPhoto(w)); ask.remove(); thumbs.replaceWith(gmAnswer(w, true, 'close')); return; }
+        if (c.id === w.id) { zoom.replaceWith(gmPhoto(w)); ask.remove(); list.replaceWith(gmAnswer(w, true, 'close')); return; }
         b.classList.add('no'); b.setAttribute('aria-disabled', 'true');
         level = Math.min(level + 1, GM_ZOOM.length - 1); setZoom();
       });
-      thumbs.append(b);
+      list.append(b);
     });
-    box.append(zoom, ask, thumbs);
+    box.append(zoom, ask, list);
     img.src = photoUrl(photoList(w)[0]);
     if (img.complete && img.naturalWidth) ready();
   }
