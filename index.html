@@ -128,7 +128,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .btn { font-weight: 600; font-size: 14px; padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 .btn:disabled { opacity: 0.55; cursor: default; }
-#autofillBtn.recog-idle { opacity: 0.55; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn.danger { color: var(--danger); border-color: var(--danger); }
 .btn.quiet { color: var(--danger); background: transparent; border-color: transparent; padding-left: 4px; padding-right: 4px; }
@@ -1444,7 +1443,11 @@ body.plan-open .fabscrim { z-index: 24; }
 .need-row svg { flex: none; color: var(--muted); }
 .needsheet .wp-suggest { padding: 14px 0 0; border: 0; border-radius: 0; background: none; border-top: 1px solid var(--line); margin-top: 6px; }
 .wp-sugbtns { width: 100%; }
-.wp-sugbtns .btn { flex: 1 1 calc(50% - 8px); white-space: nowrap; height: 44px; border-radius: 22px; font-weight: 600; }
+.wp-sugbtns .btn { flex: 1 1 0; min-width: 0; white-space: normal; min-height: 44px; padding: 6px 8px; line-height: 1.15; border-radius: 22px; font-weight: 600; font-size: 13.5px; }
+.wp-fillline { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; padding: 0 0 0 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); font-size: 13px; color: var(--muted); }
+.wp-fillline[hidden] { display: none; }
+.wp-fillline button { flex: none; min-height: 44px; padding: 0 16px; border: 0; background: none; font: inherit; font-weight: 700; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.workpage .wp-filled { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
 #moreMenu { z-index: 31; background: rgba(30, 20, 15, .16); }
 /* Soft open and close for every layer listed in SOFT_LAYERS (see the script). */
 /* Motion standard: opening takes about 200-260 ms and eases out; closing is faster, about 150 ms, and eases in; small pop-up menus and their dim take about 150 ms either way. Nothing ever blocks a tap. */
@@ -1865,7 +1868,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-03 00:20</p>
+    <p class="buildline" id="buildLine">Version 2026-12-03 07:59</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -2158,12 +2161,13 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     <div class="mvs-body">
       <div class="need-list" id="needList"></div>
       <div class="autofill wp-suggest" id="autofillRow" hidden>
-      <div class="wp-sugtxt"><small>Suggestions</small><span class="note" id="autofillNote"></span></div>
+      <div class="wp-sugtxt"><small>Find details</small><span class="note" id="autofillNote"></span></div>
       <div class="wp-sugbtns">
-        <button type="button" class="btn primary" id="recogBtn" hidden>Identify work</button>
-        <button type="button" class="btn primary" id="autofillBtn">Autofill details</button>
-        <button type="button" class="btn" id="placardBtn">Scan label</button>
+        <button type="button" class="btn primary" id="recogBtn" hidden>Find from photo</button>
+        <button type="button" class="btn primary" id="autofillBtn">Find by title</button>
+        <button type="button" class="btn" id="placardBtn">Read label</button>
       </div>
+      <div class="wp-fillline" id="fillLine" hidden><span id="fillLineTxt"></span><button type="button" id="fillUndo">Undo</button></div>
       <div class="recog-out" id="recogOut" hidden></div>
       <input type="file" id="placardInput" accept="image/*" class="fileghost" tabindex="-1" aria-hidden="true">
     </div>
@@ -2239,7 +2243,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
 <div class="scrub-bubble" id="scrubBubble" aria-hidden="true" hidden></div>
 <div class="placardbar" id="placardBar" role="status" hidden>
   <p>Photo saved. Got a photo of the museum label? Take one or choose it from your photos and I'll fill in the details.</p>
-  <div class="placardbtns"><button type="button" class="btn primary" id="placardGo">Scan label</button><button type="button" class="btn" id="placardNo">Not now</button></div>
+  <div class="placardbtns"><button type="button" class="btn primary" id="placardGo">Read label</button><button type="button" class="btn" id="placardNo">Not now</button></div>
   <input type="file" id="placardCam" accept="image/*" class="fileghost" tabindex="-1" aria-hidden="true">
 </div>
 <div class="rs-banner" id="rescueBanner" role="alert" hidden>
@@ -5121,7 +5125,7 @@ var WORLD_WATER = [
     },
     autofill: function () {
       return sceneHTML('<div class="ts-scene" aria-hidden="true"><div class="ts-af"><div class="ts-row"><small>Title</small><span>The Starry Night</span></div><div class="ts-row d1"><small>Artist</small><span>Vincent van Gogh</span></div>' +
-        '<div class="ts-afbtn">Autofill details</div>' +
+        '<div class="ts-afbtn">Find by title</div>' +
         '<div class="ts-row ts-fill"><small>Year</small><span>1889</span></div><div class="ts-row ts-fill d1"><small>Medium</small><span>Oil on canvas</span></div><div class="ts-row ts-fill d2"><small>Museum</small><span>MoMA, New York</span></div>' +
         '<div class="ts-src">Source: Wikidata</div></div></div>');
     },
@@ -5150,7 +5154,7 @@ var WORLD_WATER = [
         ['Tap Add to gallery', 'It moves into your gallery, and your Sketches list comes back, ready for the next one.']
       ]), el('p', { class: 'ts-note', text: 'Want photos to go straight to your gallery? Switch off “Save new photos to Sketches” in Profile.' }));
     } },
-    { scene: 'autofill', h: 'Let Autofill do the typing', lead: 'Type the title and the artist, then tap Autofill details.', body: function () {
+    { scene: 'autofill', h: 'Let Autofill do the typing', lead: 'Type the title and the artist, then tap Find by title.', body: function () {
       return el('div', { class: 'tbody' }, tourSteps([
         ['It looks the work up', 'It searches Wikidata, a free online encyclopedia of facts.'],
         ['It fills in what’s missing', 'Year, medium, museum, city and art movement. It never changes anything you typed yourself.']
@@ -6234,26 +6238,27 @@ var WORLD_WATER = [
     $(id).addEventListener('change', function (e) { var f = e.target.files; quickSave(f, id === 'qLib').then(function () { e.target.value = ''; }); });
   });
 
-  function syncAutofill() { syncRecog(); $('autofillRow').hidden = !sampleFn || (typeof formComplete !== 'undefined' && formComplete); $('placardOfferRow').hidden = false; $('placardBtn').hidden = false; }
+  function syncAutofill() { syncRecog(); $('autofillRow').hidden = autofillRowHidden(); $('placardOfferRow').hidden = false; $('placardBtn').hidden = false; }
   // The label scan leads when there is a photo but no title yet; Autofill leads once there is one.
-  var NOTE_TYPE = 'Type the title (the artist helps), then tap Autofill details and pick the right match.';
-  var NOTE_RECOG = 'Tap Identify work to find this artwork from your photo.';
-  var NOTE_FAIL = 'Couldn\u2019t identify the artwork. Type the title (the artist helps), then tap Autofill details.';
-  var NOTE_GO = 'Tap Autofill details to search by this title.';
+  var NOTE_TYPE = 'Type the title (the artist helps), then tap Find by title and pick the right match.';
+  var NOTE_RECOG = 'Tap Find from photo to find this artwork from your photo.';
+  var NOTE_FAIL = 'Couldn\u2019t find it from the photo. Type the title (the artist helps), then tap Find by title.';
+  var NOTE_GO = 'Tap Find by title to search by this title.';
   var NOTE_NEED = 'Enter the title first. The artist helps too.'; // shown when Autofill details is tapped with no title; replaced as soon as one is typed
   function recogNote() { return recogFailed() ? NOTE_FAIL : (RECOG.avail && hasRecogPhoto() && !norm($('f-title').value) ? NOTE_RECOG : (norm($('f-title').value) ? NOTE_GO : NOTE_TYPE)); }
   function orderSuggest() {
+    var wk = !!(sampleFn && sampleFn.wiki);
     var labelFirst = !norm($('f-title').value) && (draft && draft.photos || []).length > 0;
     if ($('autofillRow').dataset.lf === String(labelFirst)) return;
     $('autofillRow').dataset.lf = String(labelFirst);
+    // On the phone the three buttons never swap places (3 Dec, owner's request); syncRecog only changes which one is red.
+    if (wk) { $('autofillRow').querySelector('small').textContent = 'Find details'; $('autofillNote').textContent = recogNote(); return; }
     var box = document.querySelector('.wp-sugbtns');
-    var wk = !!(sampleFn && sampleFn.wiki);
-    $('placardBtn').className = labelFirst && !wk ? 'btn primary' : 'btn';
-    $('autofillBtn').className = labelFirst && !wk ? 'btn' : 'btn primary';
+    $('placardBtn').className = labelFirst ? 'btn primary' : 'btn';
+    $('autofillBtn').className = labelFirst ? 'btn' : 'btn primary';
     box.insertBefore($('placardBtn'), box.firstChild);
     $('autofillRow').querySelector('small').textContent = labelFirst ? 'Add details' : 'Suggestions';
-    $('autofillNote').textContent = sampleFn && sampleFn.wiki ? recogNote() :
-      labelFirst ? 'Take a photo of the museum label, or let Claude work it out from the artwork.' : 'Fills the empty fields from the photo, or from a photo of the museum label.';
+    $('autofillNote').textContent = labelFirst ? 'Take a photo of the museum label, or let Claude work it out from the artwork.' : 'Fills the empty fields from the photo, or from a photo of the museum label.';
   }
 
   var wizStep = null; // the step-by-step version is gone; this stays null so older code paths stay quiet
@@ -6323,7 +6328,7 @@ var WORLD_WATER = [
   window.addEventListener('resize', fitTitle);
   var formComplete = false;
   function syncSuggest() {
-    $('autofillRow').hidden = !sampleFn || formComplete;
+    $('autofillRow').hidden = autofillRowHidden();
   }
   function fmtSeen() {
     var v = $('f-date').value, t = $('seenText');
@@ -6368,19 +6373,19 @@ var WORLD_WATER = [
   var CHEV_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>';
   function renderNeed() {
     var items = needItems(), btn = $('needBtn');
-    // Drafts show the Scan placard / Autofill card on the page instead, so no pill there.
+    // Drafts have no pill: the Find details box on the page already says what to do.
     var show = items.length > 0 && sheetReady && !editingDraft && (!!sampleFn || (!!editingId && sheetWasWork));
     btn.hidden = !show;
     // Rebuild only when the count changes: a blur from the field you were typing in re-runs this mid-tap, and swapping the button's contents then would swallow the tap.
     if (show && btn.dataset.n !== String(items.length)) { btn.dataset.n = String(items.length); btn.textContent = items.length + ' to add'; btn.insertAdjacentHTML('beforeend', CHEV_SVG); }
     if (!show && !$('needSheet').hidden) closeNeedSheet();
-    // While you work through drafts the Scan placard / Autofill buttons stay on the page, so each draft is quick to fill in. Elsewhere they live in the sheet.
-    var row = $('autofillRow'), at = editingDraft ? 'page' : 'sheet';
-    if (row.dataset.at !== at) {
-      row.dataset.at = at;
-      if (at === 'page') $('statusBtn').closest('.wp-meta').before(row); else $('needList').after(row);
+    // The Find details box lives on the page, under the photo, for every work (3 Dec, owner's request); the "N to add" sheet only lists what is missing.
+    var row = $('autofillRow');
+    if (row.dataset.at !== 'page') {
+      row.dataset.at = 'page';
+      $('statusBtn').closest('.wp-meta').before(row);
     }
-    if (editingDraft) orderSuggest();
+    orderSuggest();
     var list = $('needList');
     list.replaceChildren();
     items.forEach(function (it) {
@@ -6593,6 +6598,7 @@ var WORLD_WATER = [
     renderSubject();
     $('mvSheet').hidden = true; $('subSheet').hidden = true;
     $('recogOut').hidden = true; $('recogOut').replaceChildren(); // never show last time's guesses
+    fillClear(); // and never last time's Undo or tints
     $('mvAddForm').hidden = true;
     $('mvMsg').textContent = '';
     draftFav = !!(it && it.favorite);
@@ -6969,17 +6975,21 @@ var WORLD_WATER = [
   var RECOG_SURE = 0.86;  // at or above this the top guess is called "likely"
   function hasRecogPhoto() { return !!(draft && draft.photos && draft.photos.length); }
   function recogFailed() { return hasRecogPhoto() && RECOG.failedFor === draft.photos[0]; }
-  // One slot, two buttons: "Identify work" while there is a photo, no title typed yet and nothing has failed; "Autofill details" takes its
-  // place as soon as a title is typed (2 Dec, owner's request), when identifying failed, when the recogniser is not available, or when
-  // there is no photo to look at. With no title Autofill details looks quiet (grey): it needs a title (or a photo to identify) first.
+  // Three steady buttons (3 Dec, owner's request; they used to swap): Find from photo, Find by title, Read label. They never move or hide;
+  // only the red one changes: Find from photo while there is a photo, no title and nothing has failed, Find by title once a title is typed
+  // (or the photo could not be matched), and none while there is nothing to go on. Find from photo is missing only when the recogniser is not there.
   function syncRecog() {
     var b = $('recogBtn');
     if (!b) return;
     var hasTitle = !!norm($('f-title').value);
-    var identify = RECOG.avail && hasRecogPhoto() && !recogFailed() && !hasTitle;
-    b.hidden = !identify;
-    $('autofillBtn').hidden = identify;
-    $('autofillBtn').classList.toggle('recog-idle', !!(sampleFn && sampleFn.wiki) && !hasTitle);
+    var photoOk = RECOG.avail && hasRecogPhoto();
+    var photoLead = photoOk && !recogFailed() && !hasTitle;
+    var titleLead = !photoLead && (hasTitle || hasRecogPhoto());
+    b.hidden = !RECOG.avail;
+    b.className = 'btn' + (photoLead ? ' primary' : '');
+    $('autofillBtn').hidden = false;
+    $('autofillBtn').className = 'btn' + (titleLead ? ' primary' : '');
+    $('placardBtn').className = 'btn';
     var nt = $('autofillNote');
     if (nt && (nt.textContent === NOTE_TYPE || nt.textContent === NOTE_RECOG || nt.textContent === NOTE_FAIL || nt.textContent === NOTE_GO || nt.textContent === NOTE_NEED)) nt.textContent = recogNote();
     var rm = $('recogRemoveBtn');
@@ -7086,13 +7096,14 @@ var WORLD_WATER = [
       thumb.addEventListener('error', function () { thumb.replaceWith(el('div', { class: 'recog-thumb' })); }); // no picture (offline): a quiet blank
       var b = el('button', { type: 'button', class: 'recog-pick' }, thumb, el('div', { class: 'recog-txt' }, el('strong', { text: w[1] }), el('span', { text: [cleanWdName(w[2]), w[3], c.s >= RECOG_MIN ? Math.round(c.s * 100) + '% match' : 'weak match'].filter(Boolean).join(' \u00b7 ') })));
       b.addEventListener('click', function () {
+        fillBegin(true); // remember how the boxes were, for Undo
         $('f-title').value = w[1]; $('f-title').dispatchEvent(new Event('input', { bubbles: true }));
         RECOG.qid = w[0]; RECOG.qidTitle = norm(w[1]);
         if (/^Q\d+$/.test(w[0] || '')) { draft.wikidataId = w[0]; draft.wikidataTitle = norm(w[1]); }
         $('f-artist').value = cleanWdName(w[2]); $('f-artist').dispatchEvent(new Event('input', { bubbles: true }));
         out.hidden = true;
         $('autofillNote').textContent = 'Found it. Filling in the rest\u2026';
-        $('autofillBtn').click();
+        runAutofill({ enrich: true }); // Wikidata by id, then the museums add what it lacks
       });
       out.append(b);
     });
@@ -7170,13 +7181,130 @@ var WORLD_WATER = [
     box.append(btn);
     box.hidden = false;
   }
-  $('f-title').addEventListener('input', syncRecog); // typing a title swaps Identify work for Autofill details (and back when it is cleared)
+  $('f-title').addEventListener('input', syncRecog); // typing a title moves the red button from Find from photo to Find by title (and back when it is cleared)
   $('f-title').addEventListener('input', function () { if (titleSug && normKey($('f-title').value) === normKey(titleSug.title)) clearTitleSug(); });
+
+  /* ---------- what a find filled in, and Undo (3 Dec, owner's request) ----------
+     Before a find changes anything (a tapped match, a tapped photo guess, a label read) the fields are copied in memory (`fillBegin`).
+     When the find is done (`fillFinish`) every row that changed gets a soft tint and one line says how many are still to add, with Undo.
+     Undo puts back only the fields that still hold what the find wrote, so anything typed since is kept. The tint goes when you touch that
+     row. Nothing here is saved: no new stored data, the backup format is unchanged; opening another work clears it. */
+  var FILL = null;
+  var FILL_BOXES = ['f-title', 'f-artist', 'f-year', 'f-medium', 'f-museum', 'f-city', 'f-country', 'f-dims'];
+  function autofillRowHidden() { return !sampleFn || (typeof formComplete !== 'undefined' && formComplete && !(FILL && FILL.shown)); }
+  function fillSnap() {
+    var snap = { v: {}, mov: (draftMov || []).slice(), sub: draftSubject, wid: draft && draft.wikidataId, wti: draft && draft.wikidataTitle, co: draft && draft.autoCoords, ye: yearEstSrc, yv: yearEstVal };
+    FILL_BOXES.forEach(function (id) { snap.v[id] = $(id).value; });
+    return snap;
+  }
+  function fillClear() {
+    if (FILL && FILL.marked) FILL.marked.forEach(function (e) { e.classList.remove('wp-filled'); });
+    FILL = null;
+    $('fillLine').hidden = true;
+    $('autofillRow').hidden = autofillRowHidden();
+  }
+  function fillBegin(carry) { fillClear(); FILL = { before: fillSnap(), after: null, carry: !!carry, draft: draft, marked: [], shown: false }; }
+  function fillRowsFor(key) {
+    var ids = { title: ['f-title'], artist: ['f-artist'], year: ['f-year'], museum: ['f-museum'], medium: ['medInline', 'medRow'], mov: ['mvField', 'mvValRow'], sub: ['subValRow'] }[key] || [];
+    return ids.map(function (id) { var e = $(id); return e && (e.closest('.wp-row') || e); }).filter(Boolean);
+  }
+  function fillFinish() {
+    var f = FILL;
+    if (!f || f.draft !== draft) return;
+    var b = f.before, now = fillSnap(), keys = [];
+    function ch(id) { return norm(now.v[id]) !== norm(b.v[id]); }
+    if (ch('f-title')) keys.push('title');
+    if (ch('f-artist')) keys.push('artist');
+    if (ch('f-year')) keys.push('year');
+    if (ch('f-museum')) keys.push('museum');
+    if (ch('f-medium')) keys.push('medium');
+    if (JSON.stringify(now.mov) !== JSON.stringify(b.mov)) keys.push('mov');
+    if (now.sub !== b.sub) keys.push('sub');
+    var extra = ch('f-dims') || ch('f-city') || ch('f-country');
+    var n = keys.length + (extra ? 1 : 0);
+    f.marked.forEach(function (e) { e.classList.remove('wp-filled'); });
+    f.marked = [];
+    if (!n) { $('fillLine').hidden = true; f.shown = false; $('autofillRow').hidden = autofillRowHidden(); return; }
+    f.after = now;
+    keys.forEach(function (k) {
+      fillRowsFor(k).forEach(function (e) {
+        e.classList.add('wp-filled'); f.marked.push(e);
+        var off = function () { e.classList.remove('wp-filled'); };
+        e.addEventListener('pointerdown', off, { once: true });
+        e.addEventListener('focusin', off, { once: true });
+      });
+    });
+    var left = needItems().length;
+    $('fillLineTxt').textContent = 'Tinted rows were filled in.' + (left ? ' ' + left + ' still to add.' : ' Nothing left to add.');
+    $('fillLine').hidden = false;
+    f.shown = true;
+    $('autofillRow').hidden = autofillRowHidden();
+  }
+  $('fillUndo').addEventListener('click', function () {
+    var f = FILL;
+    if (!f || !f.after || f.draft !== draft) return;
+    var b = f.before, a = f.after, now = fillSnap();
+    ['f-title', 'f-artist', 'f-year', 'f-medium', 'f-museum', 'f-dims', 'f-city', 'f-country'].forEach(function (id) {
+      if (norm(now.v[id]) !== norm(a.v[id]) || norm(now.v[id]) === norm(b.v[id])) return; // typed since, or never changed: leave it
+      $(id).value = b.v[id];
+      if (id === 'f-title' || id === 'f-artist' || id === 'f-year' || id === 'f-museum') $(id).dispatchEvent(new Event('input', { bubbles: true }));
+      if (id === 'f-year') { yearEstSrc = b.ye; yearEstVal = b.yv; }
+    });
+    // The museum's input handler can fill the place in by itself, so put the place back last.
+    ['f-city', 'f-country'].forEach(function (id) { if (norm(a.v[id]) !== norm(b.v[id]) && norm($(id).value) === norm(a.v[id])) $(id).value = b.v[id]; });
+    if (JSON.stringify(now.mov) === JSON.stringify(a.mov) && JSON.stringify(a.mov) !== JSON.stringify(b.mov)) { draftMov = b.mov.slice(); renderMvChips(); renderMvList(); }
+    if (now.sub === a.sub && a.sub !== b.sub) { draftSubject = b.sub; renderSubject(); }
+    if (draft.wikidataId === a.wid && a.wid !== b.wid) { if (b.wid) draft.wikidataId = b.wid; else delete draft.wikidataId; }
+    if (draft.wikidataTitle === a.wti && a.wti !== b.wti) { if (b.wti) draft.wikidataTitle = b.wti; else delete draft.wikidataTitle; }
+    if (draft.autoCoords === a.co && a.co !== b.co) { if (b.co) draft.autoCoords = b.co; else delete draft.autoCoords; }
+    syncMediumSelect(); syncYearEst(); fitTitle(); clearTitleSug(); syncPlaceUI(); syncRecog();
+    $('autofillNote').textContent = 'Put back how it was.';
+    fillClear();
+    scheduleSave();
+  });
+  // After a photo guess: the museums are asked as well (title and artist words only, only because you tapped), and a museum that lists the
+  // SAME work adds what Wikidata lacked (size, medium, museum, place), into empty boxes only. No second list, nothing is replaced.
+  async function museumEnrich() {
+    var f = FILL;
+    if (!f || f.draft !== draft) return;
+    var title = norm($('f-title').value), artist = norm($('f-artist').value);
+    if (!title) return;
+    var note = $('autofillNote'), keep = note.textContent;
+    note.textContent = 'Checking museum collections…';
+    var cands = await museumLookup(title, artist);
+    if (FILL !== f || draft !== f.draft) return;
+    var hit = cands.map(function (c, i) { return { c: c, s: musTitleScore(c.title, title), i: i }; })
+      .filter(function (x) { return x.s >= 2 && (!artist || !x.c.artist || wdArtistMatches(x.c.artist, artist) || wdArtistMatches(artist, x.c.artist)); })
+      .sort(function (x, y) { return y.s - x.s || x.i - y.i; })[0];
+    if (!hit) { note.textContent = keep; return; }
+    var c = hit.c, M = musOf(c), n = 0;
+    function putEmpty(id, v) {
+      v = norm(v).slice(0, 160);
+      if (!v || norm($(id).value)) return;
+      $(id).value = v; n++;
+      $(id).dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (norm(c.year) && (!norm($('f-year').value) || (yearEstSrc && norm($('f-year').value) === yearEstVal))) { $('f-year').value = norm(c.year); yearEstSrc = ''; syncYearEst(); n++; $('f-year').dispatchEvent(new Event('input', { bubbles: true })); }
+    putEmpty('f-medium', c.medium); syncMediumSelect();
+    putEmpty('f-dims', c.dims);
+    if (!norm($('f-museum').value)) {
+      putEmpty('f-museum', M.name); putEmpty('f-city', M.city); putEmpty('f-country', M.country);
+      draft.autoCoords = { lat: M.lat, lng: M.lng, museum: normKey(M.name) };
+    }
+    fitTitle(); syncPlaceUI();
+    if (n) { scheduleSave(); note.textContent = keep + ' Museum details from ' + M.name + '.'; } else note.textContent = keep;
+  }
 
   $('autofillBtn').addEventListener('click', function () { runAutofill(); });
   // ask.skipMuseum: go straight to Wikidata (used by "None of these"). ask.afterPick: a museum match was just tapped, so only
   // add what is still empty from Wikidata (movement, subject, map position), quietly, and never offer a different title.
   async function runAutofill(ask) {
+    ask = ask || {};
+    if (!ask.afterPick) { if (FILL && FILL.carry && FILL.draft === draft) FILL.carry = false; else fillBegin(false); } // a tapped match already started this fill
+    try { await runAutofillCore(ask); } finally { fillFinish(); }
+    if (ask.enrich && FILL && FILL.draft === draft) { await museumEnrich(); fillFinish(); }
+  }
+  async function runAutofillCore(ask) {
     ask = ask || {};
     var after = !!ask.afterPick, pre = ask.filled || 0;
     var note = $('autofillNote');
@@ -7508,6 +7636,7 @@ var WORLD_WATER = [
     try {
       var data = await readPlacard(file, note);
       if (!data) { note.textContent = 'Could not find a museum label in that photo. Try again, closer and in better light.'; return; }
+      fillBegin(false); // remember how the boxes were, for Undo
       var filled = 0;
       var map = { title: 'f-title', artist: 'f-artist', year: 'f-year', medium: 'f-medium', museum: 'f-museum', city: 'f-city', country: 'f-country' };
       Object.keys(map).forEach(function (k) {
@@ -7518,8 +7647,9 @@ var WORLD_WATER = [
       });
       syncMediumSelect();       note.textContent = filled ? 'Filled ' + filled + (filled === 1 ? ' field' : ' fields') + ' from the label. Check them over.' : 'Nothing new on that label.';
       if (filled) scheduleSave();
+      fillFinish();
       // With a title in place, the usual lookup can fill in the rest (movement, subject, museum).
-      if (filled && norm($('f-title').value) && !$('autofillRow').hidden && !$('autofillBtn').disabled) { note.textContent = 'Read the label. Filling in the rest\u2026'; $('autofillBtn').click(); }
+      if (filled && norm($('f-title').value) && !$('autofillRow').hidden && !$('autofillBtn').disabled) { note.textContent = 'Read the label. Filling in the rest\u2026'; if (FILL) FILL.carry = true; $('autofillBtn').click(); }
     } catch (err) { note.textContent = placardError(err); }
     finally { btn.disabled = false; }
   }
@@ -9509,6 +9639,7 @@ var WORLD_WATER = [
       var b = el('button', { type: 'button', class: 'recog-pick' }, thumb, el('div', { class: 'recog-txt' }, el('strong', { text: c.title }), el('span', { text: line.filter(Boolean).join(' · ') })));
       b.addEventListener('click', function () {
         if (r.m) { applyMuseumMatch(c); return; }
+        fillBegin(true); // remember how the boxes were, for Undo
         $('f-title').value = c.title; $('f-title').dispatchEvent(new Event('input', { bubbles: true }));
         RECOG.qid = c.id; RECOG.qidTitle = norm(c.title);
         draft.wikidataId = c.id; draft.wikidataTitle = norm(c.title);
@@ -9521,7 +9652,7 @@ var WORLD_WATER = [
     });
     var none = el('button', { type: 'button', class: 'recog-none', text: 'None of these' });
     // Both sources were already asked, so asking again would only repeat the list: close it and say how to narrow it down.
-    none.addEventListener('click', function () { out.hidden = true; out.replaceChildren(); $('autofillNote').textContent = 'Add the artist to narrow it down, then tap Autofill details.'; });
+    none.addEventListener('click', function () { out.hidden = true; out.replaceChildren(); $('autofillNote').textContent = 'Add the artist to narrow it down, then tap Find by title.'; });
     out.append(none);
     if (mus.report) out.append(el('p', { class: 'recog-src', text: 'Searched: ' + mus.report.concat(['Wikidata' + (wsaid ? ': ' + wsaid : '')]).join(' · ') })); // which sources answered
     out.hidden = false;
@@ -9529,6 +9660,7 @@ var WORLD_WATER = [
   }
   // Tapping a match is the "yes": it fills in what the museum knows (and only that), then Wikidata adds what is still empty.
   function applyMuseumMatch(c) {
+    fillBegin(false); // remember how the boxes were, for Undo; the Wikidata top-up below belongs to the same fill
     var M = musOf(c), n = 0;
     $('recogOut').hidden = true; $('recogOut').replaceChildren();
     function put(id, v) {
