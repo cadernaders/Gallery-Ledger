@@ -1868,7 +1868,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-03 07:59</p>
+    <p class="buildline" id="buildLine">Version 2026-12-03 08:09</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -6379,11 +6379,12 @@ var WORLD_WATER = [
     // Rebuild only when the count changes: a blur from the field you were typing in re-runs this mid-tap, and swapping the button's contents then would swallow the tap.
     if (show && btn.dataset.n !== String(items.length)) { btn.dataset.n = String(items.length); btn.textContent = items.length + ' to add'; btn.insertAdjacentHTML('beforeend', CHEV_SVG); }
     if (!show && !$('needSheet').hidden) closeNeedSheet();
-    // The Find details box lives on the page, under the photo, for every work (3 Dec, owner's request); the "N to add" sheet only lists what is missing.
-    var row = $('autofillRow');
-    if (row.dataset.at !== 'page') {
-      row.dataset.at = 'page';
-      $('statusBtn').closest('.wp-meta').before(row);
+    // The Find details box sits on the page, under the photo, for sketches and new works. For a work already in your collection it stays out of
+    // sight inside the "N to add" sheet until you tap that pill (3 Dec, owner's request).
+    var row = $('autofillRow'), at = editingId && !editingDraft ? 'sheet' : 'page';
+    if (row.dataset.at !== at) {
+      row.dataset.at = at;
+      if (at === 'page') $('statusBtn').closest('.wp-meta').before(row); else $('needList').after(row);
     }
     orderSuggest();
     var list = $('needList');
