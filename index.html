@@ -242,6 +242,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .notice-btns { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .emptybox { margin-top: 14px; padding: 14px; border: 1px solid var(--danger); border-radius: 8px; }
 .emptybox p { color: var(--ink); }
+.backup .bx-move { margin: 12px 0 0; font-size: 13px; }
 .bx-choice { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 10px; max-width: 360px; }
 .bx-choice[hidden] { display: none; }
 .bx-choice p { margin: 0; }
@@ -1879,11 +1880,13 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
         <button type="button" class="btn" id="saveBackupBtn" hidden>Save backup file</button>
         <button type="button" class="btn danger" id="emptyBtn" hidden>Empty collection</button>
       </div>
+      <p class="bx-move" id="moveHint">Moving to another phone? Export here and save it to iCloud Drive. On the other phone, tap Import backup and pick that file.</p>
       <div class="bx-choice" id="exportChoice" hidden>
         <p>What would you like to save?</p>
         <button type="button" class="btn primary" id="exportFull">Full backup (with photos)</button>
         <button type="button" class="btn" id="exportLite">Details only (no photos)</button>
         <p>A full backup with lots of photos is saved as several files of about 150 MB each.</p>
+        <p id="icloudHint">When the share sheet opens, tap Save to Files, then choose iCloud Drive.</p>
       </div>
       <div class="emptybox" id="emptyBox" hidden>
         <p id="emptyMsg"></p>
@@ -1900,7 +1903,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-03 11:55</p>
+    <p class="buildline" id="buildLine">Version 2026-12-03 18:45</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -9115,7 +9118,7 @@ var WORLD_WATER = [
         else if (err && err.code === 'needtap' && err.files) {
           pendingBackup = { files: err.files, count: b.works, works: b.works, drafts: b.drafts, lite: !withPhotos, total: total };
           $('saveBackupBtn').hidden = false;
-          note.textContent = 'Your backup is ready (' + backupCounts(b.works, b.drafts) + (total > 1 ? ', in ' + total + ' files' : '') + '). Tap Save backup file, then choose Save to Files.';
+          note.textContent = 'Your backup is ready (' + backupCounts(b.works, b.drafts) + (total > 1 ? ', in ' + total + ' files' : '') + '). Tap Save backup file, then choose Save to Files and iCloud Drive.';
         }
         else {
           var t = await buildBackup(false, Infinity);
