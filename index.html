@@ -1616,6 +1616,7 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 /* gm-: the two small games (Play) inside the Profile sheet. Nothing here is saved. */
 .gm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 10px 0; text-align: left; font: inherit; font-size: 16px; font-weight: 500; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .gm-row.top { border-top: 1px solid var(--line); }
+.gm-row.play-up { margin-top: 14px; }
 .gm-row small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
 .gm-row .gm-chev { flex: none; font-size: 22px; line-height: 1; color: var(--muted); }
 .gm-row.off { color: var(--muted); }
@@ -1899,7 +1900,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-03 10:10</p>
+    <p class="buildline" id="buildLine">Version 2026-12-03 11:55</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -7912,6 +7913,12 @@ var WORLD_WATER = [
       el('div', { class: 'pf-top' }, el('div', {}, el('b', { text: String(total) }), el('span', { text: total === 1 ? 'Work' : 'Works' })),
         el('div', {}, el('b', { text: String(seen) }), el('span', { text: 'Seen' })),
         el('div', {}, el('b', { text: String(total - seen) }), el('span', { text: 'To see' }))));
+    // One quiet row that opens the two small games, right under the numbers. It stays hidden until there are 8 works with a photo and an artist.
+    if (gmWhoPool().length >= 8) {
+      box.append(el('button', { type: 'button', class: 'gm-row top play-up', id: 'playRow', onclick: function () { gmShow('list'); } },
+        el('span', {}, 'Play', el('small', { text: 'Two small games with your own works' })),
+        el('span', { class: 'gm-chev', 'aria-hidden': 'true', text: '\u203a' })));
+    }
     var withPic = items.filter(function (i) { return photoList(i).length; });
     // Three frames in a triangle for your three favourite works: one above, two below.
     var tri = el('div', { class: 'pf-tri' });
@@ -7977,12 +7984,6 @@ var WORLD_WATER = [
           return el('div', { class: 'pf-col', title: ordinal(c) + ' Century: ' + cent[c] },
             el('b', { text: String(cent[c]) }), el('i', { style: 'height:' + Math.max(6, Math.round(cent[c] / peak * 64)) + 'px' }), el('span', { text: ordinal(c) }));
         }))));
-    }
-    // One quiet row that opens the two small games. It stays hidden until there are 8 works with a photo and an artist.
-    if (gmWhoPool().length >= 8) {
-      box.append(el('button', { type: 'button', class: 'gm-row top', id: 'playRow', onclick: function () { gmShow('list'); } },
-        el('span', {}, 'Play', el('small', { text: 'Two small games with your own works' })),
-        el('span', { class: 'gm-chev', 'aria-hidden': 'true', text: '›' })));
     }
   }
   $('profileBtn').addEventListener('click', function () { closePops(); renderProfile(); openMore(); });
