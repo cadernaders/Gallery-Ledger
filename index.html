@@ -251,7 +251,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .backup-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .backup > .backup-row { display: grid; grid-template-columns: 1fr 1fr; max-width: 360px; }
 .backup > .backup-row .btn { width: 100%; }
-.backup > .backup-row #emptyBtn { grid-column: 1 / -1; justify-self: start; width: auto; border: 0; background: none; padding: 8px 2px; min-height: 0; font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.emptysec { margin-top: 6px; text-align: center; }
+.emptysec p { font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
+.emptysec #emptyBtn { width: auto; min-height: 44px; border: 0; background: none; padding: 10px 8px; font-size: 13px; font-weight: 500; color: var(--danger); text-decoration: underline; text-underline-offset: 2px; }
+.emptysec .emptybox { text-align: left; }
 .backup .backup-note { margin: 12px 0 0; color: var(--ink); }
 .backup .backup-note:empty { display: none; }
 #backupFallback { display: grid; gap: 8px; margin-top: 12px; justify-items: start; }
@@ -891,8 +894,14 @@ body.is-empty .top { margin-bottom: 18px; }
 .top { flex-wrap: nowrap; gap: 12px; }
 .top h1 { font-size: 25px; letter-spacing: -0.01em; white-space: nowrap; }
 .buildline { margin: 18px 0 4px; text-align: center; font-size: 12px; color: var(--muted); }
-.backup .backup-last { margin: 0 0 12px; color: var(--muted); }
-.backup .backup-last.due { color: var(--ink); }
+.bk-status { margin: 2px 0 14px; }
+.bk-status[hidden] { display: none; }
+.bk-line { display: flex; align-items: baseline; gap: 8px; font-size: 15px; color: var(--ink); }
+.bk-main::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--muted); opacity: .6; vertical-align: 1px; }
+.bk-status.due .bk-main::before { background: var(--accent); opacity: 1; }
+.bk-count { margin-left: auto; font-size: 14px; color: var(--muted); }
+.bk-since { margin: 2px 0 0 16px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.bk-since:empty { display: none; }
 .st-box { margin-top: 12px; padding-top: 24px; border-top: 1px solid var(--line); max-width: 560px; }
 .st-box h2 { font-family: var(--font-display); font-size: 22px; font-weight: 500; margin-bottom: 4px; }
 .st-box p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
@@ -914,7 +923,10 @@ button.stat[aria-pressed="true"] .l { color: var(--accent); font-weight: 600; }
 #layoutSeg button { padding: 0 11px; }
 #layoutSeg svg { display: block; }
 .morerow { display: block; width: 100%; padding: 14px 0; margin: 0 0 6px; text-align: left; font: inherit; font-size: 16px; font-weight: 500; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
-#moreOverlay .backup { margin-top: 18px; padding-top: 0; border-top: 0; }
+#moreOverlay .backup { margin-top: 4px; padding-top: 0; padding-bottom: 18px; border-top: 0; border-bottom: 1px solid var(--line); }
+#moreOverlay .st-box { margin-top: 10px; padding-top: 0; border-top: 0; }
+#moreOverlay .st-box .st-used { margin: 0; font-size: 14px; color: var(--muted); }
+#moreOverlay .st-box .st-warn { margin: 8px 0 0; font-size: 13px; }
 
 .actions { display: flex; gap: 10px; margin: 14px 0 0; }
 .actions .btn { flex: 1 1 0; height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
@@ -1859,41 +1871,21 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     <div class="mvs-body pf-pick" id="pickBody" hidden></div>
     <div class="mvs-body gm-body" id="gamesBody" hidden></div>
     <div class="mvs-body" id="settingsBody" hidden>
-    <label class="morerow switchrow" id="placardOfferRow" hidden><span>Offer to scan the museum label after a photo</span><input type="checkbox" id="placardOffer"></label>
-    <label class="morerow switchrow" id="draftsRow"><span>Save new photos to Sketches<small>Turn off to add photos straight to your gallery.</small></span><input type="checkbox" id="draftsOnBox"></label>
-    <button type="button" class="morerow" id="noPhotoBtn">Add a work without a photo</button>
-    <button type="button" class="morerow" id="tourBtn">How it works</button>
-    <button type="button" class="morerow" id="recogRemoveBtn" hidden>Remove the recognition download</button>
-    <section class="st-box" aria-labelledby="storageTitle">
-      <h2 id="storageTitle">Storage</h2>
-      <p class="st-used" id="storageUsed" role="status">Checking…</p>
-      <p class="st-warn" id="storageWarn" hidden>Your phone may clear this app's storage if space runs low—keep backups current (and add this app to your Home Screen).</p>
-    </section>
     <section class="backup" aria-labelledby="backupTitle">
       <h2 id="backupTitle">Backup</h2>
-      <p>Save a copy of your works and photos to keep somewhere safe, or restore one you saved before.</p>
-      <p class="backup-last" id="backupLast"></p>
+      <div class="bk-status" id="backupLast" role="status" hidden><div class="bk-line"><span class="bk-main" id="bkMain"></span><span class="bk-count" id="bkCount"></span></div><div class="bk-since" id="bkSince"></div></div>
       <div class="backup-row">
         <button type="button" class="btn" id="exportBtn">Export backup</button>
         <button type="button" class="btn" id="importBtn">Import backup</button>
         <input type="file" id="importFile" accept=".json,application/json" multiple hidden>
         <button type="button" class="btn" id="saveBackupBtn" hidden>Save backup file</button>
-        <button type="button" class="btn danger" id="emptyBtn" hidden>Empty collection</button>
       </div>
-      <p class="bx-move" id="moveHint">Moving to another phone? Export here and save it to iCloud Drive. On the other phone, tap Import backup and pick that file.</p>
+      <p class="bx-move" id="moveHint">For another phone: save to iCloud Drive when the share sheet opens, then tap Import backup there.</p>
       <div class="bx-choice" id="exportChoice" hidden>
         <p>What would you like to save?</p>
         <button type="button" class="btn primary" id="exportFull">Full backup (with photos)</button>
         <button type="button" class="btn" id="exportLite">Details only (no photos)</button>
         <p>A full backup with lots of photos is saved as several files of about 150 MB each.</p>
-        <p id="icloudHint">When the share sheet opens, tap Save to Files, then choose iCloud Drive.</p>
-      </div>
-      <div class="emptybox" id="emptyBox" hidden>
-        <p id="emptyMsg"></p>
-        <div class="backup-row">
-          <button type="button" class="btn danger" id="emptyYes">Yes, delete everything</button>
-          <button type="button" class="btn" id="emptyNo">Keep my collection</button>
-        </div>
       </div>
       <p class="backup-note" id="backupNote" role="status"></p>
       <div id="backupFallback" hidden>
@@ -1901,9 +1893,28 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
         <button type="button" class="btn" id="copyBackup">Copy</button>
       </div>
     </section>
+    <label class="morerow switchrow" id="placardOfferRow" hidden><span>Offer to scan the museum label after a photo</span><input type="checkbox" id="placardOffer"></label>
+    <label class="morerow switchrow" id="draftsRow"><span>Save new photos to Sketches<small>Turn off to add photos straight to your gallery.</small></span><input type="checkbox" id="draftsOnBox"></label>
+    <button type="button" class="morerow" id="noPhotoBtn">Add a work without a photo</button>
+    <button type="button" class="morerow" id="tourBtn">How it works</button>
+    <button type="button" class="morerow" id="recogRemoveBtn" hidden>Remove the recognition download</button>
+    <section class="st-box" aria-label="Storage">
+      <p class="st-used" id="storageUsed" role="status">Checking…</p>
+      <p class="st-warn" id="storageWarn" hidden>Your phone may clear this app's storage if space runs low—keep backups current (and add this app to your Home Screen).</p>
+    </section>
+    <section class="emptysec" aria-label="Empty collection">
+      <button type="button" class="btn danger" id="emptyBtn" hidden>Empty collection</button>
+      <div class="emptybox" id="emptyBox" hidden>
+        <p id="emptyMsg"></p>
+        <div class="backup-row">
+          <button type="button" class="btn danger" id="emptyYes">Yes, delete everything</button>
+          <button type="button" class="btn" id="emptyNo">Keep my collection</button>
+        </div>
+      </div>
+    </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-03 18:45</p>
+    <p class="buildline" id="buildLine">Version 2026-12-03 19:10</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -9303,18 +9314,23 @@ var WORLD_WATER = [
   function updateBackupStatus() {
     var el = $('backupLast'), btn = $('profileBtn'), gear = $('settingsBtn');
     if (!el || !btn) return;
-    var last = lastBackup(), n = items.length, due = false, text = '';
+    var last = lastBackup(), n = items.length, due = false, main = '', count = '', since = [];
     var exp = $('exportBtn');
-    if (!n) { backupIsDue = false; el.textContent = ''; el.className = 'backup-last'; btn.classList.remove('due'); gear.classList.remove('due'); if (exp) exp.classList.remove('due'); return; }
-    if (!last) { text = 'You have not saved a backup yet.'; due = n >= 3; }
+    if (!n) { backupIsDue = false; el.hidden = true; el.className = 'bk-status'; btn.classList.remove('due'); gear.classList.remove('due'); if (exp) exp.classList.remove('due'); return; }
+    if (!last) { main = 'Not backed up yet'; count = n + (n === 1 ? ' work' : ' works'); since.push('Save a copy to keep your collection safe'); due = n >= 3; }
     else {
       var added = items.filter(function (x) { return typeof x.createdAt === 'number' && x.createdAt > last.t; }).length;
-      text = 'Last backup: ' + ago(last.t) + ', ' + last.count + (last.count === 1 ? ' work' : ' works') + (last.lite ? ' (details only, no photos)' : '') + (added ? '. ' + added + (added === 1 ? ' work' : ' works') + ' added since.' : '.');
+      main = 'Backed up ' + ago(last.t);
+      count = last.count + (last.count === 1 ? ' work' : ' works');
+      if (last.lite) since.push('Details only, no photos');
+      if (added) since.push(added + (added === 1 ? ' work' : ' works') + ' added since');
       due = added >= 10 || Date.now() - last.t > 30 * 86400000;
+      if (due) since.push('Time for a new copy');
     }
     backupIsDue = due;
-    el.textContent = text + (due ? ' Tap Export backup to save a copy.' : '');
-    el.className = 'backup-last' + (due ? ' due' : '');
+    $('bkMain').textContent = main; $('bkCount').textContent = count; $('bkSince').textContent = since.join(' \u00b7 ');
+    el.hidden = false;
+    el.className = 'bk-status' + (due ? ' due' : '');
     btn.classList.toggle('due', due);
     gear.classList.toggle('due', due);
     if (exp) exp.classList.toggle('due', due);
