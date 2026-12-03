@@ -1613,6 +1613,38 @@ body.is-empty .hv-btn, body.in-map .hv-btn { display: none; }
 .pf-col i { display: block; width: 100%; max-width: 26px; border-radius: 4px 4px 0 0; background: var(--muted); opacity: .5; }
 .pf-col span { font-size: 12px; color: var(--muted); padding-top: 4px; border-top: 2px solid var(--line); width: 100%; text-align: center; }
 .pf-empty { color: var(--muted); text-align: center; padding: 18px 0; }
+/* gm-: the two small games (Play) inside the Profile sheet. Nothing here is saved. */
+.gm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 10px 0; text-align: left; font: inherit; font-size: 16px; font-weight: 500; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gm-row.top { border-top: 1px solid var(--line); }
+.gm-row small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.gm-row .gm-chev { flex: none; font-size: 22px; line-height: 1; color: var(--muted); }
+.gm-row.off { color: var(--muted); }
+#gamesBody.gm-body { padding-top: 0; gap: 14px; min-height: min(63vh, 503px); } /* a steady height, so the sheet does not jump between the list, a question and an answer (the same idea as the Choose a work list) */
+@supports (height: 1dvh) { #gamesBody.gm-body { min-height: min(63dvh, 503px); } }
+.gm-ph, .gm-zoom { height: min(32vh, 250px); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+@supports (height: 1dvh) { .gm-ph, .gm-zoom { height: min(32dvh, 250px); } }
+.gm-ph { display: grid; place-items: center; }
+.gm-ph img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.gm-zoom { position: relative; }
+.gm-zoom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: transform .55s cubic-bezier(.2, .7, .3, 1), opacity .25s ease; }
+.gm-zoom img.ready { opacity: 1; }
+.gm-ask { margin: 0; text-align: center; font-size: 14px; color: var(--muted); }
+.gm-choices { display: grid; gap: 8px; }
+.gm-ch { min-height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.25; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gm-ch:active, .gm-th:active { background: var(--surface-2); }
+.gm-thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gm-th { height: 92px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gm-th img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gm-th.no { opacity: .3; pointer-events: none; }
+.gm-ans { display: grid; gap: 4px; justify-items: center; text-align: center; animation: gmin .25s ease both; }
+.gm-verdict { margin: 6px 0 0; font-family: var(--font-display); font-style: italic; font-size: 26px; line-height: 1.1; font-weight: 500; }
+.gm-verdict.no { color: var(--accent); }
+.gm-title { margin: 4px 0 0; font-family: var(--font-display); font-style: italic; font-size: 20px; line-height: 1.2; }
+.gm-sub { margin: 0; font-size: 14px; color: var(--muted); }
+.gm-open { min-height: 44px; padding: 0 18px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.gm-next { width: 100%; min-height: 48px; border-radius: 24px; font-size: 16px; }
+@keyframes gmin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gm-ans { animation: none; } .gm-zoom img { transition: none; } }
 .pf-duerow { position: relative; }
 .pf-duex { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 44px; height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 24px; line-height: 1; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pf-duex:active { color: var(--ink); }
@@ -1826,6 +1858,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </div>
     <div class="mvs-body pf-body" id="profileBody"></div>
     <div class="mvs-body pf-pick" id="pickBody" hidden></div>
+    <div class="mvs-body gm-body" id="gamesBody" hidden></div>
     <div class="mvs-body" id="settingsBody" hidden>
     <label class="morerow switchrow" id="placardOfferRow" hidden><span>Offer to scan the museum label after a photo</span><input type="checkbox" id="placardOffer"></label>
     <label class="morerow switchrow" id="draftsRow"><span>Save new photos to Sketches<small>Turn off to add photos straight to your gallery.</small></span><input type="checkbox" id="draftsOnBox"></label>
@@ -1869,7 +1902,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-03 09:10</p>
+    <p class="buildline" id="buildLine">Version 2026-12-03 09:20</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -7948,17 +7981,152 @@ var WORLD_WATER = [
             el('b', { text: String(cent[c]) }), el('i', { style: 'height:' + Math.max(6, Math.round(cent[c] / peak * 64)) + 'px' }), el('span', { text: ordinal(c) }));
         }))));
     }
+    // One quiet row that opens the two small games. It stays hidden until there are 8 works with a photo and an artist.
+    if (gmWhoPool().length >= 8) {
+      box.append(el('button', { type: 'button', class: 'gm-row top', id: 'playRow', onclick: function () { gmShow('list'); } },
+        el('span', {}, 'Play', el('small', { text: 'Two small games with your own works' })),
+        el('span', { class: 'gm-chev', 'aria-hidden': 'true', text: '›' })));
+    }
   }
   $('profileBtn').addEventListener('click', function () { closePops(); renderProfile(); openMore(); });
+
+  // ---- games: Play (two small games on your own works) ----
+  // Nothing here is saved and nothing runs until a game is tapped. The games only read your works; they never change one.
+  // GM is the whole memory of a game and it is lost when the app closes: which screen is showing, and a shuffled deck per game so a work is not asked twice in a row.
+  var GM = { on: false, view: 'list', deck: { who: [], close: [] }, last: { who: '', close: '' }, err: 0 };
+  var GM_ZOOM = [6, 3.6, 2.2, 1.4]; // Close-up: how far in the piece starts, and each step out after a wrong guess
+  function gmKey(i) { return normKey(norm(i.artist)); }
+  // Works that have both a photo and an artist (Who painted it? and the Play row use these).
+  function gmWhoPool() { return items.filter(function (i) { return photoList(i).length && gmKey(i); }); }
+  function gmArtistCount() { var m = {}; items.forEach(function (i) { var k = gmKey(i); if (k) m[k] = 1; }); return Object.keys(m).length; }
+  function gmShuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // The next work: from a shuffled deck, so every work comes up once before any repeats, and never the same one twice in a row.
+  function gmDeal(kind, pool) {
+    var byId = {}; pool.forEach(function (i) { byId[i.id] = i; });
+    var d = GM.deck[kind].filter(function (id) { return byId[id]; });
+    if (!d.length) {
+      d = gmShuffle(pool.map(function (i) { return i.id; }));
+      if (d.length > 1 && d[d.length - 1] === GM.last[kind]) d.unshift(d.pop());
+    }
+    var id = d.pop();
+    GM.deck[kind] = d; GM.last[kind] = id;
+    return byId[id];
+  }
+  function gmShow(view) {
+    GM.view = view;
+    showPane('games');
+    $('moreTitle').textContent = view === 'who' ? 'Who painted it?' : (view === 'close' ? 'Close-up' : 'Play');
+    var box = $('gamesBody');
+    box.replaceChildren();
+    if (view === 'who') gmWhoRound(box);
+    else if (view === 'close') gmCloseRound(box);
+    else gmList(box);
+  }
+  function gmRow(title, sub, off, onclick) {
+    return el('button', { type: 'button', class: 'gm-row' + (off ? ' off' : ''), onclick: onclick },
+      el('span', {}, title, el('small', { text: sub })),
+      el('span', { class: 'gm-chev', 'aria-hidden': 'true', text: '›' }));
+  }
+  function gmList(box) {
+    var enough = gmArtistCount() >= 4;
+    box.append(
+      gmRow('Who painted it?', enough ? 'Name the artist of one of your photos' : 'Needs works by at least 4 different artists', !enough,
+        function () { if (enough) gmShow('who'); else toast('Add works by at least 4 different artists to play this one.'); }),
+      gmRow('Close-up', 'Spot which work a small piece comes from', false, function () { gmShow('close'); }));
+  }
+  // The small "Open" link after an answer: closes the Profile sheet and opens that work's edit page, so missing details can be fixed.
+  function gmOpen(id) {
+    var it = items.filter(function (i) { return i.id === id; })[0];
+    if (!it) return;
+    closeMore();
+    setTimeout(function () { openSheet(it); }, 180);
+  }
+  // What shows after an answer: Right or Not quite, the work's details, an Open link and Next.
+  function gmAnswer(w, right, view) {
+    var t = norm(w.title) || 'Untitled', line = [norm(w.artist), norm(w.museum)].filter(Boolean).join(' · ');
+    if (!right && line) line = 'It was ' + line;
+    return el('div', { class: 'gm-ans', role: 'status' },
+      el('p', { class: 'gm-verdict' + (right ? '' : ' no'), text: right ? 'Right.' : 'Not quite.' }),
+      el('p', { class: 'gm-title', text: t }),
+      line ? el('p', { class: 'gm-sub', text: line }) : null,
+      el('button', { type: 'button', class: 'gm-open', 'aria-label': 'Open ' + t + ' to edit it', onclick: function () { gmOpen(w.id); } }, 'Open'),
+      el('button', { type: 'button', class: 'btn gm-next', onclick: function () { gmShow(view); } }, 'Next'));
+  }
+  function gmPhoto(w) { return el('div', { class: 'gm-ph' }, el('img', { src: photoUrl(photoList(w)[0]), alt: 'A painting from your collection' })); }
+  // Game 1: one photo, four artists (the right one and three others from your own collection, never the same artist twice).
+  function gmWhoRound(box) {
+    var pool = gmWhoPool(), w = pool.length ? gmDeal('who', pool) : null;
+    var key = w ? gmKey(w) : '', names = {};
+    items.forEach(function (i) { var k = gmKey(i); if (k && k !== key && !names[k]) names[k] = norm(i.artist); });
+    var others = gmShuffle(Object.keys(names)).slice(0, 3);
+    if (!w || others.length < 3) { gmShow('list'); return; }
+    var choices = gmShuffle([{ name: norm(w.artist), ok: true }].concat(others.map(function (k) { return { name: names[k], ok: false }; })));
+    var list = el('div', { class: 'gm-choices' });
+    choices.forEach(function (c) {
+      list.append(el('button', { type: 'button', class: 'gm-ch', text: c.name, onclick: function () { list.replaceWith(gmAnswer(w, c.ok, 'who')); } }));
+    });
+    box.append(gmPhoto(w), list);
+  }
+  // Close-up: the busiest of a few random spots (most light and dark change), so the piece is not a patch of plain sky. Read once, on the phone.
+  function gmFocus(img, zoomBox, k) {
+    try {
+      var W = 96, bw = zoomBox.clientWidth || 4, bh = zoomBox.clientHeight || 3, H = Math.max(24, Math.round(W * bh / bw));
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var cx = c.getContext('2d'), nw = img.naturalWidth, nh = img.naturalHeight;
+      if (!nw || !nh) throw new Error('no size');
+      var s = Math.max(W / nw, H / nh), dw = nw * s, dh = nh * s; // the picture fills the box the same way the screen shows it (cover)
+      cx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      var d = cx.getImageData(0, 0, W, H).data, best = null, bestScore = -1;
+      for (var n = 0; n < 8; n++) {
+        var x = 0.2 + Math.random() * 0.6, y = 0.2 + Math.random() * 0.6;
+        var x0 = Math.floor((x - x / k) * W), x1 = Math.ceil((x + (1 - x) / k) * W), y0 = Math.floor((y - y / k) * H), y1 = Math.ceil((y + (1 - y) / k) * H);
+        var sum = 0, sum2 = 0, cnt = 0, xx, yy;
+        for (yy = y0; yy < y1; yy++) for (xx = x0; xx < x1; xx++) { var p = (yy * W + xx) * 4, l = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]; sum += l; sum2 += l * l; cnt++; }
+        var score = cnt ? sum2 / cnt - (sum / cnt) * (sum / cnt) : 0;
+        if (score > bestScore) { bestScore = score; best = { x: x, y: y }; }
+      }
+      return best;
+    } catch (e) { return { x: 0.3 + Math.random() * 0.4, y: 0.3 + Math.random() * 0.4 }; }
+  }
+  // Game 2: only a small zoomed-in piece shows; guess which of four works it is from. Each wrong guess zooms out a step.
+  function gmCloseRound(box) {
+    var pool = items.filter(function (i) { return photoList(i).length; }), w = pool.length >= 4 ? gmDeal('close', pool) : null;
+    if (!w) { gmShow('list'); return; }
+    var level = 0, focus = { x: 0.5, y: 0.5 };
+    var img = el('img', { alt: 'A small piece of one of your paintings' });
+    var zoom = el('div', { class: 'gm-zoom' }, img);
+    var ask = el('p', { class: 'gm-ask', text: 'Which of your works is this from?' });
+    var thumbs = el('div', { class: 'gm-thumbs' });
+    function setZoom() { img.style.transformOrigin = (focus.x * 100) + '% ' + (focus.y * 100) + '%'; img.style.transform = 'scale(' + GM_ZOOM[level] + ')'; }
+    var done = false;
+    function ready() { if (done) return; done = true; GM.err = 0; focus = gmFocus(img, zoom, GM_ZOOM[0]); setZoom(); img.classList.add('ready'); }
+    img.addEventListener('load', ready);
+    img.addEventListener('error', function () { if (GM.err++ < 3) gmShow('close'); }); // a photo that will not load: try another work
+    setZoom();
+    var all = gmShuffle([w].concat(gmShuffle(pool.filter(function (i) { return i.id !== w.id; })).slice(0, 3)));
+    all.forEach(function (c, n) {
+      var b = el('button', { type: 'button', class: 'gm-th', 'aria-label': 'Choice ' + (n + 1) }, el('img', { src: thumbUrl(photoList(c)[0]), alt: '' }));
+      b.addEventListener('click', function () {
+        if (c.id === w.id) { zoom.replaceWith(gmPhoto(w)); ask.remove(); thumbs.replaceWith(gmAnswer(w, true, 'close')); return; }
+        b.classList.add('no'); b.setAttribute('aria-disabled', 'true');
+        level = Math.min(level + 1, GM_ZOOM.length - 1); setZoom();
+      });
+      thumbs.append(b);
+    });
+    box.append(zoom, ask, thumbs);
+    img.src = photoUrl(photoList(w)[0]);
+    if (img.complete && img.naturalWidth) ready();
+  }
   // Settings swaps in inside the Profile sheet (like the Movements form), with Back returning to Profile; Done closes both.
   function settingsOpen() { return $('moreOverlay').classList.contains('in-settings'); }
   function showPane(name) {
     $('moreOverlay').classList.toggle('in-settings', name !== 'profile');
-    $('profileBody').hidden = name !== 'profile'; $('settingsBody').hidden = name !== 'settings'; $('pickBody').hidden = name !== 'pick';
+    $('profileBody').hidden = name !== 'profile'; $('settingsBody').hidden = name !== 'settings'; $('pickBody').hidden = name !== 'pick'; $('gamesBody').hidden = name !== 'games';
     $('pickFoot').hidden = name !== 'pick';
+    GM.on = name === 'games';
     $('settingsBtn').hidden = name !== 'profile'; $('setBack').hidden = name === 'profile';
-    $('moreTitle').textContent = name === 'settings' ? 'Settings' : (name === 'pick' ? 'Choose a work' : 'Profile');
-    $('settingsBody').scrollTop = 0; $('profileBody').scrollTop = 0; $('pickBody').scrollTop = 0;
+    $('moreTitle').textContent = name === 'settings' ? 'Settings' : (name === 'pick' ? 'Choose a work' : (name === 'games' ? 'Play' : 'Profile'));
+    $('settingsBody').scrollTop = 0; $('profileBody').scrollTop = 0; $('pickBody').scrollTop = 0; $('gamesBody').scrollTop = 0;
     if (name === 'settings') refreshStorageInfo();
   }
   function showSettings(on) { showPane(on ? 'settings' : 'profile'); }
@@ -7984,7 +8152,8 @@ var WORLD_WATER = [
     } catch (e) { warn.hidden = false; }
   }
   function openSettings() { showSettings(true); }
-  function closeSettings() { showSettings(false); }
+  // Back inside a game goes to the Play list; Back from the Play list (or from Settings) goes to Profile.
+  function closeSettings() { if (GM.on && GM.view !== 'list') gmShow('list'); else showSettings(false); }
   $('settingsBtn').addEventListener('click', openSettings);
   $('setBack').addEventListener('click', closeSettings);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && settingsOpen() && !$('moreOverlay').hidden) { e.stopPropagation(); closeSettings(); } }, true);
