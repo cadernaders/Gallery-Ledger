@@ -1267,6 +1267,7 @@ body.is-empty #stats { display: none; }
 .workpage .wp-row .k { flex: none; width: 84px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .workpage .wp-row input[type="text"], .workpage .wp-row input[type="date"], .workpage .wp-row select, .workpage .wp-row textarea { flex: 1; width: auto; min-width: 0; border: 0; background: transparent; border-radius: 0; padding: 15px 0; font-size: 16px; color: var(--ink); outline: none; box-shadow: none; }
 .workpage .wp-row input::placeholder, .workpage .wp-row textarea::placeholder { color: var(--muted); opacity: .65; }
+.workpage .wp-row input.wp-unk::placeholder { color: var(--ink); opacity: .8; }
 .workpage .wp-title input[type="text"], .workpage .wp-title textarea { font-family: var(--font-display); font-size: 22px; line-height: 1.25; }
 .workpage .wp-title textarea { resize: none; overflow: hidden; padding: 14px 0; display: block; }
 .workpage .wp-row:focus-within { background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
@@ -1868,7 +1869,7 @@ body.is-empty:not(.has-drafts) .nb-drafts, body.is-empty .nb-find { display: non
     </section>
     <p class="buildline buildname">Placard</p>
     <p class="buildline buildtag">The art comes first. Everything else stays quiet.</p>
-    <p class="buildline" id="buildLine">Version 2026-12-03 08:09</p>
+    <p class="buildline" id="buildLine">Version 2026-12-03 09:10</p>
     <p class="buildline buildcopy">© 2026 Cade Sever</p>
     </div>
     <div class="mvs-foot"><button type="button" class="btn primary wp-done" id="moreDone">Done</button><div class="pf-footrow" id="pickFoot" hidden><button type="button" class="btn primary wp-done" id="pickAdd">Add and back</button></div></div>
@@ -2548,7 +2549,7 @@ var WORLD_WATER = [
     if (!norm(it.medium)) m.push('the medium');
     if (!movList(it).length) m.push('an art movement');
     if (!norm(it.subject)) m.push('the subject');
-    if (!norm(it.museum)) m.push('the museum');
+    if (!norm(it.museum) && !it.museumUnknown) m.push('the museum');
     return m;
   }
   function needsInfo(it) { return !it.draft && missingInfo(it).length > 0; }
@@ -3017,6 +3018,14 @@ var WORLD_WATER = [
     return out;
   }
   function renderDatalist() { renderMuseumSug(); renderArtistSug(); }
+  // "Museum unknown": the owner says this work's museum cannot be found. The box stays empty (so a later Find can still fill it); the work stops counting the museum as missing.
+  var draftMuseumUnknown = false;
+  function syncMuseumUnknown() {
+    var f = $('f-museum');
+    if (norm(f.value)) draftMuseumUnknown = false;
+    f.placeholder = draftMuseumUnknown ? 'Unknown' : 'Add museum';
+    f.classList.toggle('wp-unk', draftMuseumUnknown);
+  }
   function renderMuseumSug() { renderSug('museumSug', 'f-museum', 'museum'); }
   function renderArtistSug() { renderSug('artistSug', 'f-artist', 'artist'); }
   // Well-known museums and where they are, so a work's city and country fill in by themselves. Works on the device, no AI.
@@ -3094,12 +3103,25 @@ var WORLD_WATER = [
       list = list.concat((field === 'museum' ? knownSuggest : artistSuggest)(q, have)).slice(0, 4);
     }
     // Rebuild only when the list changed. On iPhone, finishing a keyboard suggestion re-runs this just as you tap a chip, and replacing the chip under your finger would lose the tap.
-    var sig = list.join('\u0001');
-    box.hidden = !list.length;
+    // Museum only: a last chip says the museum is not known (nothing typed yet, or "unknown" being typed).
+    var unk = field === 'museum' && document.activeElement === inp && (!q || (q.length > 1 && 'unknown'.indexOf(q) === 0));
+    var sig = list.join('\u0001') + (unk ? '\u0002' + draftMuseumUnknown : '');
+    box.hidden = !list.length && !unk;
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
     box.replaceChildren();
+    if (unk) list = list.concat([null]);
     list.forEach(function (m) {
+      if (m === null) {
+        box.append(el('button', { type: 'button', class: 'pick', id: 'museumUnknownChip', 'aria-pressed': String(draftMuseumUnknown), onmousedown: function (e) { e.preventDefault(); }, onclick: function () {
+          draftMuseumUnknown = !draftMuseumUnknown;
+          if (draftMuseumUnknown) inp.value = '';
+          syncMuseumUnknown();
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+          renderMuseumSug();
+        } }, draftMuseumUnknown ? 'Museum unknown \u2713' : 'Museum unknown'));
+        return;
+      }
       box.append(el('button', { type: 'button', class: 'pick', onmousedown: function (e) { e.preventDefault(); }, onclick: function () {
         inp.value = m;
         inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -4569,6 +4591,7 @@ var WORLD_WATER = [
     { name: 'notes', type: 'text', max: 4000, search: true, form: 'f-notes', counts: true },
     { name: 'wikidataId', type: 'qid', max: 12, search: false, optional: true },
     { name: 'favorite', type: 'flag', search: false },
+    { name: 'museumUnknown', type: 'flag', search: false },
     { name: 'frame', type: 'choice', options: [1, 2, 3], search: false, optional: true },
     { name: 'draft', type: 'flag', search: false },
     { name: 'example', type: 'flag', search: false },
@@ -4660,7 +4683,7 @@ var WORLD_WATER = [
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('medSheet').hidden) { e.stopPropagation(); closeMedSheet(); } }, true);
   $('f-medium').addEventListener('change', function () { syncMediumSelect(); });
   $('f-museum').addEventListener('focus', renderMuseumSug);
-  $('f-museum').addEventListener('input', renderMuseumSug);
+  $('f-museum').addEventListener('input', function () { syncMuseumUnknown(); renderMuseumSug(); });
   $('f-museum').addEventListener('blur', function () { setTimeout(renderMuseumSug, 120); });
   $('f-artist').addEventListener('focus', renderArtistSug);
   $('f-artist').addEventListener('input', renderArtistSug);
@@ -6345,8 +6368,9 @@ var WORLD_WATER = [
     fitTitle();
     formComplete = !!editingId && !editingDraft && sheetReady && sheetWasWork && missingInfo({
       photoId: (draft.photos || []).length ? 'x' : '', title: $('f-title').value, artist: $('f-artist').value, year: $('f-year').value,
-      medium: $('f-medium').value, movements: draftMov, subject: draftSubject, museum: $('f-museum').value, city: $('f-city').value, country: $('f-country').value
+      medium: $('f-medium').value, movements: draftMov, subject: draftSubject, museum: $('f-museum').value, museumUnknown: draftMuseumUnknown, city: $('f-city').value, country: $('f-country').value
     }).length === 0;
+    syncMuseumUnknown();
     var hc = document.querySelector('.herocrop');
     if (hc) hc.hidden = !editingDraft;
     syncSuggest();
@@ -6367,7 +6391,7 @@ var WORLD_WATER = [
     if (!norm($('f-medium').value)) out.push({ label: 'Medium', go: function () { if (!$('medRow').hidden) openMedSheet(); else go('f-medium')(); } });
     if (!(draftMov || []).length) out.push({ label: 'Art movement', go: function () { openMvSheet(); } });
     if (!draftSubject) out.push({ label: 'Subject', go: function () { renderSubject(); $('subSheet').hidden = false; } });
-    if (!norm($('f-museum').value)) out.push({ label: 'Museum', go: go('f-museum') });
+    if (!norm($('f-museum').value) && !draftMuseumUnknown) out.push({ label: 'Museum', go: go('f-museum') });
     return out;
   }
   var CHEV_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>';
@@ -6500,6 +6524,7 @@ var WORLD_WATER = [
     if (draftSubject) it.subject = draftSubject;
     if (yearEstSrc && it.year === yearEstVal) it.yearEst = yearEstSrc;
     if (draftFav) it.favorite = true;
+    if (draftMuseumUnknown && !it.museum) it.museumUnknown = true;
     // The Wikidata id stays only while the title is still the one it was found for; a new title means it may be another work.
     if (draft.wikidataId && normKey(title) && normKey(title) === normKey(draft.wikidataTitle)) it.wikidataId = draft.wikidataId;
     var museumNorm = normKey(it.museum);
@@ -6603,6 +6628,7 @@ var WORLD_WATER = [
     $('mvAddForm').hidden = true;
     $('mvMsg').textContent = '';
     draftFav = !!(it && it.favorite);
+    draftMuseumUnknown = !!(it && it.museumUnknown && !norm(it.museum));
     syncFormFav();
     renderMvChips();
     renderMvList();
